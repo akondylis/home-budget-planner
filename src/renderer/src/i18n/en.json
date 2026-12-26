@@ -327,6 +327,9 @@
   },
   "error": {
     "UNKNOWN": "Something went wrong. Please try again.",
+    "INVALID_LANGUAGE": "This language is not supported. Choose Greek or English.",
+    "INVALID_DATE_FORMAT": "This date format is not supported. Choose one from the list.",
+    "INVALID_THEME_MODE": "This theme is not supported. Choose Light, Dark or System.",
     "INVALID_REPORT": "The report could not be created.",
     "PDF_EXPORT_FAILED": "The PDF could not be saved there. Choose another folder or close the file if it is open in another program.",
     "OPEN_FILE_FAILED": "The file could not be opened. Open it from its folder instead.",
