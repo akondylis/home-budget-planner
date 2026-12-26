@@ -1,7 +1,9 @@
 import Database from 'better-sqlite3'
 import { dbPath } from './db-path'
 import { applyJournalPragmas } from './pragmas'
-import { existsSync, mkdirSync, readdirSync, readFileSync } from 'fs'
+import { applyMigrations, MigrationError, pendingMigrations, readBundledMigrations, type MigrationReport } from './migration-runner'
+import { writePreMigrateCopy } from './startup-backup'
+import { existsSync, mkdirSync } from 'fs'
 import { dirname, join } from 'path'
 import { app } from 'electron'
 import { randomUUID } from 'crypto'
@@ -12,59 +14,50 @@ function getMigrationsDir(): string {
     : join(__dirname, '../../prisma/migrations')
 }
 
+/** Where the pre-migrate copies go: `backups/` next to the database */
+export function backupDir(): string {
+  return join(dirname(dbPath), 'backups')
+}
+
+export interface StartupMigrationReport extends MigrationReport {
+  /** Copy written before migrating, or null when nothing was pending or the database was new */
+  backupFile: string | null
+}
+
 /**
- * Applies pending Prisma migrations before the window opens.
- * Uses better-sqlite3 directly to eliminate dependency on npx and schema path lookup.
- * Backward-compatible with existing _prisma_migrations table from dev machines.
+ * Applies pending migrations before the window opens and before any other connection. An existing
+ * database with pending migrations is copied to `backups/` first; no copy, no migration.
+ * Throws MigrationError (see migration-runner.ts): the data is then unchanged and the caller stops.
  */
-export function runMigrations(): void {
-  const dbDir = dirname(dbPath)
-  if (!existsSync(dbDir)) {
-    mkdirSync(dbDir, { recursive: true })
-    console.log(`✓ Created database directory: ${dbDir}`)
-  }
+export function runMigrations(migrationsDir: string = getMigrationsDir()): StartupMigrationReport {
+  mkdirSync(dirname(dbPath), { recursive: true })
+  const fresh = !existsSync(dbPath)
+  const bundled = readBundledMigrations(migrationsDir)
 
   const db = new Database(dbPath)
   try {
     applyJournalPragmas(db)
 
-    db.exec(`
-      CREATE TABLE IF NOT EXISTS "_prisma_migrations" (
-        "id"                    TEXT PRIMARY KEY NOT NULL,
-        "checksum"              TEXT NOT NULL,
-        "finished_at"           DATETIME,
-        "migration_name"        TEXT NOT NULL,
-        "logs"                  TEXT,
-        "rolled_back_at"        DATETIME,
-        "started_at"            DATETIME NOT NULL DEFAULT current_timestamp,
-        "applied_steps_count"   INTEGER UNSIGNED NOT NULL DEFAULT 0
-      )
-    `)
-
-    const migrationsDir = getMigrationsDir()
-    const entries = readdirSync(migrationsDir)
-      .filter(d => d !== 'migration_lock.toml')
-      .sort()
-
-    const isApplied = db.prepare('SELECT id FROM "_prisma_migrations" WHERE migration_name = ?')
-    const recordMigration = db.prepare(`
-      INSERT INTO "_prisma_migrations" (id, checksum, migration_name, finished_at, applied_steps_count)
-      VALUES (?, '', ?, datetime('now'), 1)
-    `)
-
-    for (const dir of entries) {
-      if (isApplied.get(dir)) continue
-      const sqlPath = join(migrationsDir, dir, 'migration.sql')
-      if (!existsSync(sqlPath)) continue
-
-      const sql = readFileSync(sqlPath, 'utf-8')
-      console.log(`[Migration] Applying: ${dir}`)
-      db.exec(sql)
-      recordMigration.run(randomUUID(), dir)
-      console.log(`[Migration] ✓ Applied: ${dir}`)
+    let backupFile: string | null = null
+    if (!fresh && pendingMigrations(db, bundled).length > 0) {
+      try {
+        backupFile = writePreMigrateCopy(db, backupDir())
+      } catch (err) {
+        throw new MigrationError('BACKUP_FAILED', null,
+          `Copy before migrating failed: ${err instanceof Error ? err.message : String(err)}`)
+      }
+      console.log(`[Migration] Copy before migrating: ${backupFile}`)
     }
 
-    console.log('✓ Migrations completed successfully')
+    const report = applyMigrations(db, bundled, randomUUID, line => console.log(line))
+    if (report.retired.length > 0) {
+      console.warn(`[Migration] Retired migrations recorded (ignored): ${report.retired.join(', ')}`)
+    }
+    if (report.checksumMismatches.length > 0) {
+      console.warn(`[Migration] Changed since applied (ignored): ${report.checksumMismatches.join(', ')}`)
+    }
+    console.log(`✓ Migrations completed (${report.applied.length} applied)`)
+    return { ...report, backupFile }
   } finally {
     db.close()
   }

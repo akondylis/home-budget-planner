@@ -18,7 +18,7 @@
     "test:coverage": "node scripts/vitest-electron.mjs run --coverage",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:reset": "prisma migrate reset --force",
+    "db:reset": "tsx scripts/db-reset.ts",
     "electron:rebuild": "electron-builder install-app-deps",
     "postinstall": "prisma generate && npm run electron:rebuild"
   },

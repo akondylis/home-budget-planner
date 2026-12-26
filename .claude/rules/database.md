@@ -46,15 +46,21 @@ paths:
 ## Migrations
 
 ### Execution
-- **App startup** (`src/main/db/migrate.ts`): direct better-sqlite3 SQL runner, not `npx prisma migrate deploy`
-  - Creates `_prisma_migrations` if missing, applies unapplied `migration.sql` files in order
+- **App startup** (`src/main/db/migrate.ts` → pure core `migration-runner.ts`): direct better-sqlite3 SQL runner, not `npx prisma migrate deploy`
+  - Applies the missing `migration.sql` files in name order, **each in its own transaction** with foreign keys off, so a table rebuild never cascade-deletes. An error or a new broken reference rolls it back
+  - An existing database with pending migrations is first copied to `backups/pre-migrate-<timestamp>.db` next to it (newest 3 kept); no copy, no migration
+  - Records a sha256 checksum; a file changed after it was applied is only logged
+  - Stops the start with a bilingual dialog, data unchanged: `DB_NEWER_THAN_APP`, `BACKUP_FAILED`, `MIGRATION_FAILED`
   - Packaged builds read `process.resourcesPath/prisma/migrations`; dev reads `prisma/migrations`
 - **Development workflow**: `npm run db:migrate -- --name <description>`
 
 ### Creating & Managing
 - Migration folder naming: `YYYYMMDDHHMMSS_description`
 - Do NOT edit existing migrations; create new ones for schema corrections
-- Test migrations on a fresh database: `npm run db:reset && npm test`
+- Hand-written folder names must sort after the newest existing one
+- **Never mix the layers**: schema = migrations; starter rows = `services/seed.ts` or a migration that only touches unchanged rows; user data is never reset or replaced
+- `npm test` builds fresh and partial databases with the app's own runner; a migration that moves data gets its own test (`institutions-migration.test.ts`)
+- `npm run db:reset` wipes only `prisma/dev.db` or a temp database (`reset-guard.ts`), never the app's
 
 ## Query Patterns
 

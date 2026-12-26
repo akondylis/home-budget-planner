@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, Menu, shell } from 'electron'
 import { join } from 'path'
 import { registerWindowHandlers, windowChrome } from './ipc/window'
 import { dbPath } from './db/db-path'
+import { MigrationError } from './db/migration-runner'
 import { isDataDirWritable, isPortable } from './user-data'
 
 let prismaInstance: { $disconnect: () => Promise<void> } | null = null
@@ -45,6 +46,26 @@ function createMainWindow(): BrowserWindow {
   return win
 }
 
+/**
+ * Shown before quitting when the database could not be brought up to date. A failed migration is
+ * rolled back, so the message can promise the data is unchanged. Bilingual: the language setting
+ * lives in the database that just failed to open.
+ */
+function showMigrationError(err: MigrationError, backups: string): void {
+  const messages: Record<MigrationError['code'], string> = {
+    DB_NEWER_THAN_APP:
+      `Τα δεδομένα αποθηκεύτηκαν από νεότερη έκδοση του Home Budget.\nΕγκαταστήστε την τελευταία έκδοση για να τα ανοίξετε. Τα δεδομένα δεν άλλαξαν.\n\n` +
+      `This data was saved by a newer version of Home Budget.\nInstall the latest version to open it. The data was not changed.\n\n${dbPath}`,
+    BACKUP_FAILED:
+      `Δεν γράφτηκε αντίγραφο ασφαλείας, οπότε η ενημέρωση των δεδομένων δεν ξεκίνησε. Τα δεδομένα δεν άλλαξαν.\nΕλέγξτε τον ελεύθερο χώρο και τα δικαιώματα του φακέλου και ανοίξτε ξανά την εφαρμογή:\n${backups}\n\n` +
+      `The backup copy could not be written, so the data update did not start. The data was not changed.\nCheck the free space and the folder's permissions, then open the app again.\n\n${err.message}`,
+    MIGRATION_FAILED:
+      `Η ενημέρωση των δεδομένων απέτυχε και αναιρέθηκε. Τα δεδομένα δεν άλλαξαν.\nΑνοίξτε ξανά την εφαρμογή ή εγκαταστήστε την προηγούμενη έκδοση. Αντίγραφα ασφαλείας:\n${backups}\n\n` +
+      `The data update failed and was undone. The data was not changed.\nOpen the app again or install the previous version. Backup copies are in the folder above.\n\n${err.message}`,
+  }
+  dialog.showErrorBox('Home Budget', messages[err.code])
+}
+
 // Windows shows toasts under this id (the installer's appId)
 if (process.platform === 'win32') app.setAppUserModelId('com.akondylis.homebudget')
 
@@ -74,8 +95,16 @@ Copy the HomeBudget folder to a writable drive.`,
   }
 
   // Migrations run before any Prisma connection opens
-  const { runMigrations } = await import('./db/migrate')
-  runMigrations()
+  const { runMigrations, backupDir } = await import('./db/migrate')
+  try {
+    runMigrations()
+  } catch (err) {
+    if (!(err instanceof MigrationError)) throw err
+    console.error('[STARTUP] Database not updated:', err)
+    showMigrationError(err, backupDir())
+    app.exit(1)
+    return
+  }
 
   const { prisma, sqlite } = await import('./db/prisma')
   prismaInstance = prisma
