@@ -61,8 +61,9 @@ prisma/
 
 ## Navigation
 
-Sidebar (`lib/nav-items.ts`): **Overview**, Transactions, Budget, Accounts & cards, Subscriptions & bills,
-Calendar, Debts & loans, Projections, Reports; footer: **Settings**. Default view: `overview`. Areas not built yet render
+Sidebar (`NAV_GROUPS` in `lib/nav-items.ts`): **Overview**; *This month*: Transactions, Budget; *Payments*:
+Subscriptions & bills, Calendar, Debts & loans; *Our picture*: Accounts & cards, Projections, Reports; footer:
+**Settings**. Why these groups → [design-direction.md](design-direction.md). Default view: `overview`. Areas not built yet render
 `PlannedScreen` with a one-line description of what they will do.
 
 ## Theme & Shell
@@ -85,7 +86,8 @@ badge or modal styles.
   (`--c-success|danger|warning|neutral|info-{bg,fg}`, `--c-surface-hover`, `--c-surface-input`,
   `--c-chart-income|expense`) and flip under `.dark`.
 - **Components**: `Button` (primary/secondary/ghost/danger/success/warning/finalize, `loading`), `IconButton`,
-  `Badge`/`StatusBadge` (payment status)/`DraftBadge`, `Money`, `StatTile`, `Modal` (Escape, focus trap), `ConfirmDialog`,
+  `Badge`/`StatusBadge` (payment status)/`DraftBadge`, `Money`, `StatTile`, `SummaryCard`, `Toolbar`, `PeriodSwitcher`,
+  `Modal` (Escape, focus trap), `ConfirmDialog`, `DiscardDialog` (through `hooks/useCloseGuard.ts`),
   `Field`/`Input`/`Select`/`Textarea`, `PageHeader`, `ListCard`/`ListHeader`/`ListRow`/`RowTitle`/`MetaLine`/`SortHeader`,
   `TABLE_ROW`, `TableScroller` (fixed layout, `stickyHead`)/`TruncCell`, `CollapsibleCard`, `CopyButton`, `Pagination`, `Segmented`, `Popover`, `SelectMenu`,
   `MultiSelectDropdown`, `FilterPopoverButton`/`FilterChip`/`ActiveFilterPills`, `Banner` (`warning` amber with accent edge for open steps,

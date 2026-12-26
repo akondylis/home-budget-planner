@@ -20,7 +20,7 @@ and nobody has to type it again. Children are not tracked ("children included?" 
   opens a menu with each parent (a check on the current one) and **Manage household**.
   - When the sidebar is collapsed, the chip shows the initial with a small colour dot, and a hover card gives
     the name.
-  - With two parents and none picked yet, the chip reads **Who is using the app?** in amber.
+  - With two parents and none picked yet, the chip reads **Who is here?** in amber.
   - A lone parent is picked automatically.
   - `Ctrl+K` also has "Use the app as <name>".
   - The tour has a step for the chip.

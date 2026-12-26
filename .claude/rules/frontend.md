@@ -26,10 +26,13 @@ paths:
 - Title → context line (`MetaLine`: month · account · member) → content → secondary actions; identity fields before options
 - Smart defaults from known data (today, last account, last category for this payee); after a create, show the created item
 - Inline validation next to the field (hint turns into the error); disabled controls explain why; designed empty states
-- Reuse `components/ui` (`Modal`, `Field`, `Segmented`, `Banner`, `Button`, `IconButton`, `Badge`, `StatusBadge`, `Money`, `StatTile`, `List`, `PageHeader`); extend the kit rather than adding one-off variants
+- Reuse `components/ui` (`Modal`, `Field`, `Segmented`, `Banner`, `Button`, `IconButton`, `Badge`, `StatusBadge`, `Money`, `SummaryCard`, `Toolbar`, `PeriodSwitcher`, `List`, `PageHeader`); extend the kit rather than adding one-off variants
 - Check light/dark and ΕΛ/EN at the default window size; never truncate names, amounts or status
 - Controls are 36px tall (`.btn`, `.input-field`, `.select-field`); beside a field use `IconButton size="field"`, never `h-10 w-10`; inline text actions use `.btn-link`; action errors (save, load, import) use `Banner tone="danger"`, never a raw `text-red-*` line; field errors stay under the field
 - UI/UX work, renderer code reviews, design feedback and frontend refactors: act in the role and answer structure of `docs/ux-review.md` › Review role & response format
+
+- Page frame, sizes (`.page`, `.page-title`, `.section-title`, `.figure-lead`) and words → `docs/design-direction.md`; in Greek «λογαριασμός» alone means a bank account
+- A form people type into closes through `useFormChanged` + `useCloseGuard` (`hooks/useCloseGuard.ts`)
 
 ### Reuse before you build
 Search `components/ui`, `hooks/`, `lib/` and `assets/index.css` first; extend with a backwards-compatible prop.

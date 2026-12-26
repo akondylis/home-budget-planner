@@ -5,8 +5,9 @@
 ## UX
 
 - Starts by itself on the first launch. Replay it from Settings › Help › **Take the app tour**, or `Ctrl+K` → "tour".
-- A centred welcome, then a spotlight on each sidebar area (Overview, Transactions, Budget, Accounts & cards,
-  Subscriptions & bills, Debts & loans, Projections + Reports, Settings) and finally the title bar search (`Ctrl+K`).
+- A centred welcome, then a spotlight on each sidebar area in its order (Overview, Transactions, Budget,
+  Subscriptions & bills + Calendar, Debts & loans, Accounts & cards, Projections + Reports), then the notifications,
+  the parent chip, Settings and finally the title bar search (`Ctrl+K`).
 - Areas not built yet say "Coming soon" and what they will do, so the tour stays honest.
 - The card shows "Step N of M", **Skip tour**, **Back** and one primary **Next** / **Done**.
 - Keys: Enter or → next, ← back, Esc skip; Tab stays inside the card. Clicks outside the card are blocked.

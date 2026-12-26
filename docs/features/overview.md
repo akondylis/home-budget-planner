@@ -6,8 +6,8 @@ parents next. It is the default page (**Overview** in the sidebar, `Ctrl+K`) and
 ## UX
 
 - **Header:** "Overview", the month underneath, and **Print worksheet** on the right (the blank monthly sheet).
-- **Tiles** (2×2 on narrow windows, one row from `lg`). Each whole tile is a button that opens where its number
-  comes from:
+- **Summary** (one card; stacked on narrow windows, one row from `lg`). **Left to spend** comes first and is drawn
+  largest. Each figure is a button that opens where its number comes from:
   - **Income this month**: every income row, categorised or not. The hint shows "Expected €x" when the budget plans
     income. Opens the log on this month.
   - **Spent this month**: every expense row. Opens the log on this month.
@@ -17,7 +17,7 @@ parents next. It is the default page (**Overview** in the sidebar, `Ctrl+K`) and
   - **In accounts**: the sum of the active accounts that can pay for anything (credit cards count as debt). The
     meal-voucher balance is shown beside it as "+ €x meal vouchers" (food only, not in the total). Opens
     **Accounts & cards**.
-- **Banners**, under the tiles and most urgent first; they never repeat a tile:
+- **Banners**, under the summary and most urgent first; they never repeat a figure:
   - **Over the plan** (warning icon and text, so colour is never the only sign): names the two categories that are
     furthest over ("Super market by €120, Eating out by €40"), then "and N more". **Open budget**.
   - **To categorise**: the budget's text and its **Categorise** action (opens the log on this month's rows with no
@@ -30,7 +30,7 @@ parents next. It is the default page (**Overview** in the sidebar, `Ctrl+K`) and
 - **Upcoming bills:** overdue bills and those due in the next 14 days, oldest first (5 rows, then "and N more"), each
   with its relative date, signed amount and status; rows and **See all** open **Subscriptions & bills**. Without
   bills it offers **Add a bill**. See [subscriptions & bills](subscriptions-bills.md).
-- **States:** "…" in the tiles while loading. A load error shows a warning banner with **Try again**. The page
+- **States:** "…" in place of the figures while loading. A load error shows a warning banner with **Try again**. The page
   reloads after every write (the ledger store's `revision`), so a transaction saved with `Ctrl+N` updates it at once.
 
 ## Behaviour
@@ -51,7 +51,7 @@ parents next. It is the default page (**Overview** in the sidebar, `Ctrl+K`) and
 | `src/shared/overview.ts` | `OverviewMonth`, `overBudgetCategories`, `accountTotals` |
 | `src/renderer/src/pages/OverviewScreen.tsx` | Loading, setup checklist |
 | `src/renderer/src/components/overview/UpcomingBillsCard.tsx` | Upcoming bills card |
-| `src/renderer/src/components/overview/OverviewTiles.tsx` | The four tiles as buttons |
+| `src/renderer/src/components/overview/OverviewTiles.tsx` | The summary card, each figure a button |
 | `src/renderer/src/components/overview/OverviewBanners.tsx` | Over the plan and To categorise banners |
 
 ## IPC

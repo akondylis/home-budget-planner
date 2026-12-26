@@ -7,7 +7,7 @@ page, that meant a separate bank app for each loan plus mental arithmetic; now o
 ## UX
 
 - **Header:** the title, a one-line subtitle and **New debt** (the one primary action).
-- **Tiles:** **We owe** (total left to pay), **Monthly instalments**, **Debt-free by** (the latest payoff month,
+- **Summary:** **We owe** first and largest (total left to pay), **Monthly instalments**, **Debt-free by** (the latest payoff month,
   or a warning when one debt never ends) and, only when there is money owed to the household, **Owed to us**.
 - **Debts / Payoff plan** (Segmented):
   - **Debts** has one card per debt, grouped as *We owe* and *Owed to us*, each group with its total. A card shows

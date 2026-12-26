@@ -7,10 +7,12 @@ in the sidebar (also `Ctrl+K`), on the current month.
 ## UX
 
 - **Header:** "Budget", then the context line (`past month • 18 categories planned • updated 28/10/2026`). On the
-  right: the month switcher `‹ October 2026 ›` (PageUp / PageDown when no field has focus), **This month** when away
-  from it, **Print**, and **More** (*Fill empty lines from the plan of …*, *… from … spending*, *Clear plan*).
-- **Tiles:** **Expected income** (received so far), **Left to budget** (income − planned outgoings; at 0 "Every euro
-  has a job" with a check, below 0 a warning icon), **Left to spend** (spent of available, with a meter).
+  right: **Print** and **More** (*Fill empty lines from the plan of …*, *… from … spending*, *Clear plan*).
+- **Toolbar:** the month switcher `‹ October 2026 ›` (PageUp / PageDown when no field has focus), **This month** when
+  away from it, and **Month | Year** on the right.
+- **Summary:** **Left to spend** first and largest (spent of available, with a meter), **Left to budget** (income −
+  planned outgoings; at 0 "Every euro has a job" with a check, below 0 a warning icon), **Expected income** (received
+  so far).
 - **Banners:** rows of the month with no category ("… so they are not in the budget", **Categorise** opens the log
   on those rows) and spending in categories with no plan (**Show** scrolls to the first one, flagged *Not planned*).
 - **Table:** one collapsible card per type (Income, Bills, Subscriptions, Spending, Debt, Savings), a summary on the
@@ -32,11 +34,11 @@ in the sidebar (also `Ctrl+K`), on the current month.
 ## Year view
 
 **User's job:** lay out the whole year in a few minutes, then see which months and categories ran over and whether
-spending is up on last year, without paging through 12 months. **Month | Year** on the header (`Ctrl+K` *Budget: the
+spending is up on last year, without paging through 12 months. **Month | Year** in the toolbar (`Ctrl+K` *Budget: the
 whole year*); the year is remembered, PageUp / PageDown move a year.
 
-- **Tiles:** Expected income for the year (received so far), **Left to budget** for the year, **Left so far**
-  (planned in the months so far plus carry into January, minus what was spent).
+- **Summary:** **Left so far** first (planned in the months so far plus carry into January, minus what was spent),
+  **Left to budget** for the year, and expected income for the year (received so far).
 - **Plan** (decided 2026-10-30: edited in place): one card, each type with its own month header row, group sums,
   then a row per category with Jan…Dec as Planned cells (same rules as the month: Enter saves and moves down the
   column, Esc puts back, ↑/↓ by category, ←/→ along the row at the edge of the text) and a sticky **Year** total.

@@ -75,6 +75,7 @@ Theme, UI kit and UX rules are inherited from the Matchday project (`../chess-bo
 
 ### Code Quality & Standards
 - **[docs/design-principles.md](docs/design-principles.md)** — Design & usability principles
+- **[docs/design-direction.md](docs/design-direction.md)** — Sidebar groups, page layout, text sizes, one word per concept
 - **[docs/interaction-patterns.md](docs/interaction-patterns.md)** — How keys, focus, feedback and lists behave
 - **[docs/ux-review.md](docs/ux-review.md)** — UX plan template, review role, checklist, acceptance
 - **[docs/documentation-guidelines.md](docs/documentation-guidelines.md)** — One source per concept, folders, doc sweep, contradictions

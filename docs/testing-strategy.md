@@ -51,6 +51,7 @@ Rules checked on the source code itself, so a slip fails `npm test`:
 | `ipc-channels` | a channel lacks its handler or preload method, is registered twice or is not `domain:action` |
 | `ui-kit` | a native `<select>` outside `Field.tsx`, a hex colour class, `toLocaleDateString()` / `toLocaleTimeString()` |
 | `fast-refresh-exports` | a `.tsx` newly exports a hook, helper or constant (older ones are in `KNOWN`, which only shrinks) |
+| `unsaved-changes` | a listed form closes without the close guard (`hooks/useCloseGuard.ts`) |
 
 A real exception goes in the test's list with its reason.
 

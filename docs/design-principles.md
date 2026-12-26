@@ -48,8 +48,8 @@ and the diagrams in `docs/diagrams/`.
 
 - Reading order on every page: **title → context line → primary content → secondary actions**.
   The context line (`MetaLine`: month · account · member) tells the user which slice of money they are looking at.
-- Headline numbers first: a page with money answers its question in a `StatTile` row (income, expenses, left to
-  spend, upcoming) before any list or chart.
+- Headline numbers first: a page with money answers its question in a `SummaryCard` (the answer largest, two or three
+  supporting figures) before any list or chart. Layout and sizes → [design-direction.md](design-direction.md).
 - Lists: payee/name first and strongest; category, account and date muted on one line; amounts right-aligned with
   `tabular-nums`.
 - Status (paid, due, overdue) uses `StatusBadge` — tone **plus** icon and text, **never colour alone**. Income and
@@ -82,7 +82,7 @@ and the diagrams in `docs/diagrams/`.
 ## 5. Consistency
 
 - Build with the shared kit in `components/ui`: `Modal`, `Field`, `Input`, `Segmented`, `Banner`, `Button`,
-  `IconButton`, `Badge`, `StatusBadge`, `Money`, `StatTile`, `List` (`ListCard`, `ListRow`, `RowTitle`, `MetaLine`),
+  `IconButton`, `Badge`, `StatusBadge`, `Money`, `SummaryCard`, `Toolbar`, `List` (`ListCard`, `ListRow`, `RowTitle`, `MetaLine`),
   `PageHeader`, `FilterPopover`, `ConfirmDialog`, `CollapsibleCard`. Extend the kit instead of creating one-off variants.
 - Same action, same place: row actions in a ⋮ menu, the primary row action as an icon.
 - One control height: buttons, inputs and selects are 36px (`btn-sm` 32px in toolbars). An icon button beside a field

@@ -9,9 +9,9 @@ amount still due, instead of a grouped list. Starts from **Calendar** in the sid
 
 - **Header:** "Calendar" with the context line (`Next: Rent −€650.00 on 05/11/2026 • 1 overdue`). On the right,
   **Export .ics** (secondary; disabled with the reason when there are no bills).
-- **Toolbar:** **Month | List | Year** (remembered per PC; List by default on a narrow window), the period switcher
-  (‹ November 2026 › with **This month**, or ‹ 2026 ›), and the status chips **All · To pay · Paid · Income** with
-  counts (Month and List).
+- **Toolbar:** the period switcher (‹ November 2026 › with **This month**, or ‹ 2026 ›), the status chips **All · To
+  pay · Paid · Income** with counts (Month and List), and on the right **Month | List | Year** (remembered per PC;
+  List by default on a narrow window).
 - **Month:** a grid from the household's first day of the week (Settings), plus a **Week** column with what is
   still to pay that week and what comes in. A day shows its total only when two or more bills are still due, then
   its items; a busy day folds the rest into **+N more**. Today is a filled circle. Arrow keys move between days

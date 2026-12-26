@@ -8,9 +8,9 @@ and instalments on their dates, and the budget plan. One click goes to the month
 
 - **Header:** "Projections" with the context line (`from €590 today • 12 months • other months repeat the plan of
   October 2026`). On the right: **6 / 12 / 24 months** (12 by default, remembered per PC; decided 2026-10-30).
-- **Tiles:** **Today** (money in accounts, meal vouchers apart), **Lowest point** (month-end amount and month;
-  below 0 in red with a warning icon and the words "below zero"), **In N months** (end balance, more or less
-  than today).
+- **Summary:** **In N months** first and largest (end balance, more or less than today), **Lowest point** (month-end
+  amount and month; below 0 in red with a warning icon and the words "below zero"), **Today** (money in accounts,
+  meal vouchers apart).
 - **Banner:** when a month ends below 0, "The balance goes below zero in March 2027 (−€4.462,90)" with **Open
   budget** on that month. With no plan and no bills, an info banner links to **Budget** and **Subscriptions &
   bills** (the line stays flat).
