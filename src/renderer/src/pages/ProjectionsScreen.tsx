@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/shell/icons'
-import { Banner, Button, ListCard, MetaLine, Money, PageHeader, Segmented, Spinner, StatTile } from '../components/ui'
+import { Banner, Button, ListCard, MetaLine, Money, PageHeader, Segmented, Spinner, SummaryCard } from '../components/ui'
 import { BudgetEmptyState } from '../components/budget/BudgetEmptyState'
 import { ProjectionChart } from '../components/projections/ProjectionChart'
 import { ProjectionTable } from '../components/projections/ProjectionTable'
@@ -39,7 +39,7 @@ export function ProjectionsScreen({ onOpenBudget, onOpenAccounts, onOpenRecurrin
   const repeated = ready ? repeatedPlanMonth(data) : null
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="page">
       <PageHeader
         title={t('projections.title')}
         subtitle={ready && data.accountCount > 0 && (
@@ -75,7 +75,7 @@ export function ProjectionsScreen({ onOpenBudget, onOpenAccounts, onOpenRecurrin
           <ProjectionTiles data={data} months={months} />
           <ProjectionBanners data={data} onOpenBudget={onOpenBudget} onOpenRecurring={onOpenRecurring} />
           <ListCard className="mb-4 px-4 py-4">
-            <h2 className="mb-2 text-sm font-semibold text-fg">{t('projections.chart_title')}</h2>
+            <h2 className="mb-2 section-title">{t('projections.chart_title')}</h2>
             <ProjectionChart data={data} />
           </ListCard>
           <ProjectionTable data={data} onOpenBudget={onOpenBudget} />
@@ -91,26 +91,28 @@ function ProjectionTiles({ data, months }: { data: Projection; months: number })
   const below = data.lowest.cents < 0
   const change = data.endCents - data.startCents
   return (
-    <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-      <StatTile icon="wallet" label={t('projections.tile_today')} value={<Money cents={data.startCents} />} hint={t('projections.tile_today_hint')} />
-      <StatTile
-        icon="trending-up"
-        label={t('projections.tile_lowest')}
-        value={<Money cents={data.lowest.cents} />}
-        hint={
-          <span className={below ? 'font-medium text-red-700' : undefined}>
-            {below && <Icon name="alert-triangle" size={12} className="mr-1 inline align-[-1px]" />}
-            {t(below ? 'projections.tile_lowest_below' : 'projections.tile_lowest_hint', { month: monthLabel(monthDate(data.lowest.month), i18n.language) })}
-          </span>
-        }
-      />
-      <StatTile
-        icon="calendar"
-        label={t('projections.tile_end', { count: months })}
-        value={<Money cents={data.endCents} />}
-        hint={t(change >= 0 ? 'projections.tile_end_up' : 'projections.tile_end_down', { amount: formatMoney(Math.abs(change)) })}
-      />
-    </div>
+    <SummaryCard
+      items={[
+        {
+          icon: 'calendar',
+          label: t('projections.tile_end', { count: months }),
+          value: <Money cents={data.endCents} />,
+          hint: t(change >= 0 ? 'projections.tile_end_up' : 'projections.tile_end_down', { amount: formatMoney(Math.abs(change)) }),
+        },
+        {
+          icon: 'trending-up',
+          label: t('projections.tile_lowest'),
+          value: <Money cents={data.lowest.cents} />,
+          hint: (
+            <span className={below ? 'font-medium text-red-700' : undefined}>
+              {below && <Icon name="alert-triangle" size={12} className="mr-1 inline align-[-1px]" />}
+              {t(below ? 'projections.tile_lowest_below' : 'projections.tile_lowest_hint', { month: monthLabel(monthDate(data.lowest.month), i18n.language) })}
+            </span>
+          ),
+        },
+        { icon: 'wallet', label: t('projections.tile_today'), value: <Money cents={data.startCents} />, hint: t('projections.tile_today_hint') },
+      ]}
+    />
   )
 }
 

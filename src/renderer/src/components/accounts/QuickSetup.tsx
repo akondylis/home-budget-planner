@@ -53,7 +53,7 @@ export function QuickSetup() {
 
   return (
     <ListCard className="p-6">
-      <h2 className="text-sm font-semibold text-fg">{t('accounts.quick_title')}</h2>
+      <h2 className="section-title">{t('accounts.quick_title')}</h2>
       <p className="mt-1 text-sm text-fg-muted">{t('accounts.quick_intro')}</p>
       <form onSubmit={onSubmit} noValidate className="mt-4">
         <div className="grid grid-cols-[1.5rem_minmax(0,1fr)_10rem] items-center gap-x-3 gap-y-2">

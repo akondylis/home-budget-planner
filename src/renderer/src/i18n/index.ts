@@ -10,6 +10,8 @@ import { setMoneyLanguage } from '../../../shared/money'
 i18next.on('languageChanged', lang => {
   setDateLanguage(lang)
   setMoneyLanguage(lang)
+  // Screen readers pick the voice from it
+  if (typeof document !== 'undefined') document.documentElement.lang = lang
 })
 
 function storedLanguage(): string {

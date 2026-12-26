@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconButton } from './IconButton'
 import { cx } from './cx'
+import { FieldContext } from './field-context'
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'wide' | 'xl' | 'page'
 
@@ -24,14 +25,10 @@ export function isModalOpen(): boolean {
   return openStack.length > 0
 }
 
-const FOCUSABLE = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(', ')
+// Not the options of a one-Tab-stop group that Tab skips
+const FOCUSABLE = ['a[href]', 'button:not([disabled])', 'input:not([disabled])', 'select:not([disabled])', 'textarea:not([disabled])', '[tabindex]']
+  .map(selector => `${selector}:not([tabindex="-1"])`)
+  .join(', ')
 
 export interface ModalProps {
   title: string
@@ -49,6 +46,8 @@ export interface ModalProps {
   bare?: boolean
   /** Extra panel classes, e.g. a fixed height for a bare editor */
   panelClassName?: string
+  /** A dialog on top of this one, e.g. the "Discard changes?" of `useCloseGuard` */
+  overlay?: ReactNode
 }
 
 export function Modal({
@@ -62,6 +61,7 @@ export function Modal({
   bodyClassName = 'p-6',
   bare = false,
   panelClassName,
+  overlay,
 }: ModalProps) {
   const { t } = useTranslation()
   const panelRef = useRef<HTMLDivElement>(null)
@@ -111,6 +111,8 @@ export function Modal({
   }, [])
 
   return (
+    // A dialog opened from inside a form field is not part of that field
+    <FieldContext.Provider value={null}>
     <div className="app-no-drag fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 pb-4 pt-[3.25rem]">
       {/* Keeps the window draggable by the titlebar while a dialog is open */}
       <div aria-hidden="true" className="app-drag absolute inset-x-0 top-0 h-9" />
@@ -125,7 +127,7 @@ export function Modal({
         {bare ? <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col">{children}</div> : <>
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 py-4">
           <div className="min-w-0">
-            <h2 className="page-title truncate">{title}</h2>
+            <h2 className="dialog-title truncate">{title}</h2>
             {subtitle && <p className="mt-1 text-xs text-gray-500">{subtitle}</p>}
           </div>
           <IconButton icon="close" label={t('common.close')} onClick={onClose} disabled={closeDisabled} className="-mr-2" />
@@ -139,5 +141,7 @@ export function Modal({
         </>}
       </div>
     </div>
+    {overlay}
+    </FieldContext.Provider>
   )
 }

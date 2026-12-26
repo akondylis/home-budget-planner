@@ -33,6 +33,10 @@ import {
   nextEnabledIndex,
   showCreate,
   visibleOptions,
+  Field,
+  Input,
+  Segmented,
+  SummaryCard,
 } from '.'
 import { autofocusTarget, createPanelRegistry, placePanel } from './Popover'
 import { ListCard, TableScroller, TruncCell } from './List'
@@ -322,18 +326,67 @@ describe('Pagination', () => {
   })
 })
 
+describe('Field', () => {
+  const messageId = (html: string) => /<p id="([^"]+)"/.exec(html)?.[1]
+
+  it('should link its error to the control and mark it invalid', () => {
+    const html = renderToStaticMarkup(<Field label="Name" error="Give a name" hint="Any name"><Input /></Field>)
+    expect(html).toContain(`aria-describedby="${messageId(html)}"`)
+    expect(html).toContain('aria-invalid="true"')
+  })
+
+  it('should link a hint without marking the control invalid', () => {
+    const html = renderToStaticMarkup(<Field label="Date" hint="Today"><DateInput value="" onChange={noop} /></Field>)
+    expect(html).toContain(`aria-describedby="${messageId(html)}"`)
+    expect(html).not.toContain('aria-invalid')
+  })
+
+  it('should add nothing without a message, and let the control\'s own link win', () => {
+    expect(renderToStaticMarkup(<Field label="Note"><Input /></Field>)).not.toMatch(/aria-describedby|aria-invalid/)
+    expect(renderToStaticMarkup(<Field label="Card" hint="x"><Input aria-describedby="own" /></Field>)).toContain('aria-describedby="own"')
+  })
+})
+
+describe('Segmented', () => {
+  const stops = (html: string) => [...html.matchAll(/tabindex="0"[^>]*>([^<]+)/g)].map(m => m[1])
+  const render = (value: string, disabled = false) => renderToStaticMarkup(
+    <Segmented label="View" value={value} onChange={noop} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B', disabled }, { value: 'c', label: 'C' }]} />,
+  )
+
+  it('should be one Tab stop: the chosen option, or the first enabled one', () => {
+    expect(stops(render('c'))).toEqual(['C'])
+    expect(stops(render('b', true))).toEqual(['A'])
+    expect(stops(render('none'))).toEqual(['A'])
+  })
+})
+
+describe('SummaryCard', () => {
+  it('should draw the first figure largest and make only linked cells buttons', () => {
+    const html = renderToStaticMarkup(<SummaryCard items={[{ label: 'Left', value: '10', onOpen: noop, title: 'Open budget' }, { label: 'Income', value: '20' }]} />)
+    expect(html.match(/figure-lead/g)).toHaveLength(1)
+    expect(html.indexOf('figure-lead')).toBeLessThan(html.indexOf('20'))
+    expect(html.match(/<button/g)).toHaveLength(1)
+  })
+})
+
 describe('SortHeader', () => {
   it('marks the sorted column and its direction', () => {
     const html = renderToStaticMarkup(<SortHeader direction="asc" onSort={noop}>Date</SortHeader>)
-    expect(html).toContain('aria-sort="ascending"')
-    expect(html).toContain(`aria-label="Date ${en.ui.sort_asc}"`)
+    expect(html).toContain(`aria-label="Date, ${en.ui.sort_asc}"`)
     expect(html).toContain('rotate-180')
   })
 
   it('shows no arrow on an idle column', () => {
     const html = renderToStaticMarkup(<SortHeader direction={null} onSort={noop}>Score</SortHeader>)
-    expect(html).toContain('aria-sort="none"')
+    expect(html).toContain(`aria-label="${en.ui.sort}: Score"`)
     expect(html).not.toContain('<svg')
+  })
+
+  it('should be a column header only inside a real table', () => {
+    const cell = renderToStaticMarkup(<SortHeader direction="asc" onSort={noop}>Date</SortHeader>)
+    expect(cell).not.toMatch(/columnheader|aria-sort/)
+    const th = renderToStaticMarkup(<table><thead><tr><SortHeader as="th" direction="asc" onSort={noop}>Date</SortHeader></tr></thead></table>)
+    expect(th).toContain('aria-sort="ascending"')
   })
 })
 

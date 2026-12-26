@@ -18,12 +18,12 @@ export interface CategoriesScreenProps {
 export function CategoriesScreen({ tab, onTabChange, backTo, onBack, onShowTransactions }: CategoriesScreenProps) {
   const { t } = useTranslation()
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="page">
       <PageHeader
         title={t('categories.title')}
-        className="mb-2"
         actions={<Button variant="ghost" icon="arrow-left" onClick={onBack}>{t(`nav.${backTo}`)}</Button>}
       />
+      <div className="max-w-3xl space-y-4">
       <Segmented<Tab>
         label={t('categories.title')}
         value={tab}
@@ -34,6 +34,7 @@ export function CategoriesScreen({ tab, onTabChange, backTo, onBack, onShowTrans
         ]}
       />
       {tab === 'categories' ? <CategoriesTab onShowTransactions={onShowTransactions} /> : <RulesTab />}
+      </div>
     </div>
   )
 }

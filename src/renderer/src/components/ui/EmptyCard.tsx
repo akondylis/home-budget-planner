@@ -18,7 +18,7 @@ export function EmptyCard({ icon, title, body, children }: EmptyCardProps) {
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 text-fg-muted">
         <Icon name={icon} size={24} />
       </span>
-      <h2 className="mt-4 text-sm font-semibold text-fg">{title}</h2>
+      <h2 className="mt-4 section-title">{title}</h2>
       <p className="mt-1 max-w-md text-sm text-fg-muted">{body}</p>
       {children && <div className="mt-4 flex gap-2">{children}</div>}
     </ListCard>

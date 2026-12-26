@@ -11,6 +11,7 @@ export interface ConfirmDialogProps {
   message?: ReactNode
   confirmLabel?: string
   cancelLabel?: string
+  cancelIcon?: IconName
   tone?: ConfirmTone
   confirmIcon?: IconName
   loading?: boolean
@@ -26,6 +27,7 @@ export function ConfirmDialog({
   message,
   confirmLabel,
   cancelLabel,
+  cancelIcon = 'close',
   tone = 'primary',
   confirmIcon,
   loading = false,
@@ -44,7 +46,7 @@ export function ConfirmDialog({
       bodyClassName="space-y-3 px-6 py-5"
       footer={
         <>
-          <Button variant="ghost" icon="close" onClick={onCancel} disabled={loading}>
+          <Button variant="ghost" icon={cancelIcon} onClick={onCancel} disabled={loading}>
             {cancelLabel ?? t('common.cancel')}
           </Button>
           <Button

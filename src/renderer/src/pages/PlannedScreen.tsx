@@ -14,13 +14,13 @@ export function PlannedScreen({ view }: PlannedScreenProps) {
   const item = MAIN_NAV_ITEMS.find(i => i.id === view)
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="page">
       <PageHeader title={item ? t(item.labelKey) : view} />
       <ListCard className="flex flex-col items-center px-6 py-12 text-center">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 text-fg-muted">
           <Icon name={item?.icon ?? 'info'} size={24} />
         </span>
-        <h2 className="mt-4 text-sm font-semibold text-fg">{t('planned.title')}</h2>
+        <h2 className="mt-4 section-title">{t('planned.title')}</h2>
         <p className="mt-1 max-w-md text-sm text-fg-muted">{t(`planned.${view}`)}</p>
       </ListCard>
     </div>

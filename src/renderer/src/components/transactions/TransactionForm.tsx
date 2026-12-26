@@ -21,6 +21,7 @@ import {
   type FormKind,
 } from '../../lib/ledger'
 import { ipcErrorMessage } from '../../lib/ipc-errors'
+import { useCloseGuard, useFormChanged } from '../../hooks/useCloseGuard'
 import { activeMembers } from '../../lib/members'
 import { parseMoney } from '../../../../shared/money'
 import { todayDateOnly } from '../../../../shared/date-only'
@@ -31,6 +32,9 @@ export interface TransactionFormProps {
   request: EntryRequest
   onClose: () => void
 }
+
+/** What a new entry would lose; the type and the accounts are one click to set again */
+const typedIn = ({ amount, payee, note, categoryId, memberId, bookedAt }: EntryDraft) => ({ amount, payee, note, categoryId, memberId, bookedAt })
 
 /** Quick entry: amount first, the sign follows the type; Add & new keeps date and account for a pile of receipts */
 export function TransactionForm({ request, onClose }: TransactionFormProps) {
@@ -60,6 +64,8 @@ export function TransactionForm({ request, onClose }: TransactionFormProps) {
     }
   })
   const [original] = useState(draft)
+  const { changed, rebase } = useFormChanged(editing ? draft : typedIn(draft))
+  const guard = useCloseGuard(changed, onClose)
   const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
@@ -166,7 +172,9 @@ export function TransactionForm({ request, onClose }: TransactionFormProps) {
       if (andNew) {
         const cents = draft.kind === 'TRANSFER' ? amountCents : signedAmount(draft.kind, amountCents)
         setLastSaved({ cents, label: draft.payee || findCategory(categories, draft.categoryId)?.name || t('entry.kind.TRANSFER') })
-        setDraft(d => ({ ...d, amount: '', payee: '', note: '', categoryId: null }))
+        const blank = { amount: '', payee: '', note: '', categoryId: null }
+        setDraft(d => ({ ...d, ...blank }))
+        rebase(typedIn({ ...draft, ...blank }))
         setCategoryTouched(false)
         setMemberTouched(false)
         setSubmitted(false)
@@ -218,7 +226,8 @@ export function TransactionForm({ request, onClose }: TransactionFormProps) {
     <>
       <Modal
         title={editing ? (editingName ? t('entry.edit_title_named', { name: editingName }) : t('entry.edit_title')) : t('entry.title')}
-        onClose={onClose}
+        onClose={guard.close}
+        overlay={guard.dialog}
         closeDisabled={saving}
         size="md"
         footer={
@@ -228,7 +237,7 @@ export function TransactionForm({ request, onClose }: TransactionFormProps) {
                 {t('entry.delete')}
               </Button>
             )}
-            <Button variant="ghost" icon="close" onClick={onClose} disabled={saving}>{t('common.cancel')}</Button>
+            <Button variant="ghost" icon="close" onClick={guard.close} disabled={saving}>{t('common.cancel')}</Button>
             {!editing && (
               <Button icon="plus" onClick={() => save(true)} disabled={saving} title={t('entry.add_and_new_hint')}>
                 {t('entry.add_and_new')}

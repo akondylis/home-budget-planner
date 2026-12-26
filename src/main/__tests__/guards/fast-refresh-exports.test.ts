@@ -51,7 +51,6 @@ const KNOWN: string[] = [
   'components/ui/Popover.tsx placePanel',
   'components/ui/Popover.tsx useHighlightIntoView',
   'components/ui/Popover.tsx usePopoverEscape',
-  'components/ui/SelectMenu.tsx nextEnabledIndex',
   'components/ui/SelectMenu.tsx showCreate',
   'components/ui/SelectMenu.tsx visibleOptions',
   'components/ui/StatusBadge.tsx DRAFT_ICON',

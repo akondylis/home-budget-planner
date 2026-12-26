@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActionMenu, Banner, Button, EmptyCard, ListCard, Money, PageHeader, RowTitle, SectionHeader, Segmented, Spinner, StatTile, type ActionMenuItem } from '../components/ui'
+import { ActionMenu, Banner, Button, EmptyCard, ListCard, Money, PageHeader, RowTitle, SectionHeader, Segmented, Spinner, SummaryCard, type ActionMenuItem } from '../components/ui'
 import { BillRow } from '../components/recurring/BillRow'
 import { useBillActions } from '../components/recurring/useBillActions'
 import { SubscriptionHints } from '../components/subscriptions/SubscriptionHints'
@@ -64,14 +64,15 @@ export function RecurringScreen({ onOpenCalendar }: { onOpenCalendar: () => void
   )
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="page">
       <PageHeader
         title={t('nav.recurring')}
         subtitle={t('recurring.subtitle')}
         actions={
           <>
             <Button icon="calendar-days" onClick={onOpenCalendar}>{t('calendar.open')}</Button>
-            <Button variant="primary" icon="plus" onClick={() => openForm()}>{t('recurring.add')}</Button>
+            {/* An empty page has its one primary button in the card */}
+            {(!loaded || rules.length > 0) && <Button variant="primary" icon="plus" onClick={() => openForm()}>{t('recurring.add')}</Button>}
           </>
         }
       />
@@ -88,26 +89,29 @@ export function RecurringScreen({ onOpenCalendar }: { onOpenCalendar: () => void
         </EmptyCard>
       ) : (
         <>
-          <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <StatTile
-              icon="repeat"
-              label={t('recurring.tile_monthly')}
-              value={<Money cents={totals.outCents} />}
-              hint={totals.inCents > 0 ? <>{t('recurring.tile_income')} <Money cents={totals.inCents} /></> : t('recurring.tile_monthly_hint', { count: rules.filter(r => !r.archived).length })}
-            />
-            <StatTile
-              icon="calendar"
-              label={t('recurring.tile_due', { days: TILE_DAYS })}
-              value={<Money cents={0 - sumMoney(dueSoon.filter(b => b.amountCents < 0).map(b => b.amountCents))} />}
-              hint={t('recurring.tile_due_hint', { count: dueSoon.filter(b => b.amountCents < 0).length })}
-            />
-            <StatTile
-              icon={overdue.length > 0 ? 'alert-triangle' : 'check'}
-              label={t('recurring.tile_overdue')}
-              value={<span className={overdue.length > 0 ? 'text-red-700' : undefined}>{overdue.length}</span>}
-              hint={overdue.length > 0 ? t('recurring.tile_overdue_hint') : t('recurring.tile_overdue_none')}
-            />
-          </div>
+          <SummaryCard
+            className="mb-6"
+            items={[
+              {
+                icon: 'calendar',
+                label: t('recurring.tile_due', { days: TILE_DAYS }),
+                value: <Money cents={0 - sumMoney(dueSoon.filter(b => b.amountCents < 0).map(b => b.amountCents))} />,
+                hint: t('recurring.tile_due_hint', { count: dueSoon.filter(b => b.amountCents < 0).length }),
+              },
+              {
+                icon: 'repeat',
+                label: t('recurring.tile_monthly'),
+                value: <Money cents={totals.outCents} />,
+                hint: totals.inCents > 0 ? <>{t('recurring.tile_income')} <Money cents={totals.inCents} /></> : t('recurring.tile_monthly_hint', { count: rules.filter(r => !r.archived).length }),
+              },
+              {
+                icon: overdue.length > 0 ? 'alert-triangle' : 'check',
+                label: t('recurring.tile_overdue'),
+                value: <span className={overdue.length > 0 ? 'text-red-700' : undefined}>{overdue.length}</span>,
+                hint: overdue.length > 0 ? t('recurring.tile_overdue_hint') : t('recurring.tile_overdue_none'),
+              },
+            ]}
+          />
 
           {openHints.length > 0 && (
             <Banner tone="info" className="mb-4" action={<Button size="sm" onClick={() => setShowHints(true)}>{t('subscriptions.review')}</Button>}>

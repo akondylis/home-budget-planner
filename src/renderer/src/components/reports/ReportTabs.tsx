@@ -112,7 +112,7 @@ export function TrendTab({ report, onOpen }: { report: TrendReport; onOpen: Open
   return (
     <>
       <ListCard className="mb-4 px-4 py-4">
-        <h2 className="mb-2 text-sm font-semibold text-fg">
+        <h2 className="mb-2 section-title">
           {t(report.by === 'QUARTER' ? 'reports.trend_title_quarter' : 'reports.trend_title')}
         </h2>
         <ColumnChart
@@ -205,7 +205,7 @@ export function BalanceTab({ report }: { report: BalanceReport }) {
   return (
     <>
       <ListCard className="mb-4 px-4 py-4">
-        <h2 className="mb-2 text-sm font-semibold text-fg">{t('reports.balance_title')}</h2>
+        <h2 className="mb-2 section-title">{t('reports.balance_title')}</h2>
         <LineChart
           points={[
             { label: t('reports.balance_start'), title: t('reports.balance_start_title', { date: formatDate(report.range.from) }), cents: report.startCents },

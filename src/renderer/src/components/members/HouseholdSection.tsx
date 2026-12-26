@@ -45,7 +45,7 @@ export function HouseholdSection() {
     <ListCard className="p-6">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-fg">{t('settings.household')}</h2>
+          <h2 className="section-title">{t('settings.household')}</h2>
           <p className="mt-1 text-sm text-fg-muted">{t('settings.household_intro')}</p>
         </div>
         <Button variant="primary" icon="user-plus" onClick={() => setEditing(null)} className="shrink-0">

@@ -6,6 +6,7 @@ import { CategoryPicker } from '../transactions/CategoryPicker'
 import { activeAccounts, useLedgerStore } from '../../store/ledger'
 import { findCatchingRule, previewPattern } from '../../lib/categories'
 import { ipcErrorMessage } from '../../lib/ipc-errors'
+import { useCloseGuard, useFormChanged } from '../../hooks/useCloseGuard'
 import type { RuleMatch, RuleSummary } from '../../../../shared/statement-import'
 
 const MATCHES: RuleMatch[] = ['CONTAINS', 'STARTS_WITH', 'EXACT']
@@ -36,6 +37,7 @@ export function RuleForm({ rule, rules = [], initialPattern = '', defaultCategor
   const [accountId, setAccountId] = useState(rule?.accountId ?? '')
   const [moreOpen, setMoreOpen] = useState(Boolean(rule?.payee || rule?.accountId))
   const [applyNow, setApplyNow] = useState(true)
+  const guard = useCloseGuard(useFormChanged({ pattern, match, categoryId, payee, accountId, applyNow }).changed, onClose)
   const [errors, setErrors] = useState<{ pattern?: string; categoryId?: string }>({})
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -71,12 +73,13 @@ export function RuleForm({ rule, rules = [], initialPattern = '', defaultCategor
     <Modal
       title={rule ? t('rules.edit_title', { pattern: rule.pattern }) : t('rules.add')}
       size="lg"
-      onClose={onClose}
+      onClose={guard.close}
+      overlay={guard.dialog}
       closeDisabled={busy}
       bodyClassName="space-y-5 px-6 py-5"
       footer={
         <>
-          <Button variant="ghost" icon="close" onClick={onClose} disabled={busy}>{t('common.cancel')}</Button>
+          <Button variant="ghost" icon="close" onClick={guard.close} disabled={busy}>{t('common.cancel')}</Button>
           <Button variant="primary" icon={rule ? 'check' : 'plus'} onClick={() => void save()} loading={busy}>
             {rule ? t('rules.save') : t('rules.add')}
           </Button>

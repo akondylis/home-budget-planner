@@ -54,7 +54,7 @@ function MonthRows({ month, current, open, onToggle, onOpenBudget }: {
   const detailsId = `projection-${month.month}`
 
   return (
-    <div role="rowgroup" aria-label={name} className="border-b border-gray-100 last:border-b-0">
+    <div role="group" aria-label={name} className="border-b border-gray-100 last:border-b-0">
       <div className={cx(COLS, 'min-h-12 py-1.5 hover:bg-surface-hover')}>
         <div>
           <IconButton

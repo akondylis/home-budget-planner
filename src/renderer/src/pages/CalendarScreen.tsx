@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Banner, Button, EmptyCard, FilterChip, MetaLine, PageHeader, Segmented, Spinner, type BannerTone } from '../components/ui'
+import { Banner, Button, EmptyCard, FilterChip, MetaLine, PageHeader, Segmented, Spinner, type BannerTone, Toolbar } from '../components/ui'
 import { MonthSwitcher, YearSwitcher } from '../components/budget/MonthSwitcher'
 import { MonthGrid } from '../components/calendar/MonthGrid'
 import { AgendaList } from '../components/calendar/AgendaList'
@@ -137,7 +137,7 @@ export function CalendarScreen({ onOpenRecurring }: CalendarScreenProps) {
   const exportDisabled = activeRules === 0
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="page">
       <PageHeader
         title={t('nav.calendar')}
         subtitle={loaded && items.length > 0 ? <MetaLine parts={metaParts} className="text-sm" /> : t('calendar.subtitle')}
@@ -175,26 +175,27 @@ export function CalendarScreen({ onOpenRecurring }: CalendarScreenProps) {
         </EmptyCard>
       ) : (
         <>
-          {/* Toolbar: view, period, status */}
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <Segmented<CalendarView>
-              label={t('calendar.view_label')}
-              value={view}
-              onChange={setView}
-              options={[
-                { value: 'month', label: t('calendar.view_month'), icon: 'calendar-days' },
-                { value: 'list', label: t('calendar.view_list'), icon: 'table' },
-                { value: 'year', label: t('calendar.view_year'), icon: 'chart' },
-              ]}
-            />
-            {view === 'month' && (
+          <Toolbar
+            period={view === 'month' ? (
               <MonthSwitcher month={month} current={monthOf(today)} onChange={delta => setMonth(addMonths(month, delta))} onToday={() => setMonth(null)} />
-            )}
-            {view === 'year' && (
+            ) : view === 'year' && (
               <YearSwitcher year={year} current={thisYear} onChange={delta => setYear(year + delta)} onToday={() => setYear(null)} />
             )}
+            view={
+              <Segmented<CalendarView>
+                label={t('calendar.view_label')}
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: 'month', label: t('calendar.view_month'), icon: 'calendar-days' },
+                  { value: 'list', label: t('calendar.view_list'), icon: 'table' },
+                  { value: 'year', label: t('calendar.view_year'), icon: 'chart' },
+                ]}
+              />
+            }
+          >
             {view !== 'year' && (
-              <div role="group" aria-label={t('calendar.status_label')} className="ml-auto flex flex-wrap gap-1.5">
+              <div role="group" aria-label={t('calendar.status_label')} className="flex flex-wrap gap-1.5">
                 {CALENDAR_STATUSES.map(s => (
                   <FilterChip key={s} active={status === s} onClick={() => setStatus(s)}>
                     {t(STATUS_KEYS[s])}
@@ -203,7 +204,7 @@ export function CalendarScreen({ onOpenRecurring }: CalendarScreenProps) {
                 ))}
               </div>
             )}
-          </div>
+          </Toolbar>
 
           {!loaded ? (
             <div className="flex justify-center py-12"><Spinner /></div>

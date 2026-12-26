@@ -69,7 +69,7 @@ export function OverviewScreen({ onPrintWorksheet, onGoTo, onShowMonth, onShowUn
   const monthLabel = new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : 'el-GR', { month: 'long', year: 'numeric' }).format(new Date())
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="page">
       <PageHeader
         title={t('overview.title')}
         subtitle={monthLabel}
@@ -95,7 +95,7 @@ export function OverviewScreen({ onPrintWorksheet, onGoTo, onShowMonth, onShowUn
       <div className={setupDone ? '' : 'grid gap-4 lg:grid-cols-[1fr_20rem]'}>
         {!setupDone && (
           <ListCard className="p-6">
-            <h2 className="text-sm font-semibold text-fg">{t('overview.setup_title')}</h2>
+            <h2 className="section-title">{t('overview.setup_title')}</h2>
             <p className="mt-1 text-sm text-fg-muted">{t('overview.setup_intro')}</p>
             <ol className="mt-4 space-y-3">
               {SETUP_STEPS.map((step, index) => (

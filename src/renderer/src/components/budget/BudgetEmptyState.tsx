@@ -9,7 +9,7 @@ export function BudgetEmptyState({ title, body, actions }: { title: string; body
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent/10 text-accent">
         <Icon name="target" size={24} />
       </span>
-      <h2 className="mt-4 text-sm font-semibold text-fg">{title}</h2>
+      <h2 className="mt-4 section-title">{title}</h2>
       <p className="mt-1 max-w-md text-sm text-fg-muted">{body}</p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">{actions}</div>
     </ListCard>

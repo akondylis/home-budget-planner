@@ -42,7 +42,7 @@ export function YearCompareTable({ data }: { data: BudgetYear }) {
 
 function GroupRows({ group, income }: { group: YearGroupRow; income: boolean }) {
   return (
-    <div role="rowgroup" aria-label={group.name}>
+    <div role="group" aria-label={group.name}>
       <Row name={group.name} figures={group} income={income} heading />
       {group.categories.filter(used).map(c => <Row key={c.id} name={c.name} figures={c} income={income} />)}
     </div>

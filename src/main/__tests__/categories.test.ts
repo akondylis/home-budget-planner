@@ -30,7 +30,7 @@ async function setup() {
     groceries: await category('Σούπερ μάρκετ'),
     eatingOut: await category('Φαγητό έξω'),
     food: await category('Διατροφή'),
-    bills: await category('Λογαριασμοί'),
+    bills: await category('Λογαριασμοί σπιτιού'),
   }
 }
 

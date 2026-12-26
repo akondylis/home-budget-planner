@@ -103,7 +103,7 @@ export function AccountsScreen({ onOpenTransactions, onImport }: AccountsScreenP
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="page">
       <PageHeader
         title={t('nav.accounts')}
         subtitle={subtitle}

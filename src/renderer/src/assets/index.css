@@ -217,8 +217,32 @@
   }
 
   /* Typography Hierarchy */
+  /* Every page is as wide as the others, so titles do not move while navigating */
+  .page {
+    @apply mx-auto w-full max-w-6xl;
+  }
+
+  /* Text sizes: page 20 · dialog 18 · section 16 · body 14 · meta 12; figures 32 (the page's answer) and 20 */
   .page-title {
+    @apply text-xl font-semibold text-gray-900;
+  }
+
+  .dialog-title {
     @apply text-lg font-semibold text-gray-900;
+  }
+
+  .section-title {
+    @apply text-base font-semibold text-fg;
+  }
+
+  .figure-lead {
+    @apply font-semibold tabular-nums;
+    font-size: 2rem;
+    line-height: 2.5rem;
+  }
+
+  .figure {
+    @apply text-xl font-semibold tabular-nums;
   }
 
   .section-label {

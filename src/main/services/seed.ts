@@ -28,7 +28,7 @@ export const SEED_GROUPS: SeedGroup[] = [
   },
   {
     type: 'BILL',
-    name: { el: 'Λογαριασμοί', en: 'Bills' },
+    name: { el: 'Λογαριασμοί σπιτιού', en: 'Bills' },
     categories: [
       { key: 'electricity', name: { el: 'Ρεύμα', en: 'Electricity' } },
       { key: 'water', name: { el: 'Νερό', en: 'Water' } },

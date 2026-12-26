@@ -10,6 +10,7 @@ import { activeMembers } from '../../lib/members'
 import { bankAfterKindChange } from '../../lib/banks'
 import { centsToInput, parseAccountDraft, type AccountDraft } from '../../lib/ledger'
 import { ipcErrorMessage } from '../../lib/ipc-errors'
+import { useCloseGuard, useFormChanged } from '../../hooks/useCloseGuard'
 import { todayDateOnly } from '../../../../shared/date-only'
 import { ACCOUNT_KINDS, hasIban, type AccountKind, type AccountSummary } from '../../../../shared/ledger'
 import { formatIban } from '../../../../shared/iban'
@@ -38,6 +39,7 @@ export function AccountForm({ account, onClose }: AccountFormProps) {
         cards: account.cards.map(c => ({ key: c.id, id: c.id, last4: c.last4, holderMemberId: c.holderMemberId })),
       }
     : { name: '', kind: 'CURRENT', institutionId: null, iban: '', openingBalance: '', openingDate: todayDateOnly(), holderMemberId: null, cards: [] })
+  const guard = useCloseGuard(useFormChanged(draft).changed, onClose)
   const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
@@ -92,7 +94,8 @@ export function AccountForm({ account, onClose }: AccountFormProps) {
     <>
       <Modal
         title={account ? t('accounts.edit_title') : t('accounts.add_title')}
-        onClose={onClose}
+        onClose={guard.close}
+        overlay={guard.dialog}
         closeDisabled={saving}
         size="md"
         footer={
@@ -102,7 +105,7 @@ export function AccountForm({ account, onClose }: AccountFormProps) {
                 {t('accounts.archive')}
               </Button>
             )}
-            <Button variant="ghost" icon="close" onClick={onClose} disabled={saving}>{t('common.cancel')}</Button>
+            <Button variant="ghost" icon="close" onClick={guard.close} disabled={saving}>{t('common.cancel')}</Button>
             <Button type="submit" form={formId} variant="primary" icon="check" loading={saving}>
               {account ? t('accounts.save') : t('accounts.add')}
             </Button>

@@ -4,11 +4,11 @@ import { toggleSidebar } from '../../lib/ui-actions'
 import { useSidebarResize } from '../../hooks/useSidebarResize'
 import type { View } from '../../types'
 import { Icon } from './icons'
-import { Badge, HoverCard } from '../ui'
+import { Badge, HoverCard, cx } from '../ui'
 import { MemberSwitcher } from '../members/MemberSwitcher'
 import { NotificationCenter } from '../notifications/NotificationCenter'
 import type { AppNotification, NotificationAction } from '../../../../shared/notifications'
-import { FOOTER_NAV_ITEMS, MAIN_NAV_ITEMS, type NavItem } from '../../lib/nav-items'
+import { FOOTER_NAV_ITEMS, NAV_GROUPS, type NavItem } from '../../lib/nav-items'
 
 function isActive(item: NavItem, view: View): boolean {
   // The Categories page belongs to Transactions
@@ -75,9 +75,20 @@ export function Sidebar({ view, onNavigate, onNotificationAction }: SidebarProps
         } ${dragging ? 'bg-accent/40' : ''}`}
       />
 
-      {MAIN_NAV_ITEMS.map(renderItem)}
+      {/* The places scroll in a short window; the foot stays in reach. The negative margin keeps the active mark visible */}
+      <div className="-mx-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2">
+        {NAV_GROUPS.map((group, index) => {
+          const heading = group.labelKey && t(group.labelKey)
+          return (
+            <div key={group.labelKey ?? 'top'} role={heading ? 'group' : undefined} aria-label={heading} className={cx('flex flex-col gap-1', index > 0 && (collapsed ? 'border-t border-line pt-1' : 'pt-2'))}>
+              {heading && !collapsed && <div aria-hidden="true" className="truncate px-2.5 pb-0.5 text-xs font-medium text-fg-muted">{heading}</div>}
+              {group.items.map(renderItem)}
+            </div>
+          )
+        })}
+      </div>
 
-      <div className="mt-auto flex flex-col gap-1 border-t border-line pt-2">
+      <div className="flex shrink-0 flex-col gap-1 border-t border-line pt-2">
         <NotificationCenter collapsed={collapsed} isLeft={isLeft} onAction={onNotificationAction} />
         <MemberSwitcher collapsed={collapsed} onManage={() => onNavigate('settings')} />
         {FOOTER_NAV_ITEMS.map(renderItem)}
@@ -89,7 +100,7 @@ export function Sidebar({ view, onNavigate, onNotificationAction }: SidebarProps
           className="flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-sm text-fg-muted transition-colors hover:bg-gray-100 hover:text-fg"
         >
           <Icon name="sidebar" className={`shrink-0 ${isLeft ? '' : '-scale-x-100'}`} />
-          {!collapsed && <span className="truncate">{t('shell.collapse_sidebar')}</span>}
+          {!collapsed && <span className="truncate">{t('shell.collapse')}</span>}
         </button>
       </div>
     </nav>

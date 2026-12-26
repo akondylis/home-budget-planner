@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Banner, Button, Field, Input, Modal, Select } from '../ui'
 import { groupRowCount } from '../../lib/categories'
 import { ipcErrorCode, ipcErrorMessage } from '../../lib/ipc-errors'
+import { useCloseGuard, useFormChanged } from '../../hooks/useCloseGuard'
 import { CATEGORY_TYPES, type CategoryType, type ManagedCategoryNode } from '../../../../shared/ledger'
 
 export interface GroupFormProps {
@@ -19,6 +20,7 @@ export function GroupForm({ group, onClose, onSave, onSaved }: GroupFormProps) {
   const { t } = useTranslation()
   const [name, setName] = useState(group?.name ?? '')
   const [type, setType] = useState<CategoryType>(group?.type ?? 'EXPENSE')
+  const guard = useCloseGuard(useFormChanged({ name, type }).changed, onClose)
   const [nameError, setNameError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -46,12 +48,13 @@ export function GroupForm({ group, onClose, onSave, onSaved }: GroupFormProps) {
     <Modal
       title={group ? t('categories.edit_group_title', { name: group.name }) : t('categories.new_group')}
       size="sm"
-      onClose={onClose}
+      onClose={guard.close}
+      overlay={guard.dialog}
       closeDisabled={busy}
       bodyClassName="space-y-4 px-6 py-5"
       footer={
         <>
-          <Button variant="ghost" icon="close" onClick={onClose} disabled={busy}>{t('common.cancel')}</Button>
+          <Button variant="ghost" icon="close" onClick={guard.close} disabled={busy}>{t('common.cancel')}</Button>
           <Button variant="primary" icon={group ? 'check' : 'plus'} onClick={() => void save()} loading={busy}>
             {group ? t('categories.save_group') : t('categories.add_group')}
           </Button>

@@ -8,7 +8,11 @@
   "common": {
     "cancel": "Cancel",
     "confirm": "Confirm",
-    "close": "Close"
+    "close": "Close",
+    "discard_title": "Discard changes?",
+    "discard_message": "What you entered or changed here is not saved and will be lost.",
+    "discard": "Discard",
+    "keep_editing": "Keep editing"
   },
   "ui": {
     "filters": "Filters",
@@ -18,6 +22,7 @@
     "page_next": "Next page",
     "page_range": "{{from}}–{{to}} of {{total}}",
     "page_size": "Rows per page",
+    "sort": "Sort",
     "sort_asc": "Sorted ascending",
     "sort_desc": "Sorted descending",
     "no_results": "No results",
@@ -35,9 +40,9 @@
   "shell": {
     "nav_label": "Main navigation",
     "resize_sidebar": "Resize sidebar",
-    "swap_sidebar": "Move sidebar to the other side",
     "collapse_sidebar": "Collapse sidebar",
-    "expand_sidebar": "Expand sidebar"
+    "expand_sidebar": "Expand sidebar",
+    "collapse": "Collapse"
   },
   "appearance": {
     "theme": "Theme",
@@ -60,7 +65,10 @@
     "reports": "Reports",
     "settings": "Settings",
     "back": "Back",
-    "forward": "Forward"
+    "forward": "Forward",
+    "group_month": "This month",
+    "group_payments": "Payments",
+    "group_picture": "Our picture"
   },
   "status": {
     "upcoming": "Upcoming",
@@ -635,7 +643,7 @@
     "archive_message": "They no longer appear in pickers. Their transactions keep the name, and you can restore them.",
     "archive_confirm": "Archive",
     "add_parents": "Add parents",
-    "who_is_using": "Who is using the app?",
+    "who_is_using": "Who is here?",
     "who_is_using_hint": "Pick who you are; what you enter is recorded under your name.",
     "using_hint": "New entries are recorded as entered by {{name}}. Click to switch.",
     "manage": "Manage household",

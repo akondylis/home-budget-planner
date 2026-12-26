@@ -87,18 +87,18 @@ export interface SortHeaderProps {
 /** Clickable column label in a `ListHeader` or table head; the sorted column shows its direction */
 export function SortHeader({ direction, onSort, align = 'left', as: Cell = 'div', hint, className, children }: SortHeaderProps) {
   const { t } = useTranslation()
-  const directionLabel = direction === 'asc' ? t('ui.sort_asc') : t('ui.sort_desc')
+  const directionLabel = direction === 'asc' ? t('ui.sort_asc') : direction === 'desc' ? t('ui.sort_desc') : t('ui.sort')
   return (
     <Cell
-      role={Cell === 'div' ? 'columnheader' : undefined}
-      aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none'}
+      // Only a real table has column headers; in a list the button's name says the order
+      aria-sort={Cell === 'div' ? undefined : direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none'}
       className={cx('min-w-0', align === 'center' && 'text-center', align === 'right' && 'text-right', className)}
     >
       <button
         type="button"
         onClick={onSort}
         title={hint ? `${hint}\n${directionLabel}` : directionLabel}
-        aria-label={`${children} ${directionLabel}`}
+        aria-label={direction ? `${children}, ${directionLabel}` : `${directionLabel}: ${children}`}
         className={cx(
           'table-header inline-flex max-w-full items-center whitespace-nowrap transition-colors hover:text-fg',
           direction && 'text-fg',

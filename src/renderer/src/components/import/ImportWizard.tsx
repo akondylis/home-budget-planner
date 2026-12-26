@@ -11,6 +11,8 @@ import { useImportStore } from '../../store/import'
 import { useUiStore } from '../../store/ui'
 import { formatDate, formatDateTime } from '../../lib/date-format'
 import { ipcErrorCode, ipcErrorMessage } from '../../lib/ipc-errors'
+import { useCloseGuard, useFormChanged } from '../../hooks/useCloseGuard'
+import { hasChanges } from '../../lib/form-changes'
 import {
   cashAccounts,
   guessHeaderRow,
@@ -67,9 +69,11 @@ export function ImportWizard({ accountId: initialAccountId, onClose, onImported 
   const [sample, setSample] = useState<string[][]>([])
   const [headerRow, setHeaderRow] = useState(0)
   const [mapping, setMapping] = useState<MappingForm>(() => EMPTY_MAPPING(undefined))
+  const [startMapping, setStartMapping] = useState(mapping)
   const [missing, setMissing] = useState<MappingField[]>([])
   const [preview, setPreview] = useState<Preview | null>(null)
   const [rowChoices, setRowChoices] = useState<Choices>({})
+  const [startChoices, setStartChoices] = useState<Choices>({})
   // A meal card's list, pasted from the issuer's page (no export exists)
   const [pasteText, setPasteText] = useState('')
   const [pasted, setPasted] = useState<Preview | null>(null)
@@ -77,6 +81,15 @@ export function ImportWizard({ accountId: initialAccountId, onClose, onImported 
   const account = accounts.find(a => a.id === accountId)
   const voucher = account?.kind === 'MEAL_VOUCHER'
   const cash = account?.kind === 'CASH'
+
+  // Lost on close: pasted text, matched columns, and choices made in the review
+  const stepChanged = (step === 'review' && hasChanges(startChoices, rowChoices)) || (step !== 'choose' && hasChanges(startMapping, mapping))
+  const guard = useCloseGuard(stepChanged || pasteText.trim() !== '', onClose)
+
+  function startReview(choices: Choices) {
+    setStartChoices(choices)
+    setRowChoices(choices)
+  }
 
   async function read(picked: PickedFile, withMapping?: MappingForm) {
     if (!accountId) return
@@ -86,7 +99,7 @@ export function ImportWizard({ accountId: initialAccountId, onClose, onImported 
       const result = await window.api.previewImport(accountId, picked.fileId, withMapping && toColumnMapping(withMapping))
       if (result.ok) {
         setPreview(result)
-        setRowChoices(initialChoices(result.rows, cashAccounts(accounts, accountId)[0]?.id ?? null))
+        startReview(initialChoices(result.rows, cashAccounts(accounts, accountId)[0]?.id ?? null))
         setStep('review')
       } else if (result.reason === 'UNKNOWN_FORMAT') {
         if (withMapping) setError({ message: t('import.map_no_match') })
@@ -94,6 +107,7 @@ export function ImportWizard({ accountId: initialAccountId, onClose, onImported 
           setSample(result.sample)
           setHeaderRow(guessHeaderRow(result.sample))
           setMapping(EMPTY_MAPPING(account))
+          setStartMapping(EMPTY_MAPPING(account))
           setMissing([])
         }
         setStep('mapping')
@@ -128,7 +142,7 @@ export function ImportWizard({ accountId: initialAccountId, onClose, onImported 
     setError(null)
     setPreview(pasted)
     // No ATM to Cash: money never leaves a meal card by transfer
-    setRowChoices(initialChoices(pasted.rows, null))
+    startReview(initialChoices(pasted.rows, null))
     setStep('review')
   }
 
@@ -168,7 +182,7 @@ export function ImportWizard({ accountId: initialAccountId, onClose, onImported 
   const counts = preview ? reviewCounts(preview.rows, rowChoices) : { included: 0, toCategorise: 0 }
   const errorBanner = error && (
     <Banner
-      tone="warning"
+      tone="danger"
       className="mb-4"
       action={error.code === 'IMPORT_PREVIEW_EXPIRED' && (file || pasteText)
         ? <Button size="sm" icon="refresh" onClick={() => (file ? void read(file) : startOver())}>{t('import.read_again')}</Button>
@@ -177,9 +191,9 @@ export function ImportWizard({ accountId: initialAccountId, onClose, onImported 
       <span role="alert">{error.message}</span>
     </Banner>
   )
-  const cancel = <Button variant="ghost" icon="close" onClick={onClose} disabled={busy}>{t('common.cancel')}</Button>
+  const cancel = <Button variant="ghost" icon="close" onClick={guard.close} disabled={busy}>{t('common.cancel')}</Button>
   const back = (
-    <Button variant="ghost" icon="arrow-left" className="mr-auto" onClick={startOver} disabled={busy}>{voucher && !file ? t('import.paste.back') : t('import.other_file')}</Button>
+    <Button variant="ghost" icon="arrow-left" className="mr-auto" onClick={() => (stepChanged ? guard.run(startOver) : startOver())} disabled={busy}>{voucher && !file ? t('import.paste.back') : t('import.other_file')}</Button>
   )
 
   if (step === 'review' && preview) {
@@ -195,7 +209,8 @@ export function ImportWizard({ accountId: initialAccountId, onClose, onImported 
           period,
           preview.profile === 'saved' ? t('import.profile_saved') : t('import.detected', { profile: t(`import.profile.${preview.profile}`) }),
         ])}
-        onClose={onClose}
+        onClose={guard.close}
+        overlay={guard.dialog}
         closeDisabled={busy}
         size="page"
         bodyClassName="flex flex-col p-6"
@@ -231,7 +246,8 @@ export function ImportWizard({ accountId: initialAccountId, onClose, onImported 
       <Modal
         title={t('import.map_title')}
         subtitle={joinMeta([account?.name, file?.fileName])}
-        onClose={onClose}
+        onClose={guard.close}
+        overlay={guard.dialog}
         closeDisabled={busy}
         size="xl"
         footer={
@@ -265,7 +281,8 @@ export function ImportWizard({ accountId: initialAccountId, onClose, onImported 
   return (
     <Modal
       title={voucher ? t('import.paste.title') : cash ? t('import.cash.title') : t('import.title')}
-      onClose={onClose}
+      onClose={guard.close}
+      overlay={guard.dialog}
       closeDisabled={busy}
       size={voucher ? 'lg' : 'md'}
       footer={
@@ -327,7 +344,7 @@ export function ImportWizard({ accountId: initialAccountId, onClose, onImported 
         size="sm"
         icon="undo"
         className="-ml-2 mt-3"
-        onClick={() => useImportStore.getState().openHistory(accountId)}
+        onClick={() => guard.run(() => useImportStore.getState().openHistory(accountId))}
         disabled={busy}
       >
         {t('import.history_title')}

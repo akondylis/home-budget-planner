@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Banner, Button, Field, Input, Modal, Segmented } from '../ui'
 import { useLedgerStore } from '../../store/ledger'
 import { ipcErrorCode, ipcErrorMessage } from '../../lib/ipc-errors'
+import { useCloseGuard, useFormChanged } from '../../hooks/useCloseGuard'
 import type { InstitutionKind, InstitutionSummary } from '../../../../shared/ledger'
 
 export interface BankFormProps {
@@ -18,6 +19,7 @@ export function BankForm({ bank, onClose, onSaved }: BankFormProps) {
   const { t } = useTranslation()
   const [name, setName] = useState(bank?.name ?? '')
   const [kind, setKind] = useState<InstitutionKind>(bank?.kind ?? 'BANK')
+  const guard = useCloseGuard(useFormChanged({ name, kind }).changed, onClose)
   const [submitted, setSubmitted] = useState(false)
   const [nameError, setNameError] = useState<string | null>(null)
   const [serverError, setServerError] = useState<string | null>(null)
@@ -58,12 +60,13 @@ export function BankForm({ bank, onClose, onSaved }: BankFormProps) {
   return (
     <Modal
       title={bank ? t('banks.edit_title') : t('banks.add_title')}
-      onClose={onClose}
+      onClose={guard.close}
+      overlay={guard.dialog}
       closeDisabled={saving}
       size="sm"
       footer={
         <>
-          <Button variant="ghost" icon="close" onClick={onClose} disabled={saving}>{t('common.cancel')}</Button>
+          <Button variant="ghost" icon="close" onClick={guard.close} disabled={saving}>{t('common.cancel')}</Button>
           <Button type="submit" form={formId} variant="primary" icon="check" loading={saving}>
             {bank ? t('banks.save') : t('banks.add')}
           </Button>

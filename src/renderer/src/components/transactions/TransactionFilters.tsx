@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FilterChip, IconButton, Input, SelectMenu } from '../ui'
+import { FilterChip, IconButton, Input, PeriodSwitcher, SelectMenu } from '../ui'
 import { Icon } from '../shell/icons'
 import { CategoryPicker } from './CategoryPicker'
 import { activeAccounts, useLedgerStore } from '../../store/ledger'
@@ -60,6 +60,19 @@ export function TransactionFilters() {
 
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
+      <PeriodSwitcher
+        groupLabel={t('log.month')}
+        label={filter.range ? rangeLabel(filter.range) : filter.month ? monthLabel(filter.month, i18n.language) : t('log.all_months')}
+        prevLabel={t('log.prev_month')}
+        nextLabel={t('log.next_month')}
+        disabled={!filter.month}
+        onChange={delta => filter.month && setFilter({ month: addMonths(filter.month, delta) })}
+        todayLabel={filter.month && filter.month !== currentMonth() ? t('budget.this_month') : null}
+        onToday={() => setFilter({ month: currentMonth() })}
+        extra={filter.range && (
+          <IconButton icon="close" size="sm" label={t('log.range_clear')} onClick={() => setFilter({ range: null, month: currentMonth() })} />
+        )}
+      />
       <div className="relative min-w-56 flex-1">
         <Icon name="search" size={16} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500" />
         <Input
@@ -74,28 +87,6 @@ export function TransactionFilters() {
         {query && (
           <IconButton icon="close" size="sm" label={t('log.search_clear')} onClick={clearSearch} className="absolute right-1 top-1/2 -translate-y-1/2" />
         )}
-      </div>
-      <div className="flex items-center gap-1" role="group" aria-label={t('log.month')}>
-        <IconButton
-          icon="chevron-down"
-          className="rotate-90"
-          label={t('log.prev_month')}
-          disabled={!filter.month}
-          onClick={() => filter.month && setFilter({ month: addMonths(filter.month, -1) })}
-        />
-        <span className="min-w-36 text-center text-sm font-medium text-fg first-letter:uppercase">
-          {filter.range ? rangeLabel(filter.range) : filter.month ? monthLabel(filter.month, i18n.language) : t('log.all_months')}
-        </span>
-        {filter.range && (
-          <IconButton icon="close" size="sm" label={t('log.range_clear')} onClick={() => setFilter({ range: null, month: currentMonth() })} />
-        )}
-        <IconButton
-          icon="chevron-down"
-          className="-rotate-90"
-          label={t('log.next_month')}
-          disabled={!filter.month}
-          onClick={() => filter.month && setFilter({ month: addMonths(filter.month, 1) })}
-        />
       </div>
       <FilterChip
         active={filter.month === null && filter.range === null}

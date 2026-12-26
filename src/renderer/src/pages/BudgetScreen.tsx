@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { ActionMenu, Banner, Button, ConfirmDialog, MetaLine, PageHeader, Spinner } from '../components/ui'
+import { ActionMenu, Banner, Button, ConfirmDialog, MetaLine, PageHeader, Spinner, Toolbar } from '../components/ui'
 import { isModalOpen } from '../components/ui/Modal'
 import { usePrintShortcut } from '../hooks/useShortcuts'
 import { MonthSwitcher } from '../components/budget/MonthSwitcher'
@@ -126,7 +126,7 @@ function MonthBudget({ onShowTransactions, onShowUncategorised, onManageCategori
   usePrintShortcut(() => setPrinting(true), showTable)
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="page">
       <PageHeader
         title={t('budget.title')}
         subtitle={ready && (
@@ -140,13 +140,6 @@ function MonthBudget({ onShowTransactions, onShowUncategorised, onManageCategori
         )}
         actions={
           <>
-            <BudgetViewToggle />
-            <MonthSwitcher
-              month={month}
-              current={current}
-              onChange={delta => useBudgetStore.getState().shift(delta)}
-              onToday={() => useBudgetStore.getState().setMonth(current)}
-            />
             {showTable && (
               <>
                 <Button icon="printer" onClick={() => setPrinting(true)}>{t('budget.print')}</Button>
@@ -185,6 +178,19 @@ function MonthBudget({ onShowTransactions, onShowUncategorised, onManageCategori
             )}
           </>
         }
+      />
+
+      <Toolbar
+        period={
+          <MonthSwitcher
+            month={month}
+            pageKeys
+            current={current}
+            onChange={delta => useBudgetStore.getState().shift(delta)}
+            onToday={() => useBudgetStore.getState().setMonth(current)}
+          />
+        }
+        view={<BudgetViewToggle />}
       />
 
       {loadError ? <Banner tone="warning">{ipcErrorMessage(loadError, t)}</Banner> : null}

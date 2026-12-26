@@ -15,7 +15,7 @@ import { useNotificationsStore } from '../store/notifications'
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <ListCard className="p-6">
-      <h2 className="mb-4 text-sm font-semibold text-fg">{title}</h2>
+      <h2 className="mb-4 section-title">{title}</h2>
       <div className="space-y-5">{children}</div>
     </ListCard>
   )
@@ -79,8 +79,9 @@ export function SettingsScreen({ onManageCategories }: SettingsScreenProps) {
   const sample = new Date(new Date().getFullYear(), 2, 25)
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="page">
       <PageHeader title={t('settings.title')} />
+      <div className="max-w-3xl space-y-4">
 
       <HouseholdSection />
 
@@ -198,6 +199,7 @@ export function SettingsScreen({ onManageCategories }: SettingsScreenProps) {
           </Button>
         </Field>
       </Section>
+      </div>
     </div>
   )
 }

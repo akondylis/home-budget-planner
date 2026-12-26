@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../shell/icons'
 import { Popover } from './Popover'
 import { cx } from './cx'
+import { useFieldAria } from './field-context'
+import { isChoosable, nextEnabledIndex } from './select-keys'
 import { normalise } from '../../../../shared/search-normalise'
 import { scrollWithin } from '../../lib/scroll'
 
@@ -48,18 +50,6 @@ export interface SelectMenuProps<T extends string | number> {
   title?: string
   /** `filter` (default): the filter-bar look; `field`: a regular form field */
   appearance?: 'filter' | 'field'
-}
-
-const isChoosable = (o: { disabled?: boolean; kind?: string }) => !o.disabled && o.kind !== 'heading'
-
-/** Index of the next enabled option from `from` in `step` direction, wrapping; -1 when none is enabled */
-export function nextEnabledIndex(options: { disabled?: boolean; kind?: string }[], from: number, step: 1 | -1): number {
-  const n = options.length
-  for (let i = 1; i <= n; i++) {
-    const index = (((from + step * i) % n) + n) % n
-    if (isChoosable(options[index])) return index
-  }
-  return -1
 }
 
 /**
@@ -114,6 +104,7 @@ export function SelectMenu<T extends string | number>({
   appearance = 'filter',
 }: SelectMenuProps<T>) {
   const { t } = useTranslation()
+  const aria = useFieldAria({ 'aria-invalid': invalid || undefined })
   const anchorRef = useRef<HTMLButtonElement>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -206,7 +197,7 @@ export function SelectMenu<T extends string | number>({
         aria-expanded={isOpen}
         aria-label={ariaLabel}
         id={id}
-        aria-invalid={invalid || undefined}
+        {...aria}
         disabled={disabled}
         title={title}
         onClick={() => (isOpen ? close() : open())}
@@ -219,7 +210,7 @@ export function SelectMenu<T extends string | number>({
         className={cx(
           'select-field flex items-center gap-1.5 text-left',
           appearance === 'filter' && 'font-medium',
-          invalid && 'border-red-500',
+          aria['aria-invalid'] && 'border-red-500',
           triggerClassName,
         )}
       >

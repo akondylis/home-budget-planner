@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { ActionMenu, Banner, Button, MetaLine, PageHeader, Segmented, Spinner } from '../ui'
+import { ActionMenu, Banner, Button, MetaLine, PageHeader, Segmented, Spinner, Toolbar } from '../ui'
 import { isModalOpen } from '../ui/Modal'
 import { usePrintShortcut } from '../../hooks/useShortcuts'
 import { YearSwitcher } from './MonthSwitcher'
@@ -21,11 +21,20 @@ import { fillMonths, type BudgetYear } from '../../../../shared/budget'
 import type { AppLanguage } from '../../types'
 import type { BudgetScreenProps } from '../../pages/BudgetScreen'
 
-/** Month | Year on the Budget page's header */
+// Month and Year are separate pages, so the switch is mounted anew: the keyboard focus moves along
+let refocusToggle = false
+
+/** Month | Year in the Budget page's toolbar */
 export function BudgetViewToggle() {
   const { t } = useTranslation()
   const view = useBudgetStore(s => s.view)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (refocusToggle) box.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus()
+    refocusToggle = false
+  }, [])
   return (
+    <div ref={box}>
     <Segmented<BudgetView>
       label={t('budget.view_label')}
       value={view}
@@ -33,8 +42,12 @@ export function BudgetViewToggle() {
         { value: 'month', label: t('budget.view_month') },
         { value: 'year', label: t('budget.view_year') },
       ]}
-      onChange={v => useBudgetStore.getState().setView(v)}
+      onChange={v => {
+        refocusToggle = box.current?.contains(document.activeElement) ?? false
+        useBudgetStore.getState().setView(v)
+      }}
     />
+    </div>
   )
 }
 
@@ -116,7 +129,7 @@ export function YearView({ onShowTransactions, onShowCategoryTransactions, onMan
   const tense = year < thisYear ? 'past' : year > thisYear ? 'future' : null
 
   return (
-    <div className="mx-auto max-w-7xl">
+    <div className="page max-w-7xl">
       <PageHeader
         title={t('budget.title')}
         subtitle={ready && (
@@ -130,13 +143,6 @@ export function YearView({ onShowTransactions, onShowCategoryTransactions, onMan
         )}
         actions={
           <>
-            <BudgetViewToggle />
-            <YearSwitcher
-              year={year}
-              current={thisYear}
-              onChange={delta => useBudgetStore.getState().shiftYear(delta)}
-              onToday={() => useBudgetStore.getState().setYear(thisYear)}
-            />
             {showTable && (
               <>
                 <Button icon="printer" onClick={() => setPrinting(true)}>{t('budget.print')}</Button>
@@ -166,6 +172,19 @@ export function YearView({ onShowTransactions, onShowCategoryTransactions, onMan
             )}
           </>
         }
+      />
+
+      <Toolbar
+        period={
+          <YearSwitcher
+            year={year}
+            pageKeys
+            current={thisYear}
+            onChange={delta => useBudgetStore.getState().shiftYear(delta)}
+            onToday={() => useBudgetStore.getState().setYear(thisYear)}
+          />
+        }
+        view={<BudgetViewToggle />}
       />
 
       {loadError ? <Banner tone="warning">{ipcErrorMessage(loadError, t)}</Banner> : null}

@@ -26,6 +26,7 @@ import { RECURRING_FREQUENCIES, monthlyEquivalentCents, type RecurringFrequency 
 import { HOUSEHOLD } from '../../../../shared/members'
 import { NOTIFY_LEAD_DAYS_DEFAULT, RULE_LEAD_DAY_CHOICES } from '../../../../shared/notifications'
 import { leadDaysLabel } from '../../lib/notifications'
+import { useCloseGuard, useFormChanged } from '../../hooks/useCloseGuard'
 
 export interface BillFormProps {
   request: RuleFormRequest
@@ -48,6 +49,7 @@ export function BillForm({ request, onClose }: BillFormProps) {
   const editing = request.mode === 'edit' ? request.rule : null
   const ids = { name: useId(), amount: useId(), interval: useId(), anchor: useId(), ends: useId(), account: useId(), match: useId(), remind: useId(), form: useId() }
   const [draft, setDraft] = useState<RuleDraft>(() => initialDraft(request))
+  const guard = useCloseGuard(useFormChanged(draft).changed, onClose)
   // Bank text, end date, reminder and "For" are rarely needed; open when a value is already there
   const [more, setMore] = useState(() => !!(draft.endsAt || (editing && (editing.matchText || editing.remindDays !== null))))
   // The household's reminder, named in the "As in Settings" choice
@@ -131,12 +133,13 @@ export function BillForm({ request, onClose }: BillFormProps) {
     <Modal
       title={editing ? t('recurring.edit_title', { name: editing.name }) : t('recurring.add_title')}
       subtitle={request.mode === 'hint' ? t('recurring.from_hint') : undefined}
-      onClose={onClose}
+      onClose={guard.close}
+      overlay={guard.dialog}
       closeDisabled={saving}
       size="md"
       footer={
         <>
-          <Button variant="ghost" icon="close" onClick={onClose} disabled={saving}>{t('common.cancel')}</Button>
+          <Button variant="ghost" icon="close" onClick={guard.close} disabled={saving}>{t('common.cancel')}</Button>
           <Button type="submit" form={ids.form} variant="primary" icon="check" loading={saving}>
             {editing ? t('recurring.save') : t('recurring.add_confirm')}
           </Button>

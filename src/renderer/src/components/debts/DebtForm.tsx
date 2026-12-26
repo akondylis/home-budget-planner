@@ -9,6 +9,7 @@ import { centsToInput } from '../../lib/ledger'
 import { activeMembers } from '../../lib/members'
 import { ipcErrorMessage } from '../../lib/ipc-errors'
 import { leadDaysLabel } from '../../lib/notifications'
+import { useCloseGuard, useFormChanged } from '../../hooks/useCloseGuard'
 import {
   draftFromDebt,
   draftHasSchedule,
@@ -69,6 +70,10 @@ export function DebtForm({ request, onClose }: DebtFormProps) {
   // A new debt's date follows its kind (the first instalment next month, or the day it was lent) until it is typed
   const [dateTouched, setDateTouched] = useState(!!editing)
 
+  // On a new debt the date and the switches follow defaults; only what was typed or picked is worth a question
+  const typed = editing ? draft : { ...draft, kind: null, direction: null, termMode: null, repays: null, startDate: dateTouched ? draft.startDate : null }
+  const guard = useCloseGuard(useFormChanged(typed).changed, onClose)
+
   function update(patch: Partial<DebtDraft>) {
     setDraft(d => {
       const next = { ...d, ...patch }
@@ -121,12 +126,13 @@ export function DebtForm({ request, onClose }: DebtFormProps) {
   return (
     <Modal
       title={editing ? t('debts.edit_title', { name: editing.name }) : t('debts.add_title')}
-      onClose={onClose}
+      onClose={guard.close}
+      overlay={guard.dialog}
       closeDisabled={saving}
       size="md"
       footer={
         <>
-          <Button variant="ghost" icon="close" onClick={onClose} disabled={saving}>{t('common.cancel')}</Button>
+          <Button variant="ghost" icon="close" onClick={guard.close} disabled={saving}>{t('common.cancel')}</Button>
           <Button type="submit" form={ids.form} variant="primary" icon="check" loading={saving}>
             {editing ? t('debts.save') : t('debts.add_confirm')}
           </Button>

@@ -40,7 +40,7 @@ export function CollapsibleCard({ id, title, summary, actions, open, onToggle, c
           className="-mx-1 flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
         >
           <Icon name="chevron-down" size={16} className={cx('shrink-0 text-fg-muted transition-transform', collapsed && '-rotate-90')} />
-          <h2 className="text-sm font-semibold text-fg">{title}</h2>
+          <h2 className="section-title">{title}</h2>
           {summary && <span className="text-xs text-fg-muted">{summary}</span>}
         </button>
         {!collapsed && actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

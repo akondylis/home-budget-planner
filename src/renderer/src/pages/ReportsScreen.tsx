@@ -60,7 +60,7 @@ export function ReportsScreen({ onOpenRows }: ReportsScreenProps) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="page">
       <PageHeader
         title={t('reports.title')}
         subtitle={<MetaLine parts={[periodLabel(range), t('reports.meta_transfers')]} />}

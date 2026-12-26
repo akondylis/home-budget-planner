@@ -32,7 +32,7 @@ export function UpcomingBillsCard({ data, onOpen, onOpenCalendar }: UpcomingBill
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-fg-muted">
           <Icon name="calendar" size={16} />
         </span>
-        <h2 className="min-w-0 flex-1 text-sm font-semibold text-fg">{t('overview.upcoming')}</h2>
+        <h2 className="min-w-0 flex-1 section-title">{t('overview.upcoming')}</h2>
         {data?.hasRules && <Button size="sm" variant="ghost" icon="arrow-right" onClick={onOpen}>{t('overview.upcoming_all')}</Button>}
       </div>
       {data === null ? null : !data.hasRules ? (

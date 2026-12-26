@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Banner, Button, EmptyCard, Money, PageHeader, SectionHeader, Segmented, Spinner, StatTile } from '../components/ui'
+import { Banner, Button, EmptyCard, Money, PageHeader, SectionHeader, Segmented, Spinner, SummaryCard } from '../components/ui'
 import { DebtCard } from '../components/debts/DebtCard'
 import { PayoffPlan } from '../components/debts/PayoffPlan'
 import { useLedgerStore } from '../store/ledger'
@@ -31,8 +31,8 @@ export function DebtsScreen() {
   const addButton = <Button variant="primary" icon="plus" onClick={() => openForm()}>{t('debts.add')}</Button>
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <PageHeader title={t('nav.debts')} subtitle={t('debts.subtitle')} actions={addButton} />
+    <div className="page">
+      <PageHeader title={t('nav.debts')} subtitle={t('debts.subtitle')} actions={(!loaded || debts.length > 0) && addButton} />
 
       {error !== null && error !== undefined && <Banner tone="warning" className="mb-4">{ipcErrorMessage(error, t)}</Banner>}
 
@@ -42,19 +42,22 @@ export function DebtsScreen() {
         <EmptyCard icon="credit-card" title={t('debts.empty_title')} body={t('debts.empty_body')}>{addButton}</EmptyCard>
       ) : (
         <>
-          <div className={`mb-6 grid grid-cols-1 gap-3 ${totals.owedToUsCents > 0 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
-            <StatTile icon="credit-card" label={t('debts.tile_owe')} value={<Money cents={totals.weOweCents} />} hint={t('debts.tile_owe_hint', { count: weOwe.filter(d => d.remainingCents > 0).length })} />
-            <StatTile icon="repeat" label={t('debts.tile_monthly')} value={<Money cents={totals.monthlyCents} />} hint={t('debts.tile_monthly_hint')} />
-            <StatTile
-              icon={totals.someNeverEnd ? 'alert-triangle' : 'flag'}
-              label={t('debts.tile_free')}
-              value={totals.debtFreeDate ? shortMonthLabel(totals.debtFreeDate, i18n.language) : '—'}
-              hint={totals.someNeverEnd ? t('debts.tile_free_never') : t('debts.tile_free_hint')}
-            />
-            {totals.owedToUsCents > 0 && (
-              <StatTile icon="arrow-down" label={t('debts.tile_owed')} value={<Money cents={totals.owedToUsCents} />} hint={t('debts.tile_owed_hint', { count: owedToUs.filter(d => d.remainingCents > 0).length })} />
-            )}
-          </div>
+          <SummaryCard
+            className="mb-6"
+            items={[
+              { icon: 'credit-card', label: t('debts.tile_owe'), value: <Money cents={totals.weOweCents} />, hint: t('debts.tile_owe_hint', { count: weOwe.filter(d => d.remainingCents > 0).length }) },
+              { icon: 'repeat', label: t('debts.tile_monthly'), value: <Money cents={totals.monthlyCents} />, hint: t('debts.tile_monthly_hint') },
+              {
+                icon: totals.someNeverEnd ? 'alert-triangle' : 'flag',
+                label: t('debts.tile_free'),
+                value: totals.debtFreeDate ? shortMonthLabel(totals.debtFreeDate, i18n.language) : '—',
+                hint: totals.someNeverEnd ? t('debts.tile_free_never') : t('debts.tile_free_hint'),
+              },
+              ...(totals.owedToUsCents > 0
+                ? [{ icon: 'arrow-down' as const, label: t('debts.tile_owed'), value: <Money cents={totals.owedToUsCents} />, hint: t('debts.tile_owed_hint', { count: owedToUs.filter(d => d.remainingCents > 0).length }) }]
+                : []),
+            ]}
+          />
 
           <div className="mb-4">
             <Segmented<Tab>

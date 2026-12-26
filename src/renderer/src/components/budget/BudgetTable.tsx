@@ -64,7 +64,7 @@ export function BudgetTable(props: BudgetTableProps) {
 
 function GroupRows({ group, future, ...props }: { group: BudgetGroupRow } & BudgetTableProps) {
   return (
-    <div role="rowgroup" aria-label={group.name}>
+    <div role="group" aria-label={group.name}>
       <div className={cx(COLS, 'h-9 border-b border-line/60 bg-surface-2 text-xs font-semibold text-fg-muted')}>
         <div className="truncate" title={group.name}>{group.name}</div>
         <div className="text-right"><Money cents={group.availableCents} /></div>

@@ -24,7 +24,7 @@ export function RuleTester({ rules, onShow, onEdit, onAddFor }: RuleTesterProps)
   return (
     <section aria-labelledby="rule-tester-title" className="card space-y-3 p-4">
       <div>
-        <h2 id="rule-tester-title" className="text-sm font-semibold text-fg">{t('rules.tester_title')}</h2>
+        <h2 id="rule-tester-title" className="section-title">{t('rules.tester_title')}</h2>
         <p className="text-xs text-fg-muted">{t('rules.tester_hint')}</p>
       </div>
       <div className="relative">

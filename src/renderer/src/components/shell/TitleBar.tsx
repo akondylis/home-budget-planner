@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUiStore, type ThemeMode } from '../../store/ui'
-import { cycleTheme, swapSidebar } from '../../lib/ui-actions'
+import { cycleTheme } from '../../lib/ui-actions'
 import type { NavHistoryControls } from '../../hooks/useNavHistory'
 import { Icon, type IconName } from './icons'
 import { Badge, HoverCard } from '../ui'
@@ -86,14 +86,6 @@ export function TitleBar({ zoom, zoomMin, zoomMax, onZoomIn, onZoomOut, onZoomRe
           <Icon name="search" size={14} />
           <span>{t('palette.button')}</span>
           <kbd className="kbd ml-1 border-b leading-4">Ctrl K</kbd>
-        </button>
-        <button
-          onClick={swapSidebar}
-          className={iconBtn}
-          title={`${t('shell.swap_sidebar')} (Ctrl+Shift+\\)`}
-          aria-label={t('shell.swap_sidebar')}
-        >
-          <Icon name="swap" size={16} />
         </button>
         <button
           onClick={cycleTheme}

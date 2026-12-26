@@ -102,7 +102,7 @@ export function TransactionsScreen({ onGoToAccounts, onImport, onManageCategorie
 
   if (open.length === 0) {
     return (
-      <div className="mx-auto max-w-6xl">
+      <div className="page">
         {header}
         <EmptyCard icon="bank" title={t('log.no_accounts_title')} body={t('log.no_accounts_body')}>
           <Button icon="arrow-right" onClick={onGoToAccounts}>{t('log.go_to_accounts')}</Button>
@@ -112,7 +112,7 @@ export function TransactionsScreen({ onGoToAccounts, onImport, onManageCategorie
   }
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="page">
       {header}
 
       <div className="mb-4 grid grid-cols-3 gap-3">

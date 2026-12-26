@@ -46,7 +46,7 @@ export function BanksSection() {
       <ListCard className="p-6">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-fg">{t('settings.banks')}</h2>
+            <h2 className="section-title">{t('settings.banks')}</h2>
             <p className="mt-1 text-sm text-fg-muted">{t('settings.banks_intro')}</p>
           </div>
           <Button icon="plus" onClick={() => setEditing(null)} className="shrink-0">{t('banks.add')}</Button>
