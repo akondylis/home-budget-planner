@@ -20,6 +20,7 @@ Each build also produces `HomeBudget-Portable-<version>.zip` next to the install
 | localStorage (UI prefs, tour seen) | in `userData` | in `HomeBudget-data` (travels with the stick) |
 | SQLite journal | `WAL` + `synchronous = NORMAL` | `DELETE` + `synchronous = FULL` (one file, safer if pulled out) |
 | Startup DB copy | — | `HomeBudget-data/backups/startup-YYYYMMDD-HHmmss.db`, newest 5 (by name) |
+| Copy before a data update | `backups/pre-migrate-YYYYMMDD-HHmmss.db` next to the database, newest 3 | same, in `HomeBudget-data/backups/` |
 | Quit | WAL checkpoint | no checkpoint needed |
 
 Detection: a packaged build **and** a file named `portable` next to the exe. An explicit `--user-data-dir` wins.
@@ -31,7 +32,7 @@ Detection: a packaged build **and** a file named `portable` next to the exe. An 
 | `src/main/user-data.ts` | `isPortable`, `pinUserDataPath`, `isDataDirWritable` |
 | `src/main/db/db-path.ts` | Pins `userData` before anything reads it |
 | `src/main/db/pragmas.ts` | `applyJournalPragmas` per edition |
-| `src/main/db/startup-backup.ts` | `writeStartupCopy`, `pruneStartupCopies` |
+| `src/main/db/startup-backup.ts` | `writeStartupCopy`, `writePreMigrateCopy`, `pruneCopies` |
 | `src/main/index.ts` | Read-only check, startup copy, quit |
 | `scripts/build-portable-zip.mjs` | `npm run build:portable` (chained into `npm run build`); zips with Windows `tar.exe` |
 

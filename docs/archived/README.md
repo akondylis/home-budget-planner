@@ -1,4 +1,5 @@
-# Archived detail
+# Archive
 
-Implementation detail moved out of `docs/features/` and other docs to keep them at 150 lines or fewer
-(see [../features/README.md](../features/README.md#size-and-archiving)). Each file starts with a link back to its summary.
+History only: replaced designs and retired docs, each with a line saying what replaced it. Nothing here is a current
+rule. Current detail split from a long doc goes to `docs/details/`
+(see [documentation-guidelines.md](../documentation-guidelines.md#folders)).

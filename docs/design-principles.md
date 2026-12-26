@@ -5,9 +5,10 @@ used by the parents of one household, usually in short sessions: logging a few e
 what is left this month, or paying the bills that are due. Neither is an accountant. Design for the fastest correct
 answer to *"how are we doing this month, and what is coming?"*
 
-These principles are binding: every feature plan includes a **UX** section (see [Plan template](#plan-template)), and
+These principles are binding: every feature plan includes a **UX** section (see [Plan template](ux-review.md#plan-template)), and
 every feature doc touched by a change describes its flow from the user's side. Styling mechanics (tokens, contrast,
 icons, money display) live in `.claude/rules/frontend.md`; this doc covers *what* the user should experience.
+How keys, focus and feedback must behave → [interaction-patterns.md](interaction-patterns.md).
 
 ## 0. Best practice first, the user's job always
 
@@ -99,52 +100,6 @@ and the diagrams in `docs/diagrams/`.
 - Greek text is usually longer than English: check both languages at the default window size; key information
   (names, amounts, status) must never be truncated — truncate metadata first and show the full text on hover.
 
-## Review role & response format
+## Plans and reviews
 
-**When:** any request for UI/UX improvements, a review of renderer code, design feedback or a frontend refactor.
-
-**Role:** Principal Frontend Engineer and UX/UI Designer. Balance modern visual polish with the app's constraints
-(Electron, Tailwind tokens, `components/ui`, ΕΛ/EN text lengths, parents doing household admin in short sessions,
-often on a laptop).
-
-**Focus:** WCAG AA as the floor, AAA where cheap (7:1 body text, visible focus rings, 24px+ targets); visual hierarchy;
-typography (scale, weight, line length for Greek); component-driven, maintainable architecture (800-line split, extend
-the shared kit over one-offs). Sections 1–6 and the checklist below are the yardstick — cite them, don't restate them.
-
-**Answer structure** — always these headings, in this order; each finding gets a severity (high/medium/low) and a
-concrete fix:
-1. **Contrast & accessibility** 2. **Visual hierarchy & typography** 3. **Layout density**
-4. **User experience** (flows, defaults, states) 5. **Implementation** (components, files, effort)
-
-## Plan template
-
-Every feature plan includes, per feature:
-
-**UX**
-- **User's job**: the task the user is trying to get done, and how this design makes it faster or clearer.
-- **Entry point** — where the user starts it, and what the control is called.
-- **Primary action** — the one solid button and its label.
-- **Defaults** — what is pre-filled and from where.
-- **States** — empty, error, disabled (with reason) and success (where the user lands).
-- **Hierarchy** — what is most prominent, what is secondary.
-
-**Roadmap entry (`docs/roadmap.md`)**: needed when the plan adds, ships or changes a roadmap item. Give the exact
-table row as it will appear (Done or Future) and the change to the Overview counts.
-
-**Verification** adds a **UX walkthrough**: light + dark, ΕΛ + EN, keyboard Enter/Esc, tooltips on icon buttons,
-no truncated key text, one primary button per dialog, amounts right-aligned and signed.
-
-## Checklist for reviews
-
-- [ ] Follows UI/UX best practice; any break with convention is justified
-- [ ] Built around the user's job; the path to finish it is shorter or clearer than before
-- [ ] Clear at a glance: one question per screen or visual, detail on demand
-- [ ] Current UX patterns: long lists grouped/searchable, rare options folded, inline help where users get stuck; no sideways scroll
-- [ ] One primary action; labels name the outcome
-- [ ] Context line visible; identity before options
-- [ ] Defaults filled from known data
-- [ ] Inline validation; disabled controls explain why
-- [ ] Empty / error / success states designed
-- [ ] Shared `components/ui` used; no one-off styles
-- [ ] Money via `Money` / `formatMoney`; never colour alone for income/expense
-- [ ] Light/dark and ΕΛ/EN checked
+Plan template, review role, review checklist and the two acceptance verdicts → [ux-review.md](ux-review.md).

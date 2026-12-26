@@ -42,6 +42,18 @@ queries. Renderer code needs tests for shared UI primitives and critical flows.
 - **UI kit**: `renderToStaticMarkup` snapshots of classes, aria attributes and labels (`components/ui/ui.test.tsx`)
 - **Stores and `lib/`**: unit tests for state transitions and helpers
 
+### 5. Guard tests (`src/main/__tests__/guards/`)
+Rules checked on the source code itself, so a slip fails `npm test`:
+
+| Test | Fails when |
+|---|---|
+| `i18n` | a key is missing in one language, a literal `t('…')` key does not exist, or a thrown code has no `error.*` text |
+| `ipc-channels` | a channel lacks its handler or preload method, is registered twice or is not `domain:action` |
+| `ui-kit` | a native `<select>` outside `Field.tsx`, a hex colour class, `toLocaleDateString()` / `toLocaleTimeString()` |
+| `fast-refresh-exports` | a `.tsx` newly exports a hook, helper or constant (older ones are in `KNOWN`, which only shrinks) |
+
+A real exception goes in the test's list with its reason.
+
 ## Coverage Requirements
 
 | Tier | Scope | Target |
@@ -58,6 +70,14 @@ Tier 1 must include happy path, error cases and edge cases (zero, negative, roun
 2. **Error testing**: assert the code — `rejects.toThrow('ERROR_CODE')`
 3. **Dates**: pass "today" in as an argument; never depend on the real clock
 4. **Isolation**: each service test gets a fresh database
+5. **Bug fixes**: each gets a regression test that fails without the fix, or the report says why one is not possible
+
+## Reporting a check
+
+- Say what was **automated** (command and result) and what was **hands-on** (what was driven, in which theme and
+  language). Reading the code never replaces a check that could run.
+- A check that could not run is **Unverified**, never skipped silently. Failures that already exist on HEAD are listed apart.
+- Drive the app only on a throw-away profile (`--user-data-dir=<temp folder>`), never on the household's database.
 
 ## Commands
 

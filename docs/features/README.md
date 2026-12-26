@@ -22,9 +22,9 @@ Leave out sections that would be empty.
 ## Size and archiving
 
 - Keep each doc in `docs/` at **150 lines or fewer**.
-- Move implementation detail to `docs/archived/<feature>-detail.md` and leave a summary behind.
-- The archived file starts with `Summary lives in [../features/<feature>.md](../features/<feature>.md)`.
-- The feature doc links to the detail with anchors (`../archived/<feature>-detail.md#data-model`).
+- Move implementation detail to `docs/details/<feature>-detail.md` and leave a summary behind.
+- The detail file starts with `Summary lives in [../features/<feature>.md](../features/<feature>.md)`.
+- The feature doc links to the detail with anchors (`../details/<feature>-detail.md#data-model`).
 
 ## Where things go
 
@@ -34,4 +34,5 @@ Leave out sections that would be empty.
 | Shipped feature | `docs/features/<feature>.md` + a **Done** row in `docs/roadmap.md` linking to it |
 | Open questions | **Needs a decision** in `docs/roadmap.md`; long discussions in `docs/discussions/<topic>.md` |
 | Diagrams | `docs/diagrams/` (JSON source → SVG/PNG via `/redraw-diagram`) |
-| Overflow detail | `docs/archived/` |
+| Overflow detail (current) | `docs/details/` |
+| History (replaced designs, retired docs) | [docs/archived/](../archived/README.md) |

@@ -1,19 +1,19 @@
 # Home Budget — Feature Roadmap
 
-As of 2026-11-01 · Andrew Kondylis
+As of 2026-12-26 · Andrew Kondylis
 
 ## Overview
 
 The project starts from the Matchday shell (theme, UI kit, UX rules). The Matchday conveniences (palette, hover cards, tour, portable edition, PDF preview) have been ported.
 The first domain slice has shipped: accounts and cards, categories, transactions with quick cash entry, and Alpha
-Bank / Eurobank statement import (plan `.claude/plans/in-the-app-i-quizzical-stroustrup.md`). **7 items** are queued
-in Future, grouped by theme with one global priority (`#`); the order is a proposal to discuss. Three items wait on a
+Bank / Eurobank statement import (retired plan `in-the-app-i-quizzical-stroustrup`). **8 items** are queued
+in Future, grouped by theme with one global priority (`#`); the order is a proposal to discuss. Four items wait on a
 decision.
 
 - **Users:** the parents of one household (Greek first, English available).
-- **Rule:** every item gets its own plan with a UX section before work starts (see `docs/design-principles.md`).
+- **Rule:** every item gets its own plan with a UX section before work starts (see `docs/ux-review.md`).
 - **Plans:** saved in `.claude/plans/`; a roadmap row names its plan file in *Depends on / plan*. Plans that touch
-  this file include a `## Roadmap entry` section (see `docs/design-principles.md`).
+  this file include a `## Roadmap entry` section (see `docs/ux-review.md`). How plans end → `docs/plan-lifecycle.md`.
 - **Model:** draft entities and open questions → [domain-model.md](domain-model.md).
 
 ## Done
@@ -22,6 +22,7 @@ Details live in the linked feature doc (`docs/features/`). Newest first.
 
 | Shipped | Feature | Notes |
 | --- | --- | --- |
+| 2026-12-26 | Safe data updates & project rules | An update of the database is copied first, runs in one transaction per step and is undone if it fails, with a message in both languages; data saved by a newer version is refused, never changed. Guard tests (translations, IPC channels, UI kit), `npm run docs:check`, and Matchday's workflow, interaction and documentation rules adapted (decided 2026-12-26) · [architecture](architecture.md#build--development), [testing](testing-strategy.md) |
 | 2026-11-01 | Cash CSV template | Cash accounts import too: **Download template** in the wizard (Date, Description, Expense, Income, Category; headers in the app language), filled in Excel and read back with no mapping; Expense/Income columns instead of a sign, and a Category name that matches starts selected (decided 2026-11-01) · [statement import](features/statement-import.md) |
 | 2026-11-01 | Payment calendar | **Calendar** page with **Month \| List \| Year**: bills, subscriptions, instalments and expected pay days on their dates with paid, skipped and overdue marks, day and week totals still due; Mark as paid / Skip from any item; year tiles of money out vs in per month; week starts Monday or Sunday in Settings (Monday by default, decided 2026-11-01); **Export .ics** of the next 12 months for phone calendars (decided 2026-11-01) · [payment calendar](features/payment-calendar.md) |
 | 2026-11-01 | Meal-card paste import | Up Hellas and Edenred have no export: on a meal card, **Import** takes the list copied from the issuer's page (or its saved `.mhtml` page) with a live "found" line; declined payments left out, top-ups in **Meal vouchers**, no transfer pairing; any import's row dated after today starts unticked (decided 2026-11-01) · [statement import](features/statement-import.md) |
@@ -45,7 +46,7 @@ Details live in the linked feature doc (`docs/features/`). Newest first.
 | 2026-10-27 | Statement import | Alpha Bank and Eurobank CSV (accounts and cards; "which banks first?" answered 2026-10-26). Wizard: account + file, column mapping once per account for unknown files, review with status chips. Never doubles a row (fingerprint with in-file occurrence, hand-entered twin → **Link**, transfer pairing, ATM → Cash); merchant rules learned with "Always put X in Y?"; undo; past imports; statement balance checked against the app. Bank presets read the column layouts of the household's earlier converter (2026-10-27); a real file of each type still to be tried · [statement import](features/statement-import.md) |
 | 2026-10-26 | Transactions & categories | Log with month/account/type/category filters and a **To categorise** inbox; entry form (expense, income, transfer; amount first, smart defaults, **Add & new**, `Ctrl+N`); six category types (income, bills, subscriptions, spending, debt, savings) with a Greek starter set. Added 2026-10-27: dates typed in the Settings format, rule prompt in the log, "looks like a subscription" hints · [transactions](features/transactions.md) |
 | 2026-10-26 | Accounts & cards | Quick setup of the usual five (Alpha and Eurobank account and card, Cash) with balances; balance per account (a card's debt is negative); cash as an account; archive instead of delete · [accounts](features/accounts.md) |
-| 2026-10-26 | Docs, roadmap & diagram conventions | One doc per feature in `docs/features/` (template, 150-line rule, overflow to `docs/archived/`); roadmap rows name their plan; `/redraw-diagram` draws the architecture + IPC diagram, checked against the code · [features](features/README.md) |
+| 2026-10-26 | Docs, roadmap & diagram conventions | One doc per feature in `docs/features/` (template, 150-line rule, overflow to `docs/details/` since 2026-12-26); roadmap rows name their plan; `/redraw-diagram` draws the architecture + IPC diagram, checked against the code · [features](features/README.md) |
 | 2026-10-26 | PDF export with preview | Page-size preview of exactly what will print, sheet language ΕΛ/EN, **Export PDF** then **Open**; first report: a printable monthly budget worksheet (Overview, `Ctrl+K`); Greek fonts embedded · [pdf export](features/pdf-export.md) |
 | 2026-10-26 | Portable USB edition | `HomeBudget-Portable-{version}.zip`: data in `HomeBudget-data/` next to the exe, USB-safe SQLite (`DELETE` + `FULL`), startup copy (newest 5), clear error on a read-only stick, **Portable** badge · [portable](features/portable.md) |
 | 2026-10-26 | App tour | Spotlight walk through every sidebar area and `Ctrl+K`; runs once on first launch, replay from Settings or `Ctrl+K` · [app tour](features/app-tour.md) |
@@ -71,7 +72,8 @@ Sizes: S ≈ ½ day, M ≈ 1–2 days, L > 2 days. *New* marks items added after
 | 19 | Card matching *(new)* | S | Read the last 4 digits in statement text and mark which card (and so which parent) paid | Account holders & cards; Statement import | Do Alpha/Eurobank files show the card number? |
 | 13 | More statement formats (rest) | S | Alpha and Eurobank **credit-card** exports (check the sign flip), an Alpha row with cents (decimal mark), a Viva pending row (no post date?), Revolut pending rows; NBG account and card presets; a "where to download" line per bank in the wizard | Parts 1–2 (2026-10-30, 2026-11-01); plans `.claude/plans/compiled-swimming-adleman.md`, `.claude/plans/snappy-snuggling-cupcake.md` | Real files of those exports; each bank's menu path; does the household bank with NBG? |
 | 16 | Direct printing *(new)* | S | **Print** button in the PDF preview: silent print to the default printer (Matchday's `pdf-to-printer`) | PDF export with preview | Needed, or is Open → print enough? |
-| 14 | Backups | M | Automatic backups (on quit/weekly, keep N), restore; encrypted option | Startup copy from the portable edition (`startup-backup.ts`) | Folder (cloud-synced folder?) |
+| 14 | Backups | M | Automatic backups (on quit/weekly, keep N), restore; encrypted option | Startup copy (portable) and the copy before a data update (both editions, 2026-12-26) in `startup-backup.ts`; restore must refuse a newer database (`newerThanBundled`) | Folder (cloud-synced folder?) |
+| 22 | Keyboard & focus gaps *(new)* | S | One Tab stop with arrow keys in `Segmented`; a warning before closing a form with unsaved changes; `<html lang>` follows the app language | [interaction patterns](interaction-patterns.md) | — |
 | 15 | Saving goals | S–M | Targets with progress %, months left and a monthly amount to reach them; **sinking funds** tied to irregular bills; "ongoing" pots with no target; withdrawals | Accounts | — |
 
 ## Needs a decision
@@ -82,6 +84,7 @@ Not queued until the open questions are answered.
 | --- | --- | --- |
 | Multi-PC / multi-user (L) | Do both parents use the same PC, or each their own (and phones)? Options: **(a)** one PC, desktop only; **(b)** database in a shared cloud folder (simple, but two people must never have it open at once); **(c)** small sync server or hosted web version with login (Matchday's "web version" discussion: `window.api` behind a transport adapter, same services). Services are kept transport-agnostic now so (c) stays possible | [domain-model.md](domain-model.md) (question 1) |
 | Bank connectivity | Manual + statement import only, or open-banking (PSD2) sync later? Sync needs a provider, consent renewal every 90 days and a server | [domain-model.md](domain-model.md) (question 2) |
+| Checks on GitHub (CI) | Run tests and type checks on GitHub for every push, as Matchday does, or keep them local? The repo's code goes there already; no household data is involved | [testing-strategy.md](testing-strategy.md) |
 | Privacy between members | Can a parent keep accounts private? Needs members as users (PIN/password) | [domain-model.md](domain-model.md) (question 5) |
 
 ## Last

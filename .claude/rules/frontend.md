@@ -19,7 +19,7 @@ paths:
   - Key format: `'feature.action'` (e.g. `t('overview.left_to_spend')`)
   - Fallback language: `'el'` (Greek); English in `en.json`. Every key exists in both files
 
-## UX (binding — full guide in `docs/design-principles.md`)
+## UX (binding — full guides: `docs/design-principles.md`, `docs/interaction-patterns.md`, `docs/ux-review.md`)
 
 - Follow current UX best practice and trends and keep the UI clear: progressive disclosure, grouped/searchable long lists, inline help and live feedback; dialogs never scroll sideways
 - One primary (solid) button per screen/dialog; labels name the outcome ("Add expense", not "OK")
@@ -29,7 +29,15 @@ paths:
 - Reuse `components/ui` (`Modal`, `Field`, `Segmented`, `Banner`, `Button`, `IconButton`, `Badge`, `StatusBadge`, `Money`, `StatTile`, `List`, `PageHeader`); extend the kit rather than adding one-off variants
 - Check light/dark and ΕΛ/EN at the default window size; never truncate names, amounts or status
 - Controls are 36px tall (`.btn`, `.input-field`, `.select-field`); beside a field use `IconButton size="field"`, never `h-10 w-10`; inline text actions use `.btn-link`; action errors (save, load, import) use `Banner tone="danger"`, never a raw `text-red-*` line; field errors stay under the field
-- UI/UX work, renderer code reviews, design feedback and frontend refactors: act in the role and answer structure of `docs/design-principles.md` › Review role & response format
+- UI/UX work, renderer code reviews, design feedback and frontend refactors: act in the role and answer structure of `docs/ux-review.md` › Review role & response format
+
+### Reuse before you build
+Search `components/ui`, `hooks/`, `lib/` and `assets/index.css` first; extend with a backwards-compatible prop.
+- Single pick → `SelectMenu` (`searchable`, `onCreate`); several → `MultiSelectDropdown`; never a hand-built input + list, or a native `<select>` outside `Field.tsx`
+- A floating panel → `Popover`; its Escape → `usePopoverEscape`; never a new raw `keydown` listener for it
+- A ▾ or ⋮ menu → `ActionMenu`; right click → `ContextMenu`; details on hover → `HoverCard`
+- A data table → `TableScroller` + `TruncCell` + `SortHeader`; a list → `ListCard` / `ListRow`; nothing to show → `EmptyCard` or `ListEmpty`
+- Filters → `FilterPopoverButton` + `ActiveFilterPills`; 2–4 exclusive modes → `Segmented`; progress against a plan → `Meter`
 
 ## Money in the UI
 
@@ -68,6 +76,7 @@ export function AccountRow({ name, balanceCents, archived }: AccountRowProps) {
 }
 ```
 
+- **A `.tsx` exports only components and types** (React Fast Refresh reloads everything that imports it otherwise). Hooks, helpers and constants go in a sibling `.ts`; a guard test lists the older exceptions: move them when their file is next changed
 - Use Zustand hooks for shared state; React hooks only for local UI state
 - Pages in `src/renderer/src/pages/`; sub-components in `src/renderer/src/components/<feature>/`
 - Split components >800 lines; keep state logic in stores/lib, pages presentational

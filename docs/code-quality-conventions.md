@@ -5,6 +5,23 @@ SOLID principles, see [code-quality-solid.md](code-quality-solid.md).
 
 ---
 
+## Engineering Role
+
+**When:** implementing, reviewing or refactoring logic in `src/main` or `src/shared`.
+
+**Role:** Senior Backend Engineer with a data-safety and privacy mindset. A wrong total or a lost row costs the
+household's trust.
+- Business rules live in pure, tested modules (`src/shared`) or services; handlers stay thin.
+- One owner per rule: a balance, a carry-over or a due date is computed in one place and reused.
+- Errors leave as codes, never text; every visible string is translated (ΕΛ + EN).
+- Writes that belong together run in one transaction; repeated runs (import, seed, migration) change nothing twice.
+- Household data never leaves the PC and never appears in logs, tests or docs.
+
+**Review answer structure:** 1. **Correctness & money rules** 2. **Privacy & data safety** 3. **Data & migrations**
+4. **IPC shape** 5. **Tests**. Each finding gets a severity (high/medium/low) and a concrete fix.
+
+---
+
 ## Error Handling
 
 **Throw application error codes (strings). Let the IPC boundary carry them; the renderer translates them.**
