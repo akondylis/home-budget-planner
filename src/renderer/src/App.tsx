@@ -20,6 +20,10 @@ import { CalendarScreen } from './pages/CalendarScreen'
 import { DebtsScreen } from './pages/DebtsScreen'
 import { DebtForm } from './components/debts/DebtForm'
 import { DebtDetail } from './components/debts/DebtDetail'
+import { GoalsScreen } from './pages/GoalsScreen'
+import { GoalForm } from './components/goals/GoalForm'
+import { GoalDetail } from './components/goals/GoalDetail'
+import { GoalMoneyDialog } from './components/goals/GoalMoneyDialog'
 import { BillForm } from './components/recurring/BillForm'
 import { MarkPaidDialog } from './components/recurring/MarkPaidDialog'
 import { CommandPalette } from './components/CommandPalette'
@@ -38,6 +42,7 @@ import { useImportStore } from './store/import'
 import { useBudgetStore } from './store/budget'
 import { useRecurringStore } from './store/recurring'
 import { useDebtsStore } from './store/debts'
+import { useGoalsStore } from './store/goals'
 import { useNotificationsStore } from './store/notifications'
 import { changeLanguage, changeTheme, swapSidebar, toggleSidebar } from './lib/ui-actions'
 import type { SettingsSection } from './lib/settings-sections'
@@ -80,6 +85,9 @@ export default function App() {
   const billForm = useRecurringStore(s => s.form)
   const debtForm = useDebtsStore(s => s.form)
   const debtDetail = useDebtsStore(s => s.detailId)
+  const goalForm = useGoalsStore(s => s.form)
+  const goalDetail = useGoalsStore(s => s.detailId)
+  const goalMoney = useGoalsStore(s => s.money)
   const importWizard = useImportStore(s => s.wizard)
   const importHistory = useImportStore(s => s.history)
   const ledgerRevision = useLedgerStore(s => s.revision)
@@ -316,6 +324,7 @@ export default function App() {
         break
       case 'billAdd': useRecurringStore.getState().openForm(); break
       case 'debtAdd': useDebtsStore.getState().openForm(); break
+      case 'goalAdd': useGoalsStore.getState().openForm(); break
       case 'notifications': {
         const store = useNotificationsStore.getState()
         void store.refresh()
@@ -350,7 +359,7 @@ export default function App() {
             onImport={() => importStatement()}
           />
         )
-      case 'accounts': return <AccountsScreen onOpenTransactions={openAccountTransactions} onImport={importStatement} />
+      case 'accounts': return <AccountsScreen onOpenTransactions={openAccountTransactions} onImport={importStatement} onOpenGoals={() => setView('goals')} />
       case 'transactions': return <TransactionsScreen onGoToAccounts={() => setView('accounts')} onImport={() => importStatement()} onManageCategories={() => openCategories()} />
       case 'budget':
         return (
@@ -367,6 +376,7 @@ export default function App() {
       case 'projections':
         return <ProjectionsScreen onOpenBudget={openBudget} onOpenAccounts={() => setView('accounts')} onOpenRecurring={() => setView('recurring')} />
       case 'debts': return <DebtsScreen />
+      case 'goals': return <GoalsScreen onGoToAccounts={() => setView('accounts')} />
       case 'settings': return <SettingsScreen onManageCategories={() => openCategories()} />
       case 'categories':
         return (
@@ -425,6 +435,9 @@ export default function App() {
       {billForm && <BillForm request={billForm} onClose={() => useRecurringStore.getState().closeForm()} />}
       {debtDetail && <DebtDetail id={debtDetail} onClose={() => useDebtsStore.getState().closeDetail()} />}
       {debtForm && <DebtForm request={debtForm} onClose={() => useDebtsStore.getState().closeForm()} />}
+      {goalDetail && <GoalDetail id={goalDetail} onClose={() => useGoalsStore.getState().closeDetail()} />}
+      {goalForm && <GoalForm request={goalForm} onClose={() => useGoalsStore.getState().closeForm()} />}
+      {goalMoney && <GoalMoneyDialog request={goalMoney} onClose={() => useGoalsStore.getState().closeMoney()} />}
       {entry && <TransactionForm request={entry} onClose={() => useLedgerStore.getState().closeEntry()} />}
       <AppTour />
     </div>

@@ -39,6 +39,7 @@ export const NAV_GROUPS: NavGroup[] = [
     labelKey: 'nav.group_picture',
     items: [
       { id: 'accounts', labelKey: 'nav.accounts', icon: 'bank' },
+      { id: 'goals', labelKey: 'nav.goals', icon: 'piggy-bank', keywords: 'saving goals sinking fund set aside holidays emergency στοχοι αποταμιευση στην ακρη διακοπες κουμπαρας' },
       { id: 'projections', labelKey: 'nav.projections', icon: 'trending-up' },
       { id: 'reports', labelKey: 'nav.reports', icon: 'chart' },
     ],

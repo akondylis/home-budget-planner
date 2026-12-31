@@ -108,6 +108,15 @@ contextBridge.exposeInMainWorld('api', {
   unlinkDebtPayment:     (transactionId: string)          => ipcRenderer.invoke('debt:unlinkPayment', transactionId),
   recordDebtCash:        (input: unknown)                 => ipcRenderer.invoke('debt:recordCash', input),
 
+  // ── Saving goals ────────────────────────────────────────────────────────────
+  listGoals:             ()                               => ipcRenderer.invoke('goal:list'),
+  getGoal:               (id: string)                     => ipcRenderer.invoke('goal:get', id),
+  createGoal:            (input: unknown)                 => ipcRenderer.invoke('goal:create', input),
+  updateGoal:            (id: string, input: unknown)     => ipcRenderer.invoke('goal:update', id, input),
+  setGoalArchived:       (id: string, archived: boolean)  => ipcRenderer.invoke('goal:setArchived', id, archived),
+  addGoalEntry:          (input: unknown)                 => ipcRenderer.invoke('goal:addEntry', input),
+  removeGoalEntry:       (id: string)                     => ipcRenderer.invoke('goal:removeEntry', id),
+
   // ── Overview ────────────────────────────────────────────────────────────────
   getOverview:       (month: string)                  => ipcRenderer.invoke('overview:get', month),
   getProjection:     (months: number)                 => ipcRenderer.invoke('projection:get', months),

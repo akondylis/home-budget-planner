@@ -5,6 +5,7 @@ import { Icon } from '../shell/icons'
 import { ACCOUNT_KIND_ICON, isEnteredByHand } from '../../lib/ledger'
 import type { AccountGroupBy } from '../../lib/account-groups'
 import { formatDate } from '../../lib/date-format'
+import { formatMoney } from '../../../../shared/money'
 import type { AccountSummary } from '../../../../shared/ledger'
 
 export interface AccountCardProps {
@@ -18,13 +19,15 @@ export interface AccountCardProps {
   onHistory: () => void
   onOpenTransactions: () => void
   onEdit: () => void
+  /** What saving goals have set aside here, and the way to them; left out without goals */
+  goals?: { setAsideCents: number; freeCents: number; onOpen: () => void }
   /** Inside a group the card leaves out what the group header already says (its bank, type or holder) */
   groupedBy?: AccountGroupBy
 }
 
 /** One account: what it holds now, where its data comes from, and what to do next */
 export function AccountCard({
-  account, showHolder, onAddTransaction, onImport, onHistory, onOpenTransactions, onEdit, groupedBy = 'none',
+  account, showHolder, onAddTransaction, onImport, onHistory, onOpenTransactions, onEdit, goals, groupedBy = 'none',
 }: AccountCardProps) {
   const { t } = useTranslation()
   // Under a group header the name is one level down
@@ -96,6 +99,16 @@ export function AccountCard({
           </>}
           <MetaLine parts={[source, t('log.count', { count: account.transactionCount })]} />
         </div>
+        {goals && (
+          <button type="button" onClick={goals.onOpen} title={t('accounts.goals_open')} className="mt-1 flex items-center gap-1.5 text-left text-xs text-fg-muted hover:text-fg">
+            <Icon name={goals.freeCents < 0 ? 'alert-triangle' : 'piggy-bank'} size={14} className="shrink-0" />
+            <span className="underline decoration-dotted underline-offset-2">
+              {goals.freeCents < 0
+                ? t('accounts.goals_short', { aside: formatMoney(goals.setAsideCents, { currency: account.currency }), short: formatMoney(-goals.freeCents, { currency: account.currency }) })
+                : t('accounts.goals_line', { aside: formatMoney(goals.setAsideCents, { currency: account.currency }), free: formatMoney(goals.freeCents, { currency: account.currency }) })}
+            </span>
+          </button>
+        )}
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">

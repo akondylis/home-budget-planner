@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### New Features
+- **Saving goals**: set money aside inside your accounts for holidays, a yearly bill or emergencies, see how much to add each month and what is really free in each account
+- When a goal's bill is paid, the goal offers to take its money out and starts on the next one
+
 ## [0.2.0] — 2026-12-31
 
 ### New Features

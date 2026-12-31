@@ -68,7 +68,8 @@
     "forward": "Forward",
     "group_month": "This month",
     "group_payments": "Payments",
-    "group_picture": "Our picture"
+    "group_picture": "Our picture",
+    "goals": "Saving goals"
   },
   "status": {
     "upcoming": "Upcoming",
@@ -325,7 +326,7 @@
       },
       "accounts": {
         "title": "$t(nav.accounts)",
-        "body": "Bank accounts, cards and cash with their balances. Quick setup creates the usual ones in a minute."
+        "body": "Bank accounts, cards and cash with their balances. Quick setup creates the usual ones in a minute. In Saving goals you set money aside for something."
       },
       "recurring": {
         "title": "$t(nav.recurring)",
@@ -472,7 +473,12 @@
     "BACKUP_UNREADABLE": "The file can't be read or is damaged. Try another backup.",
     "BACKUP_CHECK_FAILED": "The backup could not be checked. Free some space on the disk, close programs that may be using the file and try again.",
     "BACKUP_NOT_HOME_BUDGET": "This file is not a Home Budget backup.",
-    "BACKUP_NEWER_THAN_APP": "The backup was made by a newer version. Install the latest version to restore it."
+    "BACKUP_NEWER_THAN_APP": "The backup was made by a newer version. Install the latest version to restore it.",
+    "GOAL_NOT_FOUND": "This goal or entry no longer exists.",
+    "GOAL_NOT_ENOUGH": "The goal does not hold that much.",
+    "GOAL_ACCOUNT_KIND": "Money can be set aside only in a bank account or in cash.",
+    "GOAL_BILL_NOT_ALLOWED": "A goal can build up only for a bill due less often than monthly.",
+    "GOAL_BILL_DONE": "The money for this bill was already taken out."
   },
   "categories": {
     "choose": "Choose a category…",
@@ -878,7 +884,10 @@
     "card_new": "new card",
     "card_holder": "Holder of {{card}}",
     "card_remove": "Remove {{card}}",
-    "card_add": "Add card"
+    "card_add": "Add card",
+    "goals_line": "{{aside}} set aside · {{free}} free",
+    "goals_short": "{{aside}} set aside · {{short}} more than it holds",
+    "goals_open": "Open the saving goals"
   },
   "rules": {
     "prompt": "Always put “{{merchant}}” in {{category}}?",
@@ -1642,6 +1651,132 @@
     "since": "Since",
     "payments_out": "Payments",
     "payments_in": "Money received"
+  },
+  "goals": {
+    "subtitle": "Money set aside for something, inside your accounts.",
+    "add": "New goal",
+    "add_confirm": "Save goal",
+    "save": "Save changes",
+    "edit": "Edit",
+    "edit_title": "Edit {{name}}",
+    "palette_add": "New saving goal",
+    "loading": "Saving goal",
+    "more_for": "More for {{name}}",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archived": "Archived",
+    "archived_toggle": "Archived goals ({{count}})",
+    "all_archived": "Every goal is archived.",
+    "empty_title": "No saving goals yet",
+    "empty_body": "Set money aside for holidays, a yearly bill or emergencies. You see how much to add each month and what is really free in each account.",
+    "no_accounts": "Add a bank account or cash first: that is where the money sits.",
+    "go_to_accounts": "Go to Accounts",
+    "kind_label": "What for",
+    "kind": {
+      "TARGET": "A target",
+      "BILL": "A bill",
+      "ONGOING": "Ongoing"
+    },
+    "kind_hint": {
+      "TARGET": "An amount to reach, with a date if you have one.",
+      "BILL": "Builds up for a bill that does not come every month. The amount and date follow the bill.",
+      "ONGOING": "No target, for example an emergency fund."
+    },
+    "no_bills": "To save for a bill, first add one that is due less often than monthly in Subscriptions & bills.",
+    "name": "Name",
+    "name_placeholder": {
+      "TARGET": "e.g. Holidays",
+      "BILL": "e.g. Car insurance",
+      "ONGOING": "e.g. Emergency fund"
+    },
+    "target": "Target",
+    "target_date": "By when",
+    "target_date_hint": "Optional. With a date you see how much to add each month.",
+    "bill": "Bill",
+    "choose_bill": "Choose a bill…",
+    "bill_option": "{{name}} · {{amount}} · {{date}}",
+    "carry_over_hint": "This bill's category also builds up money through Carry over in the budget. You can use both: the budget is the plan, the goal shows where the money sits.",
+    "account": "Set aside in",
+    "choose_account": "Choose an account…",
+    "account_hint": "The money stays in this account. Several goals can share one.",
+    "preview_one": "{{amount}} this month",
+    "preview_other": "{{amount}} a month for {{count}} months",
+    "preview_reached": "What is set aside already covers it.",
+    "preview_empty": "Fill in the target and a date to see the monthly amount.",
+    "preview_empty_bill": "Choose a bill to see the monthly amount.",
+    "errors": {
+      "name_required": "Give it a name.",
+      "account_required": "Choose where the money sits.",
+      "amount_invalid": "Enter an amount above zero.",
+      "bill_required": "Choose a bill.",
+      "date_future": "Enter today or an earlier date."
+    },
+    "set_aside": "Set aside",
+    "of": "of",
+    "for_bill": "for {{name}}",
+    "by_date": "by {{date}}",
+    "progress": "{{saved}} of {{target}} ({{percent}}%)",
+    "month_all": "Add {{amount}} this month",
+    "month_more": "Add {{amount}} more this month",
+    "month_done": "This month's share is in",
+    "months_left_one": "{{count}} month left",
+    "months_left_other": "{{count}} months left",
+    "to_go": "{{amount}} to go",
+    "ongoing": "No target",
+    "badge": {
+      "REACHED": "Reached",
+      "DATE_PASSED": "Date passed",
+      "BILL_PAID": "Bill paid",
+      "account": "Choose another account",
+      "bill": "Choose another bill"
+    },
+    "add_money": "Add money",
+    "add_money_to": "Add money to {{name}}",
+    "withdraw": "Take money out",
+    "this_month": "To add this month",
+    "month_of": "{{done}} of {{needed}} done",
+    "no_month": "needs a target and a date",
+    "due": "Due",
+    "no_date": "no date",
+    "history": "History",
+    "history_empty": "Nothing set aside yet.",
+    "entry": {
+      "added": "Added",
+      "taken": "Taken out",
+      "bill": "Taken out for the bill of {{date}}",
+      "kept": "Kept after the bill of {{date}}",
+      "remove": "Remove entry",
+      "remove_title": "Remove this entry?",
+      "remove_message": "{{amount}} of {{date}} will no longer count in the goal."
+    },
+    "bill_paid_title": "{{name}} of {{date}} is paid",
+    "bill_paid_body": "Take its money out of the goal, or keep it if you paid with other money.",
+    "take_out": "Take out {{amount}}",
+    "keep": "Keep the money",
+    "account_archived": "This goal's account is archived. Choose where the money sits now.",
+    "bill_ended": "This goal's bill is archived or has ended. Choose another bill or change what the goal is for.",
+    "reached_body": "You have the whole amount. When you spend it, take the money out and archive the goal.",
+    "archive_title": "Archive {{name}}?",
+    "archive_message": "Its {{amount}} will count as free money in {{account}} again. You can restore the goal later.",
+    "count_one": "{{count}} goal",
+    "count_other": "{{count}} goals",
+    "tile_month": "To add this month",
+    "tile_month_none": "no goal with a date",
+    "tile_free": "Free",
+    "tile_free_hint": "in the same accounts",
+    "short_account": "{{account}} holds {{amount}} less than its goals. Import its latest statement, or take money out of a goal.",
+    "money": {
+      "add_title": "Add money to {{name}}",
+      "withdraw_title": "Take money out of {{name}}",
+      "free_in": "Free in {{account}}: {{amount}}",
+      "saved": "Set aside: {{amount}}",
+      "add_intro": "This only marks money you already have. No transaction is made.",
+      "withdraw_intro": "The money counts as free again. What you spend is recorded as a normal transaction.",
+      "amount": "Amount",
+      "date": "Date",
+      "suggested": "{{amount}} is left for this month.",
+      "over_free": "This is more than is free in {{account}}. You can still save it, for example if a statement is not imported yet."
+    }
   },
   "notifications": {
     "title": "Notifications",

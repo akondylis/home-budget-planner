@@ -33,6 +33,7 @@ export type PaletteTarget =
   | { kind: 'budgetYear' }
   | { kind: 'billAdd' }
   | { kind: 'debtAdd' }
+  | { kind: 'goalAdd' }
   | { kind: 'notifications' }
 
 export type PaletteGroup = 'actions'
@@ -120,6 +121,7 @@ export function buildActions({ t, theme, lang, members = [], currentMemberId = n
     { id: 'budgetYear', group: 'actions', title: t('palette.budget_year'), keywords: 'budget year yearly annual 12 months plan last year προυπολογισμος ετος ετησιος χρονια 12 μηνες περσι', icon: 'calendar', target: { kind: 'budgetYear' } },
     { id: 'billAdd', group: 'actions', title: t('recurring.palette_add'), keywords: 'bill subscription recurring rent insurance add new λογαριασμος συνδρομη παγιο ενοικιο ασφαλεια νεος', icon: 'repeat', target: { kind: 'billAdd' } },
     { id: 'debtAdd', group: 'actions', title: t('debts.palette_add'), keywords: 'debt loan instalments owed borrow lend add new δανειο δοσεις οφειλη χρεος δανεικα νεο', icon: 'credit-card', target: { kind: 'debtAdd' } },
+    { id: 'goalAdd', group: 'actions', title: t('goals.palette_add'), keywords: 'saving goal sinking fund set aside holidays emergency add new στοχος αποταμιευση στην ακρη διακοπες κουμπαρας νεος', icon: 'piggy-bank', target: { kind: 'goalAdd' } },
     { id: 'notifications', group: 'actions', title: t('notifications.palette'), keywords: 'notifications bell reminders due overdue alerts ειδοποιησεις καμπανακι υπενθυμισεις ληξη', icon: 'bell', target: { kind: 'notifications' } },
     { id: 'worksheet', group: 'actions', title: t('palette.worksheet'), keywords: 'pdf print export budget worksheet εκτυπωση', icon: 'printer', target: { kind: 'worksheet' } },
     { id: 'tour', group: 'actions', title: t('palette.tour'), keywords: 'tour guide help ξεναγηση βοηθεια', icon: 'flag', target: { kind: 'tour' } },

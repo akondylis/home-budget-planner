@@ -37,6 +37,7 @@ cards draw on it, and know where its numbers come from (a statement, or entered 
   with two or more values; Holder only once parents exist. Nothing matching shows an empty state with **Clear
   all**. The grouping is remembered on this PC; filters last for the session (Back returns to them) and never
   survive a restart. The archived list is not filtered.
+- **Set aside:** a card whose account holds [saving goals](saving-goals.md) says "€1,800 set aside · €1,200 free" and opens them.
 - **Archive, not delete:** an archived account leaves the grid and every picker, keeps its rows, and comes back
   from the "Archived (n)" list under the grid.
 

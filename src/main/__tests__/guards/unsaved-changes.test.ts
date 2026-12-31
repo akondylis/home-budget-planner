@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { sources } from './sources'
 
 const FORMS = [
-  'accounts/AccountForm', 'banks/BankForm', 'categories/GroupForm', 'categories/RuleForm', 'debts/DebtForm',
+  'accounts/AccountForm', 'banks/BankForm', 'categories/GroupForm', 'categories/RuleForm', 'debts/DebtForm', 'goals/GoalForm',
   'import/ImportWizard', 'members/MemberForm', 'recurring/BillForm', 'transactions/TransactionForm',
 ]
 

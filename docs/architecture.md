@@ -29,7 +29,7 @@ behind a transport adapter, without rewriting business logic.
 src/main/
   index.ts                   Window, single window, startup (portable check → staged restore → damage check → migrations → settings → handlers), backup and clean shutdown
   user-data.ts               Portable edition: marker detection, data folder next to the exe
-  ipc/                       One file per domain: account, backup, budget, calendar, category, debt, import, institution, member, notifications, overview, pdf, projection, recurring, report, rule, settings, subscription, transaction, window
+  ipc/                       One file per domain: account, backup, budget, calendar, category, debt, goal, import, institution, member, notifications, overview, pdf, projection, recurring, report, rule, settings, subscription, transaction, window
   services/                  Business logic (one file per domain, plus import/ and pdf/)
   services/pdf/              report-pdf.ts (ReportDocument → PDF, pdf-lib), pdf-export.ts (save dialog), pdf-text.ts
   db/                        migrate.ts (start-up) → migration-runner.ts (pure core), startup-backup.ts (copies), backup-files.ts + restore.ts + startup-recovery.ts (backups), reset-guard.ts, prisma.ts, db-path.ts, pragmas.ts (journal mode)
@@ -62,7 +62,7 @@ prisma/
 ## Navigation
 
 Sidebar (`NAV_GROUPS` in `lib/nav-items.ts`): **Overview**; *This month*: Transactions, Budget; *Payments*:
-Subscriptions & bills, Calendar, Debts & loans; *Our picture*: Accounts & cards, Projections, Reports; footer:
+Subscriptions & bills, Calendar, Debts & loans; *Our picture*: Accounts & cards, Saving goals, Projections, Reports; footer:
 **Settings**. Why these groups → [design-direction.md](design-direction.md). Default view: `overview`. Areas not built yet render
 `PlannedScreen` with a one-line description of what they will do.
 

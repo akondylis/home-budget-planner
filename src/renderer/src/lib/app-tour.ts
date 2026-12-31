@@ -9,7 +9,7 @@ export const TOUR_STEPS = [
   { id: 'budget', anchors: ['budget'] },
   { id: 'recurring', anchors: ['recurring', 'calendar'] },
   { id: 'debts', anchors: ['debts'] },
-  { id: 'accounts', anchors: ['accounts'] },
+  { id: 'accounts', anchors: ['accounts', 'goals'] },
   { id: 'insight', anchors: ['projections', 'reports'] },
   { id: 'notifications', anchors: ['notifications'] },
   { id: 'member', anchors: ['member'] },

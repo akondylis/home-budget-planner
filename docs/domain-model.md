@@ -27,7 +27,8 @@ same change. **In schema** marks what exists; the rest is a draft. Open question
 | **RecurringRule** *(in schema)* | Subscriptions, bills, salary, and **non-monthly** charges (yearly insurance, quarterly tax, every-2-months utilities); archived, never deleted. Due dates are computed, never stored | name, amountCents (positive; the category type gives the sign), amountVaries, categoryId, accountId?, memberId?, frequency (`WEEK`/`MONTH`/`YEAR`), interval (every N), anchorDate (first due), endsAt?, matchText? (bank text; null = name), remindDays? (bell lead time; null = Settings), archivedAt |
 | **RecurringOccurrence** *(in schema)* | A due date marked by hand; removed with its rule, or with its row | ruleId, dueDate (unique per rule), status (`PAID`/`SKIPPED`), transactionId? (unique) |
 | **Debt** *(in schema)* | A bank loan, interest-free card instalments (άτοκες δόσεις) or money owed to/by relatives. A debt with a schedule owns a monthly `RecurringRule` (its instalments); the balance is computed, never stored (see [debts](features/debts.md)) | name, kind (`LOAN`/`INSTALMENTS`/`PERSONAL`), direction (`WE_OWE`/`OWED_TO_US`), counterparty?, institutionId?, principalCents, rateBp (yearly, basis points), termMonths?, instalmentCents?, startDate (first instalment), accountId?, memberId?, ruleId? (unique), balanceOverrideCents? + balanceOverrideAt? (from a statement), note?, archivedAt |
-| **Goal** *(later)* | Saving target (holidays, car) | targetCents, targetDate, accountId |
+| **Goal** *(in schema)* | Money set aside inside an account: for a target, for a bill (its rule gives the amount and date) or with no target; archived, never deleted (see [saving goals](features/saving-goals.md)) | name, targetCents?, targetDate?, ruleId?, accountId, note?, archivedAt |
+| **GoalEntry** *(in schema)* | Money added to a goal (> 0) or taken out (< 0); not a transaction, removed with its goal | goalId, date, amountCents, ruleDueDate? (the paid bill it was for, unique per goal), note?, createdByMemberId? |
 | **NotificationState** *(in schema)* | Marks of a computed notification (the notifications themselves are never stored; see [notifications](features/notifications.md)); pruned when the item is gone. Lead time and toasts live on `AppSettings` (notifyLeadDays, notifyToasts); the first day of the week for calendars is `AppSettings.weekStartsOn` (1 = Monday, 0 = Sunday) | key (e.g. `bill:<ruleId>:<dueDate>`), readAt?, dismissedAt?, toastedAt? |
 
 ### Rules that live in the services
@@ -66,6 +67,8 @@ same change. **In schema** marks what exists; the rest is a draft. Open question
 ## Derived views (no tables)
 
 - **Balance** of an account = opening balance + sum of its transactions.
+- **Free in an account** = balance − the sum of the entries of its active goals; can be negative. Setting money aside is not
+  spending: no other view reads goals (decided 2026-12-31). Feature doc: [features/saving-goals.md](features/saving-goals.md).
 - **Money minus debts** = spendable balances − what is left on debts we owe + what is owed to us, at any past day
   (`balanceAsOf`). Property is not recorded. Feature doc: [features/reports.md](features/reports.md).
 - **Budget vs actual** per category and month: *actual* = −sum of its rows for outgoing types (a refund lowers

@@ -53,7 +53,7 @@ Theme, UI kit and UX rules are inherited from the Matchday project (`../chess-bo
 - No re-reads: if a file was already read or edited this session, use the known content from context.
 
 **Quick Reference** *(answers common questions without reading docs)*
-- IPC naming: `'domain:action'` (e.g. `'transaction:create'`, `'account:list'`); handler files in `src/main/ipc/` — one per domain: `account`, `backup`, `budget`, `calendar`, `category`, `debt`, `import`, `institution`, `member`, `notifications`, `overview`, `pdf`, `projection`, `recurring`, `report`, `rule`, `settings`, `subscription`, `transaction`, `window`; after changing channels run `/redraw-diagram`
+- IPC naming: `'domain:action'` (e.g. `'transaction:create'`, `'account:list'`); handler files in `src/main/ipc/` — one per domain: `account`, `backup`, `budget`, `calendar`, `category`, `debt`, `goal`, `import`, `institution`, `member`, `notifications`, `overview`, `pdf`, `projection`, `recurring`, `report`, `rule`, `settings`, `subscription`, `transaction`, `window`; after changing channels run `/redraw-diagram`
 - Business logic in `src/main/services/`; IPC handlers stay thin
 - Error codes: thrown as strings in main process, mapped to `error.*` i18n keys in the renderer (`src/renderer/src/lib/ipc-errors.ts`)
 - Component split threshold: 800 lines

@@ -94,5 +94,6 @@ and `Ctrl+K` "Add a bill or subscription".
 
 ## Later
 
+- Money can be set aside for a bill that is not monthly in [saving goals](saving-goals.md) (#15).
 - Reminders and the bell shipped with [notifications](notifications.md) (#8); rules feed
   [projections](projections.md) (#11) and the [payment calendar](payment-calendar.md) (#17) on their due dates.

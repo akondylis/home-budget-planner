@@ -8,6 +8,7 @@ export type View =
   | 'recurring'
   | 'calendar'
   | 'debts'
+  | 'goals'
   | 'projections'
   | 'reports'
   | 'settings'

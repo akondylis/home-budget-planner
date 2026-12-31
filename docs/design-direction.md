@@ -13,7 +13,7 @@ The sidebar follows the household's questions, not the data model (`NAV_GROUPS` 
 | *(no heading)* | Overview | How are we doing? |
 | This month · Ο μήνας | Transactions, Budget | What came in and out, and what is left? |
 | Payments · Πληρωμές | Subscriptions & bills, Calendar, Debts & loans | What is due, and when? |
-| Our picture · Η εικόνα μας | Accounts & cards, Projections, Reports | What do we have, and where is it going? |
+| Our picture · Η εικόνα μας | Accounts & cards, Saving goals, Projections, Reports | What do we have, and where is it going? |
 
 - A new page joins a group; it does not start one. The app tour walks the places in the same order (tested).
 - Collapsed, a thin line replaces each heading. In a short window the places scroll and the foot stays in reach.
@@ -38,6 +38,7 @@ The sidebar follows the household's questions, not the data model (`NAV_GROUPS` 
 | Overview, Budget | Left to spend |
 | Subscriptions & bills | Due in the next 30 days |
 | Debts & loans | We owe |
+| Saving goals | Set aside |
 | Projections | Balance at the end of the period |
 | Reports | The report's total: spending or income, net, the closing balance, or money minus debts |
 
@@ -72,6 +73,7 @@ One word, one meaning. In Greek «λογαριασμός» alone means a **bank 
 | Bank account | Λογαριασμός | Account |
 | Recurring rule and its page | Πάγια, πάγια πληρωμή | Bill, Subscriptions & bills |
 | Something due on a date | Πληρωμή | Payment |
+| Money marked for a goal, still in its account | Στην άκρη | Set aside |
 | Category type for utilities and rent | Λογαριασμοί σπιτιού | Bills |
 
 The starting category group is **Λογαριασμοί σπιτιού** for new households; an existing household's group keeps the

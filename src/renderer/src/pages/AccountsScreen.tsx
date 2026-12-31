@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActiveFilterPills, Banner, Button, EmptyCard, ListCard, Money, PageHeader, RowTitle, SectionHeader, Spinner } from '../components/ui'
 import { AccountCard } from '../components/accounts/AccountCard'
@@ -9,6 +9,7 @@ import { QuickSetup } from '../components/accounts/QuickSetup'
 import { activeAccounts, useLedgerStore } from '../store/ledger'
 import { activeMembers } from '../lib/members'
 import { useImportStore } from '../store/import'
+import { useGoalsStore } from '../store/goals'
 import { useUiStore } from '../store/ui'
 import { ACCOUNT_KIND_ICON } from '../lib/ledger'
 import {
@@ -21,9 +22,10 @@ import { isSpendable, type AccountSummary } from '../../../shared/ledger'
 export interface AccountsScreenProps {
   onOpenTransactions: (accountId: string) => void
   onImport: (accountId: string) => void
+  onOpenGoals: () => void
 }
 
-export function AccountsScreen({ onOpenTransactions, onImport }: AccountsScreenProps) {
+export function AccountsScreen({ onOpenTransactions, onImport, onOpenGoals }: AccountsScreenProps) {
   const { t } = useTranslation()
   const accounts = useLedgerStore(s => s.accounts)
   const loaded = useLedgerStore(s => s.loaded)
@@ -31,6 +33,10 @@ export function AccountsScreen({ onOpenTransactions, onImport }: AccountsScreenP
   const institutions = useLedgerStore(s => s.institutions)
   const hasMembers = activeMembers(members).length > 0
   const openEntry = useLedgerStore(s => s.openEntry)
+  const revision = useLedgerStore(s => s.revision)
+  const goalAccounts = useGoalsStore(s => s.accounts)
+  const loadGoals = useGoalsStore(s => s.load)
+  useEffect(() => { void loadGoals() }, [loadGoals, revision])
   // undefined = closed, null = a new account
   const [editing, setEditing] = useState<AccountSummary | null | undefined>(undefined)
   const [showArchived, setShowArchived] = useState(false)
@@ -75,6 +81,11 @@ export function AccountsScreen({ onOpenTransactions, onImport }: AccountsScreenP
     ? <>{t('accounts.total_shown')}: <Money cents={total} />{voucherPart} • {t('accounts.shown_of', { count: visible.length, total: open.length })}</>
     : <>{t('accounts.total')}: <Money cents={total} />{voucherPart}</>
 
+  function goalsOf(accountId: string) {
+    const held = goalAccounts.find(a => a.id === accountId)
+    return held && held.setAsideCents > 0 ? { setAsideCents: held.setAsideCents, freeCents: held.freeCents, onOpen: onOpenGoals } : undefined
+  }
+
   const grid = (list: typeof open) => (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
       {list.map(account => (
@@ -88,6 +99,7 @@ export function AccountsScreen({ onOpenTransactions, onImport }: AccountsScreenP
           onHistory={() => useImportStore.getState().openHistory(account.id)}
           onOpenTransactions={() => onOpenTransactions(account.id)}
           onEdit={() => setEditing(account)}
+          goals={goalsOf(account.id)}
         />
       ))}
     </div>

@@ -70,8 +70,16 @@ export type IconName =
   | 'tag'
   | 'target'
   | 'usb'
+  | 'piggy-bank'
 
 const PATHS: Record<IconName, ReactNode> = {
+  'piggy-bank': (
+    <>
+      <path d="M4 12.5a6.5 6 0 0 1 6.5-6H14l3-2v3.4a6.3 6.3 0 0 1 2 2.6h1.5v4H19a6.5 6.5 0 0 1-2 2.3V20h-3v-1.5h-3.5V20h-3v-2.8A6 6 0 0 1 4 12.5z" />
+      <path d="M15.5 11h.01" strokeWidth={2.5} />
+      <path d="M9.5 9.5h3" />
+    </>
+  ),
   usb: (
     <>
       <rect x="7" y="9" width="10" height="12" rx="1.5" />

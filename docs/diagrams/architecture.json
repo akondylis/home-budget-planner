@@ -415,6 +415,50 @@
       ]
     },
     {
+      "id": "goal",
+      "title": "Saving goals",
+      "screen": [
+        "Saving goals page,",
+        "account cards, Ctrl+K"
+      ],
+      "handler": "ipc/goal.ts",
+      "service": [
+        "services/goals.ts",
+        "shared/goals.ts"
+      ],
+      "store": "SQLite · Goal, GoalEntry",
+      "calls": [
+        {
+          "api": "listGoals",
+          "channel": "goal:list"
+        },
+        {
+          "api": "getGoal",
+          "channel": "goal:get"
+        },
+        {
+          "api": "createGoal",
+          "channel": "goal:create"
+        },
+        {
+          "api": "updateGoal",
+          "channel": "goal:update"
+        },
+        {
+          "api": "setGoalArchived",
+          "channel": "goal:setArchived"
+        },
+        {
+          "api": "addGoalEntry",
+          "channel": "goal:addEntry"
+        },
+        {
+          "api": "removeGoalEntry",
+          "channel": "goal:removeEntry"
+        }
+      ]
+    },
+    {
       "id": "budget",
       "title": "Budget",
       "screen": [
@@ -675,19 +719,49 @@
     {
       "id": "backup",
       "title": "Backups",
-      "screen": ["Settings › Data", "Bell, Ctrl+K"],
+      "screen": [
+        "Settings › Data",
+        "Bell, Ctrl+K"
+      ],
       "handler": "ipc/backup.ts",
-      "service": ["services/backups.ts", "db/restore.ts (next start)"],
+      "service": [
+        "services/backups.ts",
+        "db/restore.ts (next start)"
+      ],
       "store": "backups/*.db files",
       "calls": [
-        { "api": "listBackups", "channel": "backup:list" },
-        { "api": "createBackup", "channel": "backup:create" },
-        { "api": "chooseBackupFolder", "channel": "backup:chooseFolder" },
-        { "api": "clearBackupFolder", "channel": "backup:clearFolder" },
-        { "api": "openBackupFolder", "channel": "backup:openFolder" },
-        { "api": "pickBackupFile", "channel": "backup:pickFile" },
-        { "api": "previewBackup", "channel": "backup:preview" },
-        { "api": "restoreBackup", "channel": "backup:restore" }
+        {
+          "api": "listBackups",
+          "channel": "backup:list"
+        },
+        {
+          "api": "createBackup",
+          "channel": "backup:create"
+        },
+        {
+          "api": "chooseBackupFolder",
+          "channel": "backup:chooseFolder"
+        },
+        {
+          "api": "clearBackupFolder",
+          "channel": "backup:clearFolder"
+        },
+        {
+          "api": "openBackupFolder",
+          "channel": "backup:openFolder"
+        },
+        {
+          "api": "pickBackupFile",
+          "channel": "backup:pickFile"
+        },
+        {
+          "api": "previewBackup",
+          "channel": "backup:preview"
+        },
+        {
+          "api": "restoreBackup",
+          "channel": "backup:restore"
+        }
       ]
     },
     {

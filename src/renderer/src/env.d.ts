@@ -108,6 +108,14 @@ interface Window {
     unlinkDebtPayment:     (transactionId: string) => Promise<void>
     recordDebtCash:        (input: { debtId: string; accountId: string; bookedAt: string; amountCents: number; createdByMemberId?: string | null }) => Promise<string>
 
+    listGoals:             () => Promise<import('../../shared/goals').GoalOverview>
+    getGoal:               (id: string) => Promise<import('../../shared/goals').GoalDetail>
+    createGoal:            (input: import('../../shared/goals').GoalInput) => Promise<string>
+    updateGoal:            (id: string, input: import('../../shared/goals').GoalInput) => Promise<void>
+    setGoalArchived:       (id: string, archived: boolean) => Promise<void>
+    addGoalEntry:          (input: import('../../shared/goals').GoalEntryInput) => Promise<void>
+    removeGoalEntry:       (id: string) => Promise<void>
+
     getOverview:       (month: string) => Promise<import('../../shared/overview').OverviewMonth>
     getProjection:     (months: number) => Promise<import('../../shared/projection').Projection>
     reportCategories:  (input: { range: import('../../shared/reports').DateRange; compare: import('../../shared/reports').CompareMode; direction: import('../../shared/reports').CategoryDirection; level: import('../../shared/reports').CategoryLevel }) => Promise<import('../../shared/reports').CategoryReport>
