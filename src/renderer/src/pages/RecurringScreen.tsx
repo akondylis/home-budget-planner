@@ -8,7 +8,7 @@ import { useLedgerStore } from '../store/ledger'
 import { useRecurringStore } from '../store/recurring'
 import { formatDate } from '../lib/date-format'
 import { ipcErrorMessage } from '../lib/ipc-errors'
-import { groupRules, groupUpcoming, monthlyTotals, scheduleLabel } from '../lib/recurring'
+import { activeRuleCounts, groupRules, groupUpcoming, monthlyTotals, scheduleLabel } from '../lib/recurring'
 import { addDays, todayDateOnly } from '../../../shared/date-only'
 import { sumMoney } from '../../../shared/money'
 import type { RecurringRuleRow, UpcomingBill } from '../../../shared/recurrence'
@@ -49,8 +49,7 @@ export function RecurringScreen({ onOpenCalendar }: { onOpenCalendar: () => void
   const tileEnd = addDays(today, TILE_DAYS)
   const dueSoon = bills.filter(b => (b.status === 'DUE' || b.status === 'UPCOMING') && b.dueDate <= tileEnd)
   const overdue = bills.filter(b => b.status === 'OVERDUE')
-  const activeCount = ownRules.filter(r => !r.archived).length
-  const debtRuleCount = rules.filter(r => r.debtId && !r.archived).length
+  const { bills: activeCount, debts: debtRuleCount } = activeRuleCounts(rules)
 
   function ruleActions(rule: RecurringRuleRow): ActionMenuItem[] {
     return [
@@ -102,7 +101,10 @@ export function RecurringScreen({ onOpenCalendar }: { onOpenCalendar: () => void
                 icon: 'repeat',
                 label: t('recurring.tile_monthly'),
                 value: <Money cents={totals.outCents} />,
-                hint: totals.inCents > 0 ? <>{t('recurring.tile_income')} <Money cents={totals.inCents} /></> : t('recurring.tile_monthly_hint', { count: rules.filter(r => !r.archived).length }),
+                hint: totals.inCents > 0 ? <>{t('recurring.tile_income')} <Money cents={totals.inCents} /></> : [
+                  t('recurring.tile_monthly_bills', { count: activeCount }),
+                  debtRuleCount > 0 && t('recurring.tile_monthly_debts', { count: debtRuleCount }),
+                ].filter(Boolean).join(' + ') + t('recurring.tile_monthly_spread'),
               },
               {
                 icon: overdue.length > 0 ? 'alert-triangle' : 'check',

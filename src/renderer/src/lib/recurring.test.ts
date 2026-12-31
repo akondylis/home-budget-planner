@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  activeRuleCounts,
   draftFromHint,
   draftToInput,
   emptyDraft,
@@ -83,5 +84,12 @@ describe('grouping', () => {
     expect(grouped.active.map(g => g.type)).toEqual(['SUBSCRIPTION', 'INCOME'])
     expect(grouped.archived.map(r => r.id)).toEqual(['old'])
     expect(monthlyTotals(rules)).toEqual({ outCents: 1_299, inCents: 200_000 })
+  })
+})
+
+describe('activeRuleCounts', () => {
+  it('should count bills apart from debt instalments, so the summary agrees with the "All" tab', () => {
+    const rules = [rule({ id: 'a' }), rule({ id: 'b' }), rule({ id: 'c', debtId: 'd1' }), rule({ id: 'e', archived: true }), rule({ id: 'f', debtId: 'd2', archived: true })]
+    expect(activeRuleCounts(rules)).toEqual({ bills: 2, debts: 1 })
   })
 })

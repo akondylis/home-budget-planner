@@ -166,6 +166,13 @@ export function groupRules(rules: RecurringRuleRow[]): { active: { type: string;
   }
 }
 
+/** Active rules, split as the page shows them: its own bills, and the instalments listed under Debts */
+export function activeRuleCounts(rules: RecurringRuleRow[]): { bills: number; debts: number } {
+  const active = rules.filter(r => !r.archived)
+  const debts = active.filter(r => r.debtId).length
+  return { bills: active.length - debts, debts }
+}
+
 /** Monthly cost of the active outgoing rules, and the income ones apart */
 export function monthlyTotals(rules: RecurringRuleRow[]): { outCents: number; inCents: number } {
   let outCents = 0

@@ -1306,8 +1306,6 @@
     "empty_title": "No bills yet",
     "empty_body": "Add rent, utilities, insurance and subscriptions once. Rows from your bank mark them paid by themselves.",
     "tile_monthly": "Fixed costs per month",
-    "tile_monthly_hint_one": "{{count}} bill, yearly ones spread over 12 months",
-    "tile_monthly_hint_other": "{{count}} bills, yearly ones spread over 12 months",
     "tile_income": "Regular income",
     "tile_due": "Due in the next {{days}} days",
     "tile_due_hint_one": "{{count}} payment",
@@ -1340,7 +1338,12 @@
     "budget_use_hint": "Plan {{amount}} for {{name}}: the monthly cost of its bills",
     "add_confirm": "Add bill",
     "debt_rules_note_one": "{{count}} debt's instalments are listed on the Debts & loans page.",
-    "debt_rules_note_other": "{{count}} debts' instalments are listed on the Debts & loans page."
+    "debt_rules_note_other": "{{count}} debts' instalments are listed on the Debts & loans page.",
+    "tile_monthly_bills_one": "{{count}} bill",
+    "tile_monthly_bills_other": "{{count}} bills",
+    "tile_monthly_debts_one": "{{count}} debt instalment",
+    "tile_monthly_debts_other": "{{count}} debt instalments",
+    "tile_monthly_spread": ", yearly ones spread over 12 months"
   },
   "debts": {
     "subtitle": "Loans, card instalments and money owed: what is left, when it ends, and what paying a bit more would do.",

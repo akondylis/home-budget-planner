@@ -11,7 +11,7 @@ and `Ctrl+K` "Add a bill or subscription".
   "πάγια πληρωμή" and the page **Πάγια**, so it never reads like the Accounts page's "Νέος λογαριασμός".
 - **Summary:** **Due in the next 30 days** first and largest (amount and count), **Fixed costs per month** (the
   monthly equivalents of every active outgoing rule, so yearly charges are spread over 12; regular income shown
-  underneath), and **Overdue** (in red, with an icon, only when above 0).
+  underneath, otherwise the number of bills and, apart, of debt instalments), and **Overdue** (in red, with an icon, only when above 0).
 - **Hint banner:** "N charges look like subscriptions" with **Review**, which opens the hints list.
 - **Upcoming / All bills** (Segmented):
   - **Upcoming** groups due dates as *Overdue · Next 7 days · Later this month · Next month · Paid and skipped*.
