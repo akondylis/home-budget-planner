@@ -17,15 +17,19 @@ spending are true. Cash is typed in by hand in seconds; bank and card rows come 
 - **Transfer** shows *From* and *To* and writes both sides; it never asks for a category.
 - **Dates** are typed in the format chosen in Settings ("3/10" = this year), ↑/↓ move a day, the calendar button
   opens a picker, and a day that does not exist (31/02) is flagged.
-- **Search** (first in the filter row, `Ctrl+F` anywhere): payee, bank text, note, category or account, ignoring
+- **Header:** the number of rows, income, expenses and net of what the filters match (transfers count as neither).
+  **Manage categories** is under ⋮.
+- **Search** (after the month, `Ctrl+F` anywhere): payee, bank text, note, category or account, ignoring
   case, accents and Greek/Latin script, or an amount ("12,50", either sign). It narrows the current filters; Esc
   or × clears it.
 - **Sorting:** click Date, Description, Category or Amount; again to flip. Amount starts with the biggest expense;
   transfers and rows to categorise stay last in a category sort.
-- **Log:** the shared month switcher (or all months; a date range `01/01 – 30/10` with ✕ when opened from
-  [Reports](reports.md)), account, type and category filters, and **To categorise (n)**. Tiles show
-  income, spending and net for the filter; transfers count as neither. Rows: date (a download mark if imported),
-  payee or bank text with the account under it, an inline category picker (amber when empty), the signed amount.
+- **Toolbar:** the shared month switcher (a date range `01/01 – 30/10` with ✕ when opened from [Reports](reports.md)),
+  search, **Filters (n)** (account, type, category, "For", all months) and **To categorise (n)**. Each filter in use
+  is a chip under the toolbar that ✕ removes.
+- **Rows:** date (named once per day when sorted by date; a download mark if imported), payee or bank text with the
+  account under it, the category as plain text that turns into a picker on hover or focus (amber frame when
+  empty), the signed amount: income green, spending plain (decided 2026-12-31). The pencil shows on hover or focus.
   Tick rows for **Set category** (or a transfer to/from an own account when all ticked rows go the same way;
   all-or-nothing), **Set payee** (known payees suggested; empty clears it, imported rows keep their
   bank text) or **Set “For”** in bulk; Shift+click a second box to tick (or untick) every row shown between;
@@ -40,8 +44,8 @@ spending are true. Cash is typed in by hand in seconds; bank and card rows come 
   category is used). Filters and the merge target use the same list without create.
 - **Row → transfer:** a log row's picker also lists *Transfer between my accounts* ("To Cash" / "From Savings", cash
   first); picking one turns the row into a transfer, writes the other side and highlights it.
-- **To categorise:** an amber banner says how many rows have no category, so totals are incomplete, with **Show
-  them**. An empty inbox says so ("All sorted").
+- **To categorise (n):** an amber switch in the toolbar, there only while rows have no category; its tooltip says the
+  totals are incomplete. An empty inbox says so ("All sorted").
 - **Rule prompt:** sorting imported rows by hand (one row or a bulk pick) asks "Always put *ΒΑΣΙΛΟΠΟΥΛΟΣ* in
   *Σούπερ μάρκετ*?" (several merchants: "«Α», «Β» and 2 more … One rule each") in a bar **pinned to the bottom of
   the window**, so a long list keeps its scroll position. **Always** saves one rule per merchant and sorts their other
@@ -59,7 +63,7 @@ spending are true. Cash is typed in by hand in seconds; bank and card rows come 
 - Pickers search by name and group, ignoring accents and Greek/Latin script; income rows offer income groups, the
   rest offer everything else; the subscription hint offers only Subscriptions.
 - Renaming, reordering, moving, merging, archiving and deleting categories, and editing merchant rules:
-  [category management](categories.md) (**Manage categories** in the page header).
+  [category management](categories.md) (**Manage categories** in the page's ⋮ menu).
 
 ## Behaviour
 
@@ -91,7 +95,8 @@ spending are true. Cash is typed in by hand in seconds; bank and card rows come 
 | `src/main/services/subscriptions.ts`, `import/subscription-detect.ts` | Subscription hints |
 | `src/renderer/src/pages/TransactionsScreen.tsx` | Log page, banners, import landing |
 | `src/renderer/src/components/transactions/` | `TransactionForm`, `TransactionList`, `TransactionFilters`, `CategoryPicker` (shared picker, inline create) |
-| `src/renderer/src/lib/category-target.ts` | Transfer options and values inside a category picker |
+| `src/renderer/src/lib/log-filters.ts` | What counts as a filter (button count, empty states); month and range labels |
+| `src/renderer/src/lib/category-target.ts` | Options of the category picker, transfers included |
 | `src/renderer/src/components/subscriptions/SubscriptionHints.tsx` | Hint review dialog |
 | `src/renderer/src/components/ui/DateInput.tsx` | Date field in the Settings format |
 | `src/renderer/src/store/transactions.ts` | Filter, search, sort, page, selection |
@@ -119,5 +124,5 @@ spending are true. Cash is typed in by hand in seconds; bank and card rows come 
 
 `src/main/__tests__/ledger-services.test.ts` (signs, validation, month filter, groups, pagination, bulk category,
 bulk payee, payees, transfers, linking and row → transfer), `rules.test.ts`, `services/import/subscription-detect.test.ts`, and the subscription
-case in `statement-import.test.ts`; `lib/ledger.test.ts` (entry validation and defaults, pickers, transfer accounts, rule-prompt merchants), `lib/category-target.test.ts`,
+case in `statement-import.test.ts`; `lib/ledger.test.ts` (entry validation and defaults, pickers, transfer accounts, rule-prompt merchants), `lib/category-target.test.ts`, `lib/log-filters.test.ts`,
 `shared/date-format.test.ts` and the `DateInput`, `MenuList` and `RulePrompt` blocks in `components/ui/ui.test.tsx`.

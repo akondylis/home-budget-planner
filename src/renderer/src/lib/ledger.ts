@@ -1,6 +1,7 @@
 // Pure helpers for the accounts and transactions screens: picker options, form
 // defaults and validation. Kept out of components so they can be unit-tested.
 
+import type { TFunction } from 'i18next'
 import type { IconName } from '../components/shell/icons'
 import { parseMoney } from '../../../shared/money'
 import { isDateOnly } from '../../../shared/date-only'
@@ -298,4 +299,13 @@ export function ruleMerchants(
     if (!covered) merchants.push(merchant)
   }
   return merchants
+}
+
+/** What a row is called: payee, else bank text, else its category; a transfer names the other account */
+export function rowTitle(row: TransactionRow, t: TFunction): string {
+  if (row.transferId) {
+    const account = row.transferAccountName ?? '?'
+    return row.amountCents < 0 ? t('log.transfer_to', { account }) : t('log.transfer_from', { account })
+  }
+  return row.payee || row.description || row.categoryName || t('log.no_description')
 }

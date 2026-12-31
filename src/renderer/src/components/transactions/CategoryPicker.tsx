@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { TFunction } from 'i18next'
 import { SelectMenu, cx, type SelectMenuOption } from '../ui'
 import { QuickCategoryDialog } from '../categories/QuickCategoryDialog'
-import { groupsFor, type PickerKind } from '../../lib/ledger'
-import { transferOptions } from '../../lib/category-target'
+import type { PickerKind } from '../../lib/ledger'
+import { categoryOptions, transferOptions } from '../../lib/category-target'
 import type { AccountSummary, CategoryNode } from '../../../../shared/ledger'
 
 export interface CategoryPickerProps {
@@ -30,36 +29,12 @@ export interface CategoryPickerProps {
   creatable?: boolean
   /** Group preselected in the create dialog, e.g. the one of a suggestion */
   createGroupId?: string | null
+  /** Plain text until hover or focus, for rows that already have their category */
+  quiet?: boolean
   /** Marks the trigger amber: the row still waits for a category */
   needsCategory?: boolean
   /** Opens the list as soon as it mounts */
   defaultOpen?: boolean
-}
-
-/** The picker's list: each group as a section heading (or a selectable "All in …" row) over its categories */
-export function categoryOptions(
-  categories: CategoryNode[],
-  kind: PickerKind,
-  groupsSelectable: boolean,
-  leading: SelectMenuOption<string>[],
-  t: TFunction,
-): SelectMenuOption<string>[] {
-  const options: SelectMenuOption<string>[] = [...leading]
-  for (const group of groupsFor(categories, kind)) {
-    options.push(
-      groupsSelectable
-        ? { value: group.id, label: t('categories.all_in_group', { group: group.name }), searchText: group.name, emphasis: true }
-        : { value: group.id, label: group.name, kind: 'heading' },
-    )
-    for (const child of group.children) {
-      options.push({
-        value: child.id,
-        label: child.name,
-        searchText: `${child.name} ${group.name}`,
-      })
-    }
-  }
-  return options
 }
 
 /**
@@ -82,6 +57,7 @@ export function CategoryPicker({
   density,
   creatable = false,
   createGroupId,
+  quiet = false,
   needsCategory = false,
   defaultOpen,
 }: CategoryPickerProps) {
@@ -99,6 +75,7 @@ export function CategoryPicker({
         searchable
         triggerClassName={cx(triggerClassName, needsCategory && 'border-amber-500 text-amber-700')}
         density={density}
+        appearance={quiet && !needsCategory ? 'quiet' : 'filter'}
         onCreate={creatable ? setCreating : undefined}
         createLabel={name => t('categories.create_named', { name })}
         defaultOpen={defaultOpen}

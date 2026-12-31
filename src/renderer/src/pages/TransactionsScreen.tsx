@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Banner, Button, ConfirmDialog, EmptyCard, Money, PageHeader, Pagination, Spinner, StatTile, joinMeta } from '../components/ui'
-import { TransactionFilters, monthLabel, rangeLabel } from '../components/transactions/TransactionFilters'
+import { ActionMenu, Banner, Button, ConfirmDialog, EmptyCard, Money, PageHeader, Pagination, Spinner, joinMeta } from '../components/ui'
+import { TransactionFilters } from '../components/transactions/TransactionFilters'
 import { TransactionList } from '../components/transactions/TransactionList'
 import { activeAccounts, useLedgerStore } from '../store/ledger'
-import { EMPTY_FILTER, PAGE_SIZES, currentMonth, useTransactionsStore } from '../store/transactions'
+import { PAGE_SIZES, currentMonth, useTransactionsStore } from '../store/transactions'
 import { useImportStore } from '../store/import'
 import { ReconciliationBanner, balanceGap } from '../components/import/ReconciliationNote'
 import { SubscriptionHints } from '../components/subscriptions/SubscriptionHints'
+import type { TransactionPage } from '../../../shared/ledger'
 import type { SubscriptionHint } from '../../../shared/statement-import'
+import { NO_PANEL_FILTERS, isLogFiltered, monthLabel } from '../lib/log-filters'
 import { keysOf } from '../lib/command-palette'
 import { ipcErrorMessage } from '../lib/ipc-errors'
 
@@ -52,8 +54,7 @@ export function TransactionsScreen({ onGoToAccounts, onImport, onManageCategorie
   }, [])
 
   const open = activeAccounts(accounts)
-  const filtered = filter.accountId !== null || filter.categoryType !== null || filter.categoryId !== null || filter.uncategorised || filter.importBatchId !== null || filter.query.trim() !== ''
-  const account = open.find(a => a.id === filter.accountId)
+  const filtered = isLogFiltered(filter)
   const addKeys = keysOf('addTransaction')?.[0]?.join('+')
   const justImported = lastImport !== null && lastImport.batchId === filter.importBatchId
   const openHints = hints.filter(h => !dismissedHints.includes(h.key))
@@ -83,18 +84,15 @@ export function TransactionsScreen({ onGoToAccounts, onImport, onManageCategorie
   const header = (
     <PageHeader
       title={t('log.title')}
-      subtitle={joinMeta([
-        filter.range ? rangeLabel(filter.range) : filter.month ? monthLabel(filter.month, i18n.language) : t('log.all_months'),
-        account?.name,
-        data && t('log.count', { count: data.total }),
-      ])}
+      wrapSubtitle
+      subtitle={data && <LogTotals data={data} />}
       actions={
         <>
-        <Button variant="ghost" icon="tag" onClick={onManageCategories}>{t('categories.manage')}</Button>
         <Button icon="download" onClick={onImport} disabled={open.length === 0}>{t('import.command')}</Button>
         <Button variant="primary" icon="plus" onClick={() => openEntry()} disabled={open.length === 0} title={addKeys ? t('shortcuts.with_key', { action: t('log.add'), key: addKeys }) : undefined}>
           {t('log.add')}
         </Button>
+        <ActionMenu size="md" label={t('log.more')} items={[{ id: 'categories', label: t('categories.manage'), icon: 'tag', onSelect: onManageCategories }]} />
         </>
       }
     />
@@ -114,17 +112,6 @@ export function TransactionsScreen({ onGoToAccounts, onImport, onManageCategorie
   return (
     <div className="page">
       {header}
-
-      <div className="mb-4 grid grid-cols-3 gap-3">
-        <StatTile icon="arrow-down" label={t('log.income')} value={<Money cents={data?.incomeCents ?? 0} />} />
-        <StatTile icon="arrow-up" label={t('log.expenses')} value={<Money cents={Math.abs(data?.expenseCents ?? 0)} />} />
-        <StatTile
-          icon="wallet"
-          label={t('log.net')}
-          value={<Money cents={(data?.incomeCents ?? 0) + (data?.expenseCents ?? 0)} signed />}
-          hint={t('log.net_hint')}
-        />
-      </div>
 
       <TransactionFilters />
 
@@ -173,16 +160,6 @@ export function TransactionsScreen({ onGoToAccounts, onImport, onManageCategorie
         </Banner>
       )}
 
-      {data && data.uncategorisedCount > 0 && !filter.uncategorised && (
-        <Banner
-          tone="warning"
-          className="mb-3"
-          action={<Button size="sm" onClick={() => setFilter({ uncategorised: true })}>{t('log.show_them')}</Button>}
-        >
-          {t('log.uncategorised_banner', { count: data.uncategorisedCount })}
-        </Banner>
-      )}
-
       {error ? (
         <Banner tone="warning" action={<Button size="sm" icon="refresh" onClick={() => void useTransactionsStore.getState().fetch()}>{t('log.retry')}</Button>}>
           {ipcErrorMessage(error, t)}
@@ -196,7 +173,7 @@ export function TransactionsScreen({ onGoToAccounts, onImport, onManageCategorie
           </EmptyCard>
         ) : filtered ? (
           <EmptyCard icon="filter" title={t('log.no_match_title')} body={t('log.no_match_body')}>
-            <Button icon="close" onClick={() => setFilter({ ...EMPTY_FILTER(), month: filter.month, range: filter.range })}>{t('ui.filter_clear_all')}</Button>
+            <Button icon="close" onClick={() => setFilter({ ...NO_PANEL_FILTERS, uncategorised: false, importBatchId: null, query: '' })}>{t('ui.filter_clear_all')}</Button>
           </EmptyCard>
         ) : (
           <EmptyCard
@@ -241,5 +218,26 @@ export function TransactionsScreen({ onGoToAccounts, onImport, onManageCategorie
         />
       )}
     </div>
+  )
+}
+
+/** "17 transactions • Income … • Expenses … • Net …" for everything the filters match; an amount never breaks across lines */
+function LogTotals({ data }: { data: TransactionPage }) {
+  const { t } = useTranslation()
+  const totals = [
+    { key: 'income', cents: data.incomeCents, signed: false },
+    { key: 'expenses', cents: Math.abs(data.expenseCents), signed: false },
+    { key: 'net', cents: data.incomeCents + data.expenseCents, signed: true },
+  ]
+  return (
+    <span className="flex flex-wrap gap-x-1.5" title={t('log.net_hint')}>
+      <span className="whitespace-nowrap">{t('log.count', { count: data.total })} <span aria-hidden="true">•</span></span>
+      {totals.map(({ key, cents, signed }, index) => (
+        <span key={key} className="whitespace-nowrap">
+          {t(`log.${key}`)} <Money cents={cents} signed={signed} className="font-medium text-fg" />
+          {index < totals.length - 1 && <span aria-hidden="true"> •</span>}
+        </span>
+      ))}
+    </span>
   )
 }

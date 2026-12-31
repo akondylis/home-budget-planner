@@ -21,6 +21,7 @@ import {
   joinMeta,
   ListRow,
   Meter,
+  Money,
   PAYMENT_STATUS_TONES,
   MetaLine,
   Modal,
@@ -662,6 +663,30 @@ describe('SelectMenu form props', () => {
     expect(html).toContain('disabled=""')
     expect(html).toContain('border-red-500')
     expect(html).not.toContain('font-medium')
+  })
+})
+
+describe('Money', () => {
+  it('auto: money in is green with its sign, money out is plain text, never red', () => {
+    const income = renderToStaticMarkup(<Money cents={285000} tone="auto" signed />)
+    expect(income).toContain('text-success-fg')
+    expect(income).toContain('+')
+    const spent = renderToStaticMarkup(<Money cents={-1200} tone="auto" signed />)
+    expect(spent).toBe(renderToStaticMarkup(<Money cents={-1200} signed />))
+    expect(spent).not.toMatch(/danger|red/)
+  })
+
+  it('planned keeps the draft pill', () => {
+    expect(renderToStaticMarkup(<Money cents={100} tone="planned" />)).toContain('amount-planned')
+  })
+})
+
+describe('SelectMenu quiet look', () => {
+  it('drops the frame until hover or focus, and keeps its name and list role', () => {
+    const html = renderToStaticMarkup(<SelectMenu ariaLabel="Category" value="a" options={[{ value: 'a', label: 'Food' }]} onChange={() => {}} appearance="quiet" />)
+    expect(html).toContain('border-transparent bg-transparent')
+    expect(html).toContain('aria-label="Category"')
+    expect(html).toContain('aria-haspopup="listbox"')
   })
 })
 

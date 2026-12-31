@@ -4,8 +4,7 @@ import { Icon } from '../shell/icons'
 import { Popover } from './Popover'
 import { cx } from './cx'
 import { useFieldAria } from './field-context'
-import { isChoosable, nextEnabledIndex } from './select-keys'
-import { normalise } from '../../../../shared/search-normalise'
+import { isChoosable, nextEnabledIndex, showCreate, visibleOptions } from './select-keys'
 import { scrollWithin } from '../../lib/scroll'
 
 export interface SelectMenuOption<T extends string | number> {
@@ -48,39 +47,8 @@ export interface SelectMenuProps<T extends string | number> {
   disabled?: boolean
   /** Tooltip on the trigger, e.g. why it is disabled */
   title?: string
-  /** `filter` (default): the filter-bar look; `field`: a regular form field */
-  appearance?: 'filter' | 'field'
-}
-
-/**
- * Options matching the search query; a heading stays while any option under it matches.
- * Accent-, case- and script-insensitive: "souper" finds "Σούπερ μάρκετ"
- */
-export function visibleOptions<T extends string | number>(options: SelectMenuOption<T>[], query: string): SelectMenuOption<T>[] {
-  const q = normalise(query)
-  if (!q) return options
-  const shown: SelectMenuOption<T>[] = []
-  let heading: SelectMenuOption<T> | null = null
-  for (const o of options) {
-    if (o.kind === 'heading') {
-      heading = o
-      continue
-    }
-    if (!normalise(o.searchText ?? (typeof o.label === 'string' ? o.label : String(o.value))).includes(q)) continue
-    if (heading) shown.push(heading)
-    heading = null
-    shown.push(o)
-  }
-  return shown
-}
-
-const optionName = <T extends string | number>(o: SelectMenuOption<T>) =>
-  typeof o.label === 'string' ? o.label : o.searchText ?? String(o.value)
-
-/** Whether to offer "Create «query»": a query that names no option exactly (accent- and case-insensitive) */
-export function showCreate<T extends string | number>(options: SelectMenuOption<T>[], query: string): boolean {
-  const q = normalise(query.trim())
-  return q !== '' && !options.some(o => o.kind !== 'heading' && normalise(optionName(o)) === q)
+  /** `filter` (default): the filter-bar look; `field`: a regular form field; `quiet`: plain text with ▾ in a table row, framed on hover and focus */
+  appearance?: 'filter' | 'field' | 'quiet'
 }
 
 /** Single-choice dropdown in the filter-bar look (same trigger and panel as `MultiSelectDropdown`) */
@@ -210,6 +178,7 @@ export function SelectMenu<T extends string | number>({
         className={cx(
           'select-field flex items-center gap-1.5 text-left',
           appearance === 'filter' && 'font-medium',
+          appearance === 'quiet' && 'border-transparent bg-transparent',
           aria['aria-invalid'] && 'border-red-500',
           triggerClassName,
         )}

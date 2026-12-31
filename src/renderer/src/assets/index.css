@@ -194,18 +194,6 @@
     @apply inline-flex min-w-[4.5rem] items-center justify-end rounded-md px-2 py-0.5 text-sm tabular-nums ring-1 ring-inset;
   }
 
-  .amount-income {
-    @apply bg-success font-semibold text-success-fg ring-success-fg/20;
-  }
-
-  .amount-expense {
-    @apply bg-danger font-semibold text-danger-fg ring-danger-fg/20;
-  }
-
-  .amount-neutral {
-    @apply bg-neutral font-medium text-neutral-fg ring-neutral-fg/20;
-  }
-
   /* Same tone as the draft badge (DRAFT_TONE): planned or pending amounts */
   .amount-planned {
     @apply bg-warning font-medium text-warning-fg ring-warning-fg/20;

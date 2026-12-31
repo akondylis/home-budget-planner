@@ -43,7 +43,7 @@ export function FilterPopoverButton({ count, onClearAll, disabled, children }: F
         align="end"
         className="w-max rounded-lg border border-line bg-surface p-4 shadow-lg"
       >
-        <div role="dialog" aria-label={t('ui.filters')} className="space-y-4">
+        <div role="dialog" aria-label={t('ui.filters')} data-autofocus-first className="space-y-4">
           {children}
           <div className="flex justify-end border-t border-line/60 pt-3">
             <Button variant="ghost" size="sm" icon="close" onClick={onClearAll} disabled={count === 0}>
@@ -73,21 +73,25 @@ export function FilterSection({ label, children }: FilterSectionProps) {
 
 export interface FilterChipProps {
   active: boolean
+  /** Amber while off: something behind it waits for the user */
+  attention?: boolean
+  title?: string
   onClick: () => void
   children: ReactNode
 }
 
 /** Multi-select toggle chip */
-export function FilterChip({ active, onClick, children }: FilterChipProps) {
+export function FilterChip({ active, attention = false, title, onClick, children }: FilterChipProps) {
   return (
     <button
       type="button"
       aria-pressed={active}
+      title={title}
       onClick={onClick}
       className={cx(
         CHIP,
         'inline-flex items-center gap-1.5',
-        active ? 'border-blue-600 bg-blue-600 text-white' : 'border-line bg-surface text-fg-muted hover:text-fg',
+        active ? 'border-blue-600 bg-blue-600 text-white' : attention ? 'border-amber-500 bg-surface text-amber-700 hover:bg-surface-hover' : 'border-line bg-surface text-fg-muted hover:text-fg',
       )}
     >
       {children}

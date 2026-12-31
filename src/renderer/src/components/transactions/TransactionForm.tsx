@@ -1,8 +1,7 @@
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Banner, Button, ConfirmDialog, DateInput, Field, Input, Modal, Money, Segmented, Select } from '../ui'
+import { Banner, Button, ConfirmDialog, DateInput, Field, Input, Modal, Money, Segmented, SelectMenu } from '../ui'
 import { CategoryPicker } from './CategoryPicker'
-import { rowTitle } from './TransactionList'
 import { MemberDot } from '../members/MemberDot'
 import { Icon } from '../shell/icons'
 import { activeAccounts, useLedgerStore, type EntryRequest } from '../../store/ledger'
@@ -15,6 +14,7 @@ import {
   draftFromRow,
   findCategory,
   groupsFor,
+  rowTitle,
   validateEntry,
   voucherShortfall,
   type EntryDraft,
@@ -25,13 +25,15 @@ import { useCloseGuard, useFormChanged } from '../../hooks/useCloseGuard'
 import { activeMembers } from '../../lib/members'
 import { parseMoney } from '../../../../shared/money'
 import { todayDateOnly } from '../../../../shared/date-only'
-import { signedAmount } from '../../../../shared/ledger'
+import { signedAmount, type AccountSummary } from '../../../../shared/ledger'
 import { HOUSEHOLD } from '../../../../shared/members'
 
 export interface TransactionFormProps {
   request: EntryRequest
   onClose: () => void
 }
+
+const accountOptions = (accounts: AccountSummary[]) => accounts.map(a => ({ value: a.id, label: a.name }))
 
 /** What a new entry would lose; the type and the accounts are one click to set again */
 const typedIn = ({ amount, payee, note, categoryId, memberId, bookedAt }: EntryDraft) => ({ amount, payee, note, categoryId, memberId, bookedAt })
@@ -229,7 +231,7 @@ export function TransactionForm({ request, onClose }: TransactionFormProps) {
         onClose={guard.close}
         overlay={guard.dialog}
         closeDisabled={saving}
-        size="md"
+        size="lg"
         footer={
           <>
             {editing && (
@@ -285,15 +287,28 @@ export function TransactionForm({ request, onClose }: TransactionFormProps) {
           {transfer ? (
             <div className="grid grid-cols-2 gap-3">
               <Field label={t('entry.from')} htmlFor={ids.account} required error={err(errors.accountId)}>
-                <Select id={ids.account} value={draft.accountId} onChange={e => update({ accountId: e.target.value })} className="w-full">
-                  {senders.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                </Select>
+                <SelectMenu<string>
+                  id={ids.account}
+                  appearance="field"
+                  value={draft.accountId}
+                  options={accountOptions(senders)}
+                  ariaLabel={t('entry.from')}
+                  placeholder={t('entry.choose_account')}
+                  onChange={accountId => update({ accountId })}
+                  triggerClassName="w-full"
+                />
               </Field>
               <Field label={t('entry.to')} htmlFor={ids.to} required error={err(errors.toAccountId)}>
-                <Select id={ids.to} value={draft.toAccountId} onChange={e => update({ toAccountId: e.target.value })} className="w-full">
-                  <option value="" disabled>{t('entry.choose_account')}</option>
-                  {open.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                </Select>
+                <SelectMenu<string>
+                  id={ids.to}
+                  appearance="field"
+                  value={draft.toAccountId}
+                  options={accountOptions(open)}
+                  ariaLabel={t('entry.to')}
+                  placeholder={t('entry.choose_account')}
+                  onChange={toAccountId => update({ toAccountId })}
+                  triggerClassName="w-full"
+                />
               </Field>
             </div>
           ) : (
@@ -363,9 +378,16 @@ export function TransactionForm({ request, onClose }: TransactionFormProps) {
                   </span>
                 )}
               >
-                <Select id={ids.account} value={draft.accountId} onChange={e => update({ accountId: e.target.value })} className="w-full">
-                  {open.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                </Select>
+                <SelectMenu<string>
+                  id={ids.account}
+                  appearance="field"
+                  value={draft.accountId}
+                  options={accountOptions(open)}
+                  ariaLabel={t('entry.account')}
+                  placeholder={t('entry.choose_account')}
+                  onChange={accountId => update({ accountId })}
+                  triggerClassName="w-full"
+                />
               </Field>
             )}
           </div>

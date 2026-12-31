@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TFunction } from 'i18next'
-import { categoryOptions } from './CategoryPicker'
+import { categoryOptions } from '../../lib/category-target'
 import type { CategoryNode } from '../../../../shared/ledger'
 
 const t = ((key: string, opts?: { group?: string }) => `${key}:${opts?.group ?? ''}`) as unknown as TFunction

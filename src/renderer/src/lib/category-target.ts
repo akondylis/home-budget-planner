@@ -3,7 +3,8 @@
 
 import type { TFunction } from 'i18next'
 import type { SelectMenuOption } from '../components/ui'
-import type { AccountSummary } from '../../../shared/ledger'
+import { groupsFor, type PickerKind } from './ledger'
+import type { AccountSummary, CategoryNode } from '../../../shared/ledger'
 
 export const TRANSFER_TO = 'transfer:'
 const TRANSFER_HEADING = 'transfer-heading'
@@ -31,4 +32,30 @@ export function transferOptions(targets: AccountSummary[], incoming: boolean, t:
       searchText: [t('picker.transfer_search'), t('picker.transfer_heading'), a.name, a.institutionName].filter(Boolean).join(' '),
     })),
   ]
+}
+
+/** The picker's list: each group as a section heading (or a selectable "All in …" row) over its categories */
+export function categoryOptions(
+  categories: CategoryNode[],
+  kind: PickerKind,
+  groupsSelectable: boolean,
+  leading: SelectMenuOption<string>[],
+  t: TFunction,
+): SelectMenuOption<string>[] {
+  const options: SelectMenuOption<string>[] = [...leading]
+  for (const group of groupsFor(categories, kind)) {
+    options.push(
+      groupsSelectable
+        ? { value: group.id, label: t('categories.all_in_group', { group: group.name }), searchText: group.name, emphasis: true }
+        : { value: group.id, label: group.name, kind: 'heading' },
+    )
+    for (const child of group.children) {
+      options.push({
+        value: child.id,
+        label: child.name,
+        searchText: `${child.name} ${group.name}`,
+      })
+    }
+  }
+  return options
 }

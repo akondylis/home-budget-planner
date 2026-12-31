@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { TFunction } from 'i18next'
 import { Badge, Banner, Button, cx, IconButton, LIST_GRID, ListCard, ListHeader, ListRow, Money, RowTitle, SelectMenu, SortHeader } from '../ui'
 import { MemberDot } from '../members/MemberDot'
 import { Icon } from '../shell/icons'
@@ -12,7 +11,7 @@ import { useLedgerStore } from '../../store/ledger'
 import { useTransactionsStore } from '../../store/transactions'
 import { formatDate } from '../../lib/date-format'
 import { ipcErrorMessage } from '../../lib/ipc-errors'
-import { bulkTransferAccounts, findCategory, kindForAmount, kindForAmounts, ruleMerchants, transferAccounts } from '../../lib/ledger'
+import { bulkTransferAccounts, findCategory, kindForAmount, kindForAmounts, rowTitle, ruleMerchants, transferAccounts } from '../../lib/ledger'
 import { parseTarget } from '../../lib/category-target'
 import { activeMembers } from '../../lib/members'
 import { keepTextUnselected, rangeKeys } from '../../lib/range-select'
@@ -21,15 +20,6 @@ import type { LogSortKey, TransactionRow } from '../../../../shared/ledger'
 import type { RuleSummary } from '../../../../shared/statement-import'
 
 const COLS = cx(LIST_GRID, 'grid-cols-[1.5rem_6.5rem_minmax(0,1fr)_13rem_8.5rem_2.25rem]')
-
-/** What a row is called: payee, else bank text, else its category; a transfer names the other account */
-export function rowTitle(row: TransactionRow, t: TFunction): string {
-  if (row.transferId) {
-    const account = row.transferAccountName ?? '?'
-    return row.amountCents < 0 ? t('log.transfer_to', { account }) : t('log.transfer_from', { account })
-  }
-  return row.payee || row.description || row.categoryName || t('log.no_description')
-}
 
 export interface TransactionListProps {
   rows: TransactionRow[]
@@ -272,13 +262,16 @@ export function TransactionList({ rows }: TransactionListProps) {
           />
           <SortHeader direction={direction('date')} onSort={() => setSort('date')}>{t('log.col_date')}</SortHeader>
           <SortHeader direction={direction('description')} onSort={() => setSort('description')}>{t('log.col_description')}</SortHeader>
-          <SortHeader direction={direction('category')} onSort={() => setSort('category')}>{t('log.col_category')}</SortHeader>
+          {/* Lined up with the text inside the pickers under it */}
+          <div className="pl-3"><SortHeader direction={direction('category')} onSort={() => setSort('category')}>{t('log.col_category')}</SortHeader></div>
           <SortHeader direction={direction('amount')} onSort={() => setSort('amount')} align="right">{t('log.col_amount')}</SortHeader>
           <div />
         </ListHeader>
-        {rows.map(row => {
+        {rows.map((row, index) => {
           const title = rowTitle(row, t)
           const ticked = selected.includes(row.id)
+          // By date, each day is named once; the rows under it keep it for screen readers
+          const sameDay = sort.key === 'date' && rows[index - 1]?.bookedAt === row.bookedAt
           return (
             <ListRow
               key={row.id}
@@ -298,8 +291,8 @@ export function TransactionList({ rows }: TransactionListProps) {
                   />
                 )}
               </div>
-              <div className="flex items-center gap-1 text-sm tabular-nums text-fg">
-                {formatDate(row.bookedAt)}
+              <div className="flex items-center gap-1 text-sm tabular-nums text-fg-muted">
+                <span className={cx(sameDay && 'sr-only')}>{formatDate(row.bookedAt)}</span>
                 {row.importBatchId && (
                   <span title={t('log.imported')} className="text-gray-500">
                     <Icon name="download" size={12} />
@@ -318,7 +311,7 @@ export function TransactionList({ rows }: TransactionListProps) {
               />
               <div onClick={e => e.stopPropagation()}>
                 {row.transferId ? (
-                  <Badge tone="info" icon="arrows-up-down" title={t('log.transfer_hint')}>{t('log.transfer')}</Badge>
+                  <span className="pl-3"><Badge tone="info" icon="arrows-up-down" title={t('log.transfer_hint')}>{t('log.transfer')}</Badge></span>
                 ) : (
                   <CategoryPicker
                     categories={categories}
@@ -332,14 +325,15 @@ export function TransactionList({ rows }: TransactionListProps) {
                     creatable
                     needsCategory={!row.categoryId}
                     density="compact"
+                    quiet
                     triggerClassName="h-8 w-full text-xs"
                   />
                 )}
               </div>
-              <div className="text-right">
-                <Money cents={row.amountCents} tone={row.transferId ? 'neutral' : 'auto'} signed />
+              <div className="text-right text-sm font-medium text-fg">
+                <Money cents={row.amountCents} tone={row.transferId ? undefined : 'auto'} signed />
               </div>
-              <IconButton icon="pencil" size="sm" label={t('log.edit')} onClick={e => { e.stopPropagation(); openEntry({ mode: 'edit', row }) }} />
+              <IconButton icon="pencil" size="sm" label={t('log.edit')} className="opacity-0 focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100" onClick={e => { e.stopPropagation(); openEntry({ mode: 'edit', row }) }} />
             </ListRow>
           )
         })}
