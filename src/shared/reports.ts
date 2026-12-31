@@ -2,6 +2,7 @@
 // Amounts are integer cents. Transfers never count; spending is positive.
 
 import { addDays, addMonths, isDateOnly } from './date-only'
+import type { DebtDirection } from './debt'
 
 /** Period bar presets (decided 2026-10-30: presets + custom) */
 export const PERIOD_PRESETS = ['THIS_MONTH', 'LAST_MONTH', 'THIS_YEAR', 'LAST_12', 'LAST_YEAR', 'CUSTOM'] as const
@@ -162,6 +163,47 @@ export interface BalanceReport {
   /** Spendable total at each month end (or the period's last day) */
   points: Array<{ month: string; cents: number }>
   accounts: BalanceAccountRow[]
+}
+
+/** Money and debts at the end of a day; `netCents` = accounts − we owe + owed to us */
+export interface NetFigures {
+  /** Spendable accounts, a card's debt as negative */
+  accountsCents: number
+  /** Positive */
+  weOweCents: number
+  /** Positive */
+  owedToUsCents: number
+  netCents: number
+}
+
+export interface NetDebtRow {
+  id: string
+  name: string
+  direction: DebtDirection
+  /** Positive: what was left at the start and at the end */
+  startCents: number
+  endCents: number
+  /** It started inside the period, so the start is 0 */
+  began: boolean
+}
+
+export interface NetReport {
+  range: DateRange
+  /** Last day covered: the period's end, never after today */
+  asOf: string
+  /** The day before the period starts */
+  start: NetFigures
+  /** At each month end (or the last day covered); none when the period is in the future */
+  points: Array<NetFigures & { month: string }>
+  /** Debts with something left at some point of the period */
+  debts: NetDebtRow[]
+  /** There is a spendable account */
+  hasAccounts: boolean
+  hasVouchers: boolean
+}
+
+export function netFigures(accountsCents: number, weOweCents: number, owedToUsCents: number): NetFigures {
+  return { accountsCents, weOweCents, owedToUsCents, netCents: accountsCents - weOweCents + owedToUsCents }
 }
 
 /** Rows of a month list grouped into quarters, sums added */

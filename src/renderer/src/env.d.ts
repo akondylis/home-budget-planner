@@ -114,6 +114,7 @@ interface Window {
     reportTrend:       (input: { range: import('../../shared/reports').DateRange }) => Promise<import('../../shared/reports').TrendReport>
     reportMembers:     (input: { range: import('../../shared/reports').DateRange; compare: import('../../shared/reports').CompareMode }) => Promise<import('../../shared/reports').MemberReport>
     reportBalances:    (input: { range: import('../../shared/reports').DateRange }) => Promise<import('../../shared/reports').BalanceReport>
+    reportNet:         (input: { range: import('../../shared/reports').DateRange }) => Promise<import('../../shared/reports').NetReport>
     saveCsv:           (content: string, fileName: string, title: string) => Promise<{ success: false } | { success: true; filePath: string }>
 
     listNotifications:        () => Promise<import('../../shared/notifications').AppNotification[]>

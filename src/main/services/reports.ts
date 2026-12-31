@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { prisma } from '../db/prisma'
-import { addDays, addMonths, dayRange } from '../../shared/date-only'
+import { addDays, addMonths, dayRange, todayDateOnly } from '../../shared/date-only'
 import { actualFromSum, isOutgoing } from '../../shared/budget'
 import { isSpendable } from '../../shared/ledger'
 import { HOUSEHOLD } from '../../shared/members'
@@ -11,16 +11,19 @@ import {
   groupByQuarter,
   isRange,
   monthsIn,
+  netFigures,
   rankRows,
   type BalanceReport,
   type CategoryReport,
   type CategoryReportRow,
   type DateRange,
   type MemberReport,
+  type NetReport,
   type TrendReport,
   type TrendRow,
 } from '../../shared/reports'
 import { parse, sumsByCategory } from './budgets'
+import { debtBalancesAt } from './debts'
 
 const range = z.object({ from: z.string(), to: z.string() }).refine(isRange)
 const categoryInput = z.object({
@@ -202,5 +205,37 @@ export async function balanceReport(input: unknown): Promise<BalanceReport> {
       }))
       // An archived account shows only for a period it held money or moved in
       .filter(a => !a.archived || a.startCents !== 0 || a.endCents !== 0 || touched.has(a.id)),
+  }
+}
+
+/**
+ * Money in accounts minus what is left on debts, plus money owed to the household, at each month
+ * end of a period up to today. Computed from the rows and payments, never stored. Throws: 'INVALID_INPUT'
+ */
+export async function netReport(input: unknown, today: string = todayDateOnly()): Promise<NetReport> {
+  const { range: r } = parse(rangeInput, input)
+  const asOf = r.to > today ? today : r.to
+  if (r.from > today) {
+    return { range: r, asOf, start: netFigures(0, 0, 0), points: [], debts: [], hasAccounts: false, hasVouchers: false }
+  }
+  const covered = { from: r.from, to: asOf }
+  const months = monthsIn(covered)
+  // The day before, then each month's last day (the last one cut to the period)
+  const days = [addDays(r.from, -1), ...months.map((m, i) => (i === months.length - 1 ? asOf : addDays(`${addMonths(m, 1)}-01`, -1)))]
+  const [accounts, debts] = await Promise.all([balanceReport({ range: covered }), debtBalancesAt(days, today)])
+  const owed = (direction: 'WE_OWE' | 'OWED_TO_US', i: number) =>
+    debts.filter(d => d.direction === direction).reduce((sum, d) => sum + d.cents[i], 0)
+  const at = (accountsCents: number, i: number) => netFigures(accountsCents, owed('WE_OWE', i), owed('OWED_TO_US', i))
+  return {
+    range: r,
+    asOf,
+    start: at(accounts.startCents, 0),
+    points: accounts.points.map((p, i) => ({ month: p.month, ...at(p.cents, i + 1) })),
+    debts: debts
+      .filter(d => d.cents.some(c => c > 0))
+      .map(d => ({ id: d.id, name: d.name, direction: d.direction, startCents: d.cents[0], endCents: d.cents.at(-1)!, began: d.beginsOn >= r.from && d.beginsOn <= asOf }))
+      .sort((a, b) => b.endCents - a.endCents || a.name.localeCompare(b.name)),
+    hasAccounts: accounts.accounts.some(a => a.spendable),
+    hasVouchers: accounts.accounts.some(a => !a.spendable),
   }
 }

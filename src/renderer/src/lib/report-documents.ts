@@ -21,6 +21,8 @@ export interface ReportTables {
   title: string
   range: DateRange
   tables: Table[]
+  /** Replaces the usual note about transfers and refunds */
+  footnote?: string
 }
 
 const money = (cents: number): Cell => ({ cents })
@@ -127,6 +129,43 @@ export function reportTables(data: ReportData, t: TFunction, lang: string): Repo
         ],
       }
     }
+    case 'net': {
+      const r = data.report
+      const end = r.points.at(-1) ?? r.start
+      const part = (name: string, from: number, to: number, bold = false) => ({ cells: [name, money(from), money(to), money(to - from)], bold })
+      const debts = (direction: 'WE_OWE' | 'OWED_TO_US', heading: string): Table['rows'] => {
+        const rows = r.debts.filter(d => d.direction === direction)
+        const signed = (cents: number) => (direction === 'WE_OWE' ? 0 - cents : cents)
+        return rows.length ? [{ cells: [heading, '', '', ''], bold: true }, ...rows.map(d => part(d.name, signed(d.startCents), signed(d.endCents)))] : []
+      }
+      return {
+        title: t('reports.tab_net'),
+        range: r.range,
+        footnote: t('reports.net_footnote', { date: formatDate(r.asOf) }),
+        tables: [
+          {
+            columns: [{ header: t('reports.net_col_part'), width: 40 }, right(t('reports.col_start'), 20), right(t('reports.col_end'), 20), right(t('reports.col_change'), 20)],
+            rows: [
+              part(t('reports.net_accounts'), r.start.accountsCents, end.accountsCents),
+              ...debts('WE_OWE', t('reports.net_we_owe')),
+              ...debts('OWED_TO_US', t('reports.net_owed_to_us')),
+              part(t('reports.tab_net'), r.start.netCents, end.netCents, true),
+            ],
+          },
+          {
+            heading: t('reports.net_title'),
+            columns: [
+              { header: t('reports.col_month'), width: 28 },
+              right(t('reports.net_accounts'), 18),
+              right(t('reports.net_we_owe'), 18),
+              right(t('reports.net_owed_to_us'), 18),
+              right(t('reports.net_col_net'), 18),
+            ],
+            rows: r.points.map(p => ({ cells: [monthLabel(monthDate(p.month), lang), money(p.accountsCents), money(0 - p.weOweCents), money(p.owedToUsCents), money(p.netCents)] })),
+          },
+        ],
+      }
+    }
   }
 }
 
@@ -147,7 +186,7 @@ export function reportDocument(tables: ReportTables, t: TFunction, today = new D
       columns: table.columns,
       rows: table.rows.map(r => ({ cells: r.cells.map(pdfCell), bold: r.bold })),
     })),
-    footnote: t('reports.pdf_footnote'),
+    footnote: tables.footnote ?? t('reports.pdf_footnote'),
   }
 }
 

@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next'
 import { reportCsv, reportDocument, reportFileName, reportTables } from './report-documents'
 import { reportDocumentSchema } from '../../../shared/report-document'
 import { setMoneyLanguage } from '../../../shared/money'
-import type { CategoryReport, MemberReport, TrendReport } from '../../../shared/reports'
+import type { CategoryReport, MemberReport, NetReport, TrendReport } from '../../../shared/reports'
 
 const t = ((key: string) => key) as unknown as TFunction
 const range = { from: '2026-01-01', to: '2026-12-31' }
@@ -48,6 +48,22 @@ describe('report documents', () => {
 
     const trend: TrendReport = { range, by: 'QUARTER', rows: [{ key: '2026-Q1', range, inCents: 10, outCents: 5, netCents: 5, count: 2 }] }
     expect(reportTables({ tab: 'trend', report: trend }, t, 'en').tables[0].rows[0].cells[0]).toBe('Q1 2026')
+  })
+
+  it('should print money minus debts with debts as negative amounts and its own note', () => {
+    const report: NetReport = {
+      range, asOf: '2026-02-10', hasAccounts: true, hasVouchers: false,
+      start: { accountsCents: 100_000, weOweCents: 50_000, owedToUsCents: 0, netCents: 50_000 },
+      points: [{ month: '2026-01', accountsCents: 90_000, weOweCents: 40_000, owedToUsCents: 0, netCents: 50_000 }],
+      debts: [{ id: 'd', name: 'Δάνειο', direction: 'WE_OWE', startCents: 50_000, endCents: 40_000, began: false }],
+    }
+    const tables = reportTables({ tab: 'net', report }, t, 'el')
+    const doc = reportDocument(tables, t)
+    expect(reportDocumentSchema.safeParse(doc).success).toBe(true)
+    expect(doc.footnote).toBe('reports.net_footnote')
+    const csv = reportCsv(tables, 'el')
+    expect(csv).toContain('Δάνειο;-500,00;-400,00;100,00')
+    expect(csv).toContain(';900,00;-400,00;0,00;500,00')
   })
 
   it('should leave out the compared column, in PDF and CSV, when that period has nothing', () => {

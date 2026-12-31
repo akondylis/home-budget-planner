@@ -78,7 +78,7 @@ page, that meant a separate bank app for each loan plus mental arithmetic; now o
 | Path | Role |
 | --- | --- |
 | `src/shared/debt.ts` | Types, annuity, schedule, balance, payoff projection, snowball / avalanche |
-| `src/main/services/debts.ts` | Debts CRUD with their owned rule, balance on read, statement balance, payments |
+| `src/main/services/debts.ts` | Debts CRUD with their owned rule, balance on read and on past days (`debtBalancesAt`), statement balance, payments |
 | `src/main/services/recurring.ts` | `DEBT_OWNED_RULE`, `debtId` and "instalment n of N" on rules and due dates |
 | `src/main/services/notification-providers.ts` | `instalment-due` / `instalment-overdue` |
 | `src/main/ipc/debt.ts` | `debt:*` handlers |
@@ -119,5 +119,6 @@ page, that meant a separate bank app for each loan plus mental arithmetic; now o
 
 ## Later
 
-Instalments feed [projections](projections.md) (#11) as bill rules; net worth (#18) will use the remaining balance. Variable rates are covered for now by **Set
+Instalments feed [projections](projections.md) (#11) as bill rules, and the
+balances feed [Money minus debts](reports.md). Variable rates are covered for now by **Set
 balance from statement**.

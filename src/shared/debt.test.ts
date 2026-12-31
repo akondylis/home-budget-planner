@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest'
 import {
   amortisationSchedule,
   annuityInstalment,
+  balanceAsOf,
+  debtBeginsOn,
   planPayoff,
   projectPayoff,
   remainingBalance,
   termFromInstalment,
+  type DebtHistory,
   type PlanDebt,
 } from './debt'
 
@@ -105,5 +108,59 @@ describe('snowball and avalanche', () => {
   it('should match the baseline with no extra money and no cleared debt yet', () => {
     const plan = planPayoff([debts[0]], 0, 'SNOWBALL', '2026-11')
     expect(plan.months).toBe(plan.baseline.months)
+  })
+})
+
+describe('balance on a past day', () => {
+  const debt = (over: Partial<DebtHistory> = {}): DebtHistory => ({
+    principalCents: 1_000_000,
+    rateBp: 600,
+    balanceOverrideCents: null,
+    balanceOverrideAt: null,
+    beginsOn: '2026-01-15',
+    archivedOn: null,
+    payments: [
+      { date: '2026-02-15', settledOn: '2026-02-16', amountCents: 30_422, kind: 'INSTALMENT' },
+      // Due in March, taken by the bank in April
+      { date: '2026-03-30', settledOn: '2026-04-01', amountCents: 30_422, kind: 'INSTALMENT' },
+      { date: '2026-05-10', settledOn: '2026-05-10', amountCents: 100_000, kind: 'EXTRA' },
+    ],
+    ...over,
+  })
+
+  it('should be nothing before the debt began and the whole amount from that day', () => {
+    expect(balanceAsOf(debt(), '2026-01-14')).toBe(0)
+    expect(balanceAsOf(debt(), '2026-01-15')).toBe(1_000_000)
+  })
+
+  it('should count a payment from the day the money moved, not from its due date', () => {
+    const afterOne = 1_000_000 + 5_000 - 30_422
+    expect(balanceAsOf(debt(), '2026-02-15')).toBe(1_000_000)
+    expect(balanceAsOf(debt(), '2026-02-28')).toBe(afterOne)
+    expect(balanceAsOf(debt(), '2026-03-31')).toBe(afterOne)
+    expect(balanceAsOf(debt(), '2026-04-01')).toBe(afterOne + 4_873 - 30_422)
+  })
+
+  it('should take an extra payment straight off', () => {
+    expect(balanceAsOf(debt(), '2026-05-09') - balanceAsOf(debt(), '2026-05-10')).toBe(100_000)
+  })
+
+  it('should use a statement balance from its own date on, and leave the days before it alone', () => {
+    const d = debt({ balanceOverrideCents: 900_000, balanceOverrideAt: '2026-04-20' })
+    expect(balanceAsOf(d, '2026-04-19')).toBe(balanceAsOf(debt(), '2026-04-19'))
+    expect(balanceAsOf(d, '2026-04-20')).toBe(900_000)
+    expect(balanceAsOf(d, '2026-05-10')).toBe(800_000)
+  })
+
+  it('should stop counting on the day it is archived', () => {
+    const d = debt({ archivedOn: '2026-03-10' })
+    expect(balanceAsOf(d, '2026-03-09')).toBeGreaterThan(0)
+    expect(balanceAsOf(d, '2026-03-10')).toBe(0)
+  })
+
+  it('should begin a month before the first instalment, on the day it was lent, or when it was added if earlier', () => {
+    expect(debtBeginsOn({ startDate: '2026-03-31', hasSchedule: true, addedOn: '2026-06-01' })).toBe('2026-02-28')
+    expect(debtBeginsOn({ startDate: '2026-03-31', hasSchedule: false, addedOn: '2026-06-01' })).toBe('2026-03-31')
+    expect(debtBeginsOn({ startDate: '2026-09-01', hasSchedule: true, addedOn: '2026-06-01' })).toBe('2026-06-01')
   })
 })

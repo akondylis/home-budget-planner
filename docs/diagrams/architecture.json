@@ -505,6 +505,7 @@
       "handler": "ipc/report.ts",
       "service": [
         "services/reports.ts",
+        "services/debts.ts",
         "pdf/pdf-export.ts (CSV)"
       ],
       "store": "SQLite · Transaction, Account",
@@ -524,6 +525,10 @@
         {
           "api": "reportBalances",
           "channel": "report:balances"
+        },
+        {
+          "api": "reportNet",
+          "channel": "report:net"
         },
         {
           "api": "saveCsv",

@@ -5,15 +5,16 @@ question, and any row opens the transactions behind it. Starts from **Reports** 
 
 ## UX
 
-- **Header:** "Reports" with the context line (`01/01/2026 – 30/10/2026 • transfers left out`). On the right:
+- **Header:** "Reports" with the context line (`01/01/2026 – 30/10/2026 • transfers left out`; Money minus debts says `property not included` instead). On the right:
   **PDF…** (preview first, as every printout) and **CSV for Excel…** (save dialog, then a banner with **Open**).
 - **Toolbar**, one row (two in a narrow window), remembered while the app is open: period and **Compare with** on the
-  left, the four reports on the right.
+  left, the five reports on the right.
   - period picker (decided 2026-10-30): **This month · Last month · This year · Last 12 months · Last year · Custom**;
   - periods that include today end today, so a comparison always covers the same days;
   - **Custom** shows two date fields in the Settings format, with an inline error when the start is after the end;
   - **Compare with** *Nothing / Previous period / Same period last year*, on By category and By member only.
-  - reports (decided 2026-10-30: one tab each): **By category · Month by month · By member · Balances**.
+  - reports (decided 2026-10-30: one tab each): **By category · Month by month · By member · Balances**, and since 2026-12-31
+    **Money minus debts**.
 - **Summary card**, the report's answer first:
 
   | Report | First figure | Then |
@@ -22,6 +23,7 @@ question, and any row opens the transactions behind it. Starts from **Reports** 
   | Month by month | Net | Income · Spending |
   | By member | Total spending | Change · largest share |
   | Balances | At the end | At the start · Change |
+  | Money minus debts | Accounts − debts, with its change | In accounts · We owe · Owed to us (when there is some) |
 
   There is no "average month": with part of a year of data it would read too low.
 - **Nothing to compare with** (the compared period adds up to 0): no change figure or column, on screen, in PDF and in
@@ -43,6 +45,11 @@ question, and any row opens the transactions behind it. Starts from **Reports** 
   the Projections line chart), then each account's start · end · change, a total row, and meal vouchers listed
   apart.
   - Archived accounts show only for a period they held money or moved in.
+- **Money minus debts:** "Are we better off than before, counting what we owe?" The line at each month end (the tooltip
+  gives its parts), then start · end · change for the accounts together, each debt and the total.
+  - Debts are negative, so paying one off reads as a gain. Below zero is not red: with a mortgage it is normal.
+  - It is not called net worth, because property (house, car) is not included (decided 2026-12-31).
+  - No debts in the period: a banner says it equals Balances and offers **New debt**.
 - **States:** spinner; nothing booked in the period → an empty card with **This year** / **Last 12 months**; load
   or export error → banner.
 
@@ -55,6 +62,15 @@ question, and any row opens the transactions behind it. Starts from **Reports** 
 - **Previous period** is the same number of days just before. **Same period last year** is the same dates a
   year earlier (29 Feb → 28 Feb).
 - **Balances** = opening balance + every row up to each month end, the same rule as an account's balance.
+- **Money minus debts** = spendable accounts (as in Balances) − what is left on debts we owe + what is owed to us.
+  Computed from rows and payments, never stored; at today it matches the [Debts page](debts.md).
+  - It stops at today, even if the period ends later.
+  - A past day counts only what had been paid by then: by the bank row's date, or the due date when marked by hand.
+  - A statement balance counts from its own date; an archived debt until the day it was archived.
+  - A debt begins a month before its first instalment (a personal one on its date), or when it was added if earlier.
+    One added with "what is left today" therefore lowers the line on that day; a note names it.
+  - The bank is taken to book card instalments one by one. If it books the whole purchase at once, the card's balance
+    already holds it and it counts twice.
 - **Drill-down:** the log gained a **date range** filter beside the month. It shows as `01/01/2026 –
   30/10/2026` with ✕ (back to this month), and a range and a month never apply together.
 - **CSV:** UTF-8 with a BOM, `;` between cells, CRLF lines; amounts with no currency or grouping in the app's
@@ -64,12 +80,12 @@ question, and any row opens the transactions behind it. Starts from **Reports** 
 
 | Path | Role |
 | --- | --- |
-| `src/shared/reports.ts` | Types, presets and ranges, `hasComparison`, quarter grouping, ranking, shares, `csvMoney`, `toCsv` |
-| `src/main/services/reports.ts` | `categoryReport`, `trendReport`, `memberReport`, `balanceReport` |
+| `src/shared/reports.ts` | Types, presets and ranges, `hasComparison`, `netFigures`, quarter grouping, ranking, shares, `csvMoney`, `toCsv` |
+| `src/main/services/reports.ts` | `categoryReport`, `trendReport`, `memberReport`, `balanceReport`, `netReport` (with `debtBalancesAt` of `debts.ts`) |
 | `src/main/services/pdf/pdf-export.ts` | `saveCsv`; `openSavedFile` opens a PDF or CSV |
 | `src/main/services/transactions.ts` | Log filter `from`/`to` |
 | `src/renderer/src/pages/ReportsScreen.tsx` | Page: header, exports, tabs, states |
-| `src/renderer/src/components/reports/` | `PeriodBar` (the toolbar), `ReportSummary`, `ReportTabs` (one component per tab) |
+| `src/renderer/src/components/reports/` | `PeriodBar` (the toolbar), `ReportSummary`, `ReportTabs` and `NetTab` (one component per tab), `BalanceTable` |
 | `src/renderer/src/components/charts/` | `LineChart` (also Projections), `ColumnChart`, `BarList` |
 | `src/renderer/src/lib/report-documents.ts` | A tab as tables → `ReportDocument` (PDF) or CSV |
 | `src/renderer/src/lib/chart-scale.ts` | y-axis scale and month labels shared by the charts |
@@ -83,6 +99,7 @@ question, and any row opens the transactions behind it. Starts from **Reports** 
 | `report:trend` | `({ range })` → `TrendReport` | `INVALID_INPUT` |
 | `report:members` | `({ range, compare })` → `MemberReport` | `INVALID_INPUT` |
 | `report:balances` | `({ range })` → `BalanceReport` | `INVALID_INPUT` |
+| `report:net` | `({ range })` → `NetReport` | `INVALID_INPUT` |
 | `report:saveCsv` | `(content, fileName, title)` → saved path or cancelled | `INVALID_INPUT`, `CSV_EXPORT_FAILED` |
 
 ## Tests
@@ -91,8 +108,10 @@ question, and any row opens the transactions behind it. Starts from **Reports** 
   shares, CSV.
 - `src/main/__tests__/report-services.test.ts`: refunds, transfers, no category, groups, income, comparisons,
   bad range, month buckets cut to the period, quarters, members with Household, balances with vouchers and an
-  archived account, and the log's date range.
-- `components/reports/reports.test.tsx`: the summary per report, nothing to compare with, the toggles on an empty list.
+  archived account, money minus debts against the Debts page, and the log's date range.
+- `src/shared/debt.test.ts`: a debt's balance on a past day.
+- `components/reports/reports.test.tsx`: the summary per report, nothing to compare with, the toggles on an empty list, money minus
+  debts with and without debts.
 - `lib/report-documents.test.ts`: a valid PDF document, no compared column without amounts, CSV decimals per language, member and quarter rows, file
   name.
 - `lib/chart-scale.test.ts`: chart scale and labels.

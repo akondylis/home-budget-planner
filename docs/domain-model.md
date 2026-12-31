@@ -66,6 +66,8 @@ same change. **In schema** marks what exists; the rest is a draft. Open question
 ## Derived views (no tables)
 
 - **Balance** of an account = opening balance + sum of its transactions.
+- **Money minus debts** = spendable balances − what is left on debts we owe + what is owed to us, at any past day
+  (`balanceAsOf`). Property is not recorded. Feature doc: [features/reports.md](features/reports.md).
 - **Budget vs actual** per category and month: *actual* = −sum of its rows for outgoing types (a refund lowers
   it), +sum for income; transfers have no category, so they never count. *Carried in* (carry-over categories) =
   max(0, last month's planned + carried in − actual), chained from the first planned month; *available* = planned +

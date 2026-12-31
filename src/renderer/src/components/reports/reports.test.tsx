@@ -5,8 +5,9 @@ import { initReactI18next } from 'react-i18next'
 import en from '../../i18n/en.json'
 import { ReportSummary } from './ReportSummary'
 import { CategoryTab } from './ReportTabs'
+import { NetTab } from './NetTab'
 import { setMoneyLanguage } from '../../../../shared/money'
-import type { BalanceReport, CategoryReport, MemberReport, TrendReport } from '../../../../shared/reports'
+import type { BalanceReport, CategoryReport, MemberReport, NetReport, TrendReport } from '../../../../shared/reports'
 
 beforeAll(async () => {
   setMoneyLanguage('en')
@@ -51,6 +52,36 @@ describe('ReportSummary', () => {
   it('should lead with the closing balance and keep vouchers apart', () => {
     const report: BalanceReport = { range, startCents: 1_000, points: [{ month: '2026-12', cents: 4_000 }], accounts: [{ id: 'v', name: 'Card', spendable: false, archived: false, startCents: 0, endCents: 9 }] }
     expect(text(renderToStaticMarkup(<ReportSummary data={{ tab: 'balance', report }} />))).toMatch(/At the end €40\.00 .*vouchers apart At the start €10\.00 .*Change \+€30\.00/)
+  })
+})
+
+describe('Money minus debts', () => {
+  const report: NetReport = {
+    range, asOf: '2026-02-10', hasAccounts: true, hasVouchers: false,
+    start: { accountsCents: 100_000, weOweCents: 0, owedToUsCents: 0, netCents: 100_000 },
+    points: [{ month: '2026-02', accountsCents: 90_000, weOweCents: 500_000, owedToUsCents: 0, netCents: -410_000 }],
+    debts: [{ id: 'd', name: 'Car loan', direction: 'WE_OWE', startCents: 0, endCents: 500_000, began: true }],
+  }
+
+  it('should lead with the net and leave out what nobody owes us, with no alarm below zero', () => {
+    const html = renderToStaticMarkup(<ReportSummary data={{ tab: 'net', report }} />)
+    expect(text(html)).toMatch(/Money minus debts .€4,100\.00 10\/02\/2026 · .€5,100\.00 in the period In accounts €900\.00 We owe €5,000\.00/)
+    expect(text(html)).not.toContain('Owed to us')
+    expect(html).not.toContain('red')
+  })
+
+  it('should add what is owed to us once there is some', () => {
+    const point = { ...report.points[0], owedToUsCents: 10_000, netCents: -400_000 }
+    expect(text(renderToStaticMarkup(<ReportSummary data={{ tab: 'net', report: { ...report, points: [point] } }} />))).toContain('Owed to us €100.00')
+  })
+
+  it('should list debts as negative, name the ones that began, and say when there are none', () => {
+    const out = text(renderToStaticMarkup(<NetTab report={report} />))
+    expect(out).toMatch(/Car loan €0\.00 .€5,000\.00 .€5,000\.00/)
+    expect(out).toContain('only from then: Car loan.')
+    expect(out).not.toContain('No debts in this period')
+    expect(out).not.toContain('below zero')
+    expect(text(renderToStaticMarkup(<NetTab report={{ ...report, debts: [] }} />))).toContain('No debts in this period')
   })
 })
 

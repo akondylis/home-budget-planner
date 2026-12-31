@@ -102,5 +102,22 @@ export function ReportSummary({ data }: { data: ReportData }) {
         />
       )
     }
+    case 'net': {
+      const r = data.report
+      const end = r.points.at(-1) ?? r.start
+      const change = end.netCents - r.start.netCents
+      const items: SummaryItem[] = [
+        {
+          label: t('reports.tab_net'),
+          // Not red below zero: owing more than you hold is normal with a mortgage
+          value: <Money cents={end.netCents} />,
+          hint: [formatDate(r.asOf), change === 0 ? t('reports.net_same') : t('reports.net_change', { amount: formatMoney(change, { sign: 'exceptZero' }) })].join(' · '),
+        },
+        { label: t('reports.net_accounts'), value: <Money cents={end.accountsCents} />, hint: r.hasVouchers ? t('reports.without_vouchers') : undefined },
+        { label: t('reports.net_we_owe'), value: <Money cents={end.weOweCents} /> },
+      ]
+      if (end.owedToUsCents > 0) items.push({ label: t('reports.net_owed_to_us'), value: <Money cents={end.owedToUsCents} /> })
+      return <SummaryCard items={items} />
+    }
   }
 }

@@ -17,14 +17,18 @@ import {
   MAX_RATE_BP,
   amortisationSchedule,
   annuityInstalment,
+  balanceAsOf,
+  debtBeginsOn,
   projectPayoff,
   remainingBalance,
   termFromInstalment,
   type DebtDetail,
+  type DebtDirection,
   type DebtPayment,
   type DebtPaymentRow,
   type DebtRow,
   type ScheduleRowWithStatus,
+  type SettledPayment,
 } from '../../shared/debt'
 import { HISTORY_GRACE_DAYS, assertRuleRefs, listOccurrences } from './recurring'
 import { createTransaction } from './transactions'
@@ -181,26 +185,32 @@ function scheduleOf(d: FullDebt) {
  * filtered to this rule) and its linked rows. Instalments due before the bills feature looks back
  * (a month before the debt was added) are history the household already paid.
  */
-function compute(d: FullDebt, bills: UpcomingBill[], rowAmounts: Map<string, number>, today: string): { row: DebtRow; payments: DebtPaymentRow[]; schedule: ScheduleRowWithStatus[] } {
+function compute(d: FullDebt, bills: UpcomingBill[], rowAmounts: Map<string, number>, today: string): { row: DebtRow; payments: DebtPaymentRow[]; settled: SettledPayment[]; schedule: ScheduleRowWithStatus[] } {
   const schedule = scheduleOf(d)
   const byDate = new Map(bills.map(b => [b.dueDate, b]))
   const historyBefore = d.rule ? addDays(dateToDateOnly(d.rule.createdAt), -HISTORY_GRACE_DAYS) : null
   const payments: DebtPaymentRow[] = []
+  // The same payments by the day the money moved. One already counted today never settles later than today
+  const settled: SettledPayment[] = []
+  const add = (p: DebtPaymentRow, movedOn: string = p.date) => {
+    payments.push(p)
+    settled.push({ date: p.date, amountCents: p.amountCents, kind: p.kind, settledOn: movedOn > today ? today : movedOn })
+  }
   const rows: ScheduleRowWithStatus[] = schedule.map(s => {
     const bill = byDate.get(s.dueDate)
     if (!bill && historyBefore && s.dueDate < historyBefore) {
-      payments.push({ date: s.dueDate, amountCents: s.paymentCents, kind: 'INSTALMENT', transactionId: null, text: null, paidBy: 'HAND' })
+      add({ date: s.dueDate, amountCents: s.paymentCents, kind: 'INSTALMENT', transactionId: null, text: null, paidBy: 'HAND' })
       return { ...s, status: 'PAID', transactionId: null, paidBy: null }
     }
     const status = bill?.status ?? occurrenceStatus(s.dueDate, today, null)
     if (status === 'PAID') {
       const amount = bill?.transactionId ? Math.abs(rowAmounts.get(bill.transactionId) ?? s.paymentCents) : s.paymentCents
-      payments.push({ date: s.dueDate, amountCents: amount, kind: 'INSTALMENT', transactionId: bill?.transactionId ?? null, text: bill?.transactionText ?? null, paidBy: bill?.paidBy ?? 'HAND' })
+      add({ date: s.dueDate, amountCents: amount, kind: 'INSTALMENT', transactionId: bill?.transactionId ?? null, text: bill?.transactionText ?? null, paidBy: bill?.paidBy ?? 'HAND' }, bill?.transactionDate ?? undefined)
     }
     return { ...s, status, transactionId: bill?.transactionId ?? null, paidBy: bill?.paidBy ?? null }
   })
   for (const p of d.payments) {
-    payments.push({ date: dateToDateOnly(p.bookedAt), amountCents: Math.abs(p.amountCents), kind: 'EXTRA', transactionId: p.id, text: p.payee || p.description, paidBy: 'HAND' })
+    add({ date: dateToDateOnly(p.bookedAt), amountCents: Math.abs(p.amountCents), kind: 'EXTRA', transactionId: p.id, text: p.payee || p.description, paidBy: 'HAND' })
   }
   payments.sort((a, b) => a.date.localeCompare(b.date))
 
@@ -246,7 +256,7 @@ function compute(d: FullDebt, bills: UpcomingBill[], rowAmounts: Map<string, num
     interestToGoCents: projection?.interestCents ?? 0,
     progress: d.principalCents > 0 ? Math.min(1, Math.max(0, 1 - remaining / d.principalCents)) : 1,
   }
-  return { row, payments, schedule: rows }
+  return { row, payments, settled, schedule: rows }
 }
 
 /** Amounts of the rows that paid instalments, in one query */
@@ -274,6 +284,38 @@ export async function listDebts(today: string = todayDateOnly()): Promise<DebtRo
   return debts
     .map(d => compute(d, bills.filter(b => b.ruleId === d.ruleId), amounts, today).row)
     .sort((a, b) => b.remainingCents - a.remainingCents || a.name.localeCompare(b.name))
+}
+
+export interface DebtBalances {
+  id: string
+  name: string
+  direction: DebtDirection
+  /** First day it counts */
+  beginsOn: string
+  /** Left at the end of each day asked for, in the same order */
+  cents: number[]
+}
+
+/** What was left on every debt at the end of each of `days` (none after `today`); at `today` it is the list's own balance */
+export async function debtBalancesAt(days: string[], today: string = todayDateOnly()): Promise<DebtBalances[]> {
+  const debts = await prisma.debt.findMany({ include: DEBT_INCLUDE, orderBy: { createdAt: 'asc' } })
+  const bills = await billsFor(debts, addDays(today, NEXT_DUE_DAYS), today)
+  const amounts = await amountsOf(bills)
+  const upToToday = (day: string) => (day > today ? today : day)
+  return debts.map(d => {
+    const { row, settled } = compute(d, bills.filter(b => b.ruleId === d.ruleId), amounts, today)
+    const beginsOn = upToToday(debtBeginsOn({ startDate: row.startDate, hasSchedule: hasSchedule(d), addedOn: todayDateOnly(d.createdAt) }))
+    const history = {
+      principalCents: d.principalCents,
+      rateBp: d.rateBp,
+      balanceOverrideCents: row.balanceOverride?.cents ?? null,
+      balanceOverrideAt: row.balanceOverride ? upToToday(row.balanceOverride.date) : null,
+      beginsOn,
+      archivedOn: d.archivedAt ? upToToday(todayDateOnly(d.archivedAt)) : null,
+      payments: settled,
+    }
+    return { id: d.id, name: d.name, direction: d.direction, beginsOn, cents: days.map(day => balanceAsOf(history, day)) }
+  })
 }
 
 /** One debt with its full schedule and payments. Throws: 'INVALID_INPUT', 'DEBT_NOT_FOUND' */

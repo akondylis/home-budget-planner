@@ -39,7 +39,7 @@ The sidebar follows the household's questions, not the data model (`NAV_GROUPS` 
 | Subscriptions & bills | Due in the next 30 days |
 | Debts & loans | We owe |
 | Projections | Balance at the end of the period |
-| Reports | The report's total: spending or income, net, or the closing balance |
+| Reports | The report's total: spending or income, net, the closing balance, or money minus debts |
 
 Transactions has no summary card: its answer is the list, so the totals sit in the context line and the rows start higher.
 
@@ -48,7 +48,7 @@ Transactions has no summary card: its answer is the list, so the totals sit in t
 **Archiving** always uses the `archive` icon; the lock means private.
 
 **Colour of amounts** (decided 2026-12-31): spending is plain text with −, income green with +; red is only for going over
-a plan or a negative balance.
+a plan or a negative balance. **Money minus debts** stays neutral below zero, which is normal with a mortgage.
 
 ## 3. Sizes
 

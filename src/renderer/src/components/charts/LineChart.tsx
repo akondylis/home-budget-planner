@@ -22,8 +22,8 @@ export interface LineChartProps {
   ariaLabel: string
   /** Point given a label above it (the lowest point) */
   highlight?: { index: number; label: string } | null
-  /** Shown in the tooltip after a negative value */
-  belowZeroLabel: string
+  /** Shown in the tooltip after a negative value; left out where below zero is normal, which also keeps the dots neutral */
+  belowZeroLabel?: string
 }
 
 /**
@@ -42,6 +42,7 @@ export function LineChart({ points, ariaLabel, highlight, belowZeroLabel }: Line
   const every = labelEvery(points.length)
   const slot = plotW / Math.max(1, points.length - 1)
   const shown = active === null ? null : points[active]
+  const alarming = (cents: number) => belowZeroLabel !== undefined && cents < 0
 
   return (
     <div ref={wrap} className="relative">
@@ -69,7 +70,7 @@ export function LineChart({ points, ariaLabel, highlight, belowZeroLabel }: Line
             cx={x(i)}
             cy={y(p.cents)}
             r={i === active || i === highlight?.index ? 5 : 4}
-            className={cx(p.cents < 0 ? 'fill-chart-negative' : 'fill-chart-balance', 'stroke-surface')}
+            className={cx(alarming(p.cents) ? 'fill-chart-negative' : 'fill-chart-balance', 'stroke-surface')}
             strokeWidth={2}
           />
         ))}
@@ -96,10 +97,10 @@ export function LineChart({ points, ariaLabel, highlight, belowZeroLabel }: Line
       </svg>
 
       {shown && active !== null && (
-        <ChartTooltip left={x(active)} width={width} title={shown.title} keyClass={shown.cents < 0 ? 'bg-chart-negative' : 'bg-chart-balance'}>
+        <ChartTooltip left={x(active)} width={width} title={shown.title} keyClass={alarming(shown.cents) ? 'bg-chart-negative' : 'bg-chart-balance'}>
           <div className="text-sm font-semibold tabular-nums text-fg">
             {formatMoney(shown.cents)}
-            {shown.cents < 0 && <span className="ml-1 text-xs font-medium text-red-700">{belowZeroLabel}</span>}
+            {alarming(shown.cents) && <span className="ml-1 text-xs font-medium text-red-700">{belowZeroLabel}</span>}
           </div>
           {shown.details && <TooltipRows rows={shown.details} />}
         </ChartTooltip>

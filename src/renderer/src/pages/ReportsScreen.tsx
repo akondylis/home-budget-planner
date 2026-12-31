@@ -5,6 +5,7 @@ import { Banner, Button, MetaLine, PageHeader, Spinner } from '../components/ui'
 import { BudgetEmptyState } from '../components/budget/BudgetEmptyState'
 import { PeriodBar } from '../components/reports/PeriodBar'
 import { BalanceTab, CategoryTab, MemberTab, TrendTab, type ReportRowsFilter } from '../components/reports/ReportTabs'
+import { NetTab } from '../components/reports/NetTab'
 import { ReportSummary } from '../components/reports/ReportSummary'
 import { ReportPreviewModal } from '../components/pdf/ReportPreviewModal'
 import { activeRange, useReportsStore, type ReportData } from '../store/reports'
@@ -64,7 +65,7 @@ export function ReportsScreen({ onOpenRows }: ReportsScreenProps) {
     <div className="page">
       <PageHeader
         title={t('reports.title')}
-        subtitle={<MetaLine parts={[periodLabel(range), t('reports.meta_transfers')]} />}
+        subtitle={<MetaLine parts={[periodLabel(range), t(tab === 'net' ? 'reports.meta_net' : 'reports.meta_transfers')]} />}
         actions={
           <>
             <Button icon="printer" disabled={!ready || empty} onClick={() => setPrinting(true)}>{t('reports.export_pdf')}</Button>
@@ -100,6 +101,7 @@ function isEmpty(data: ReportData): boolean {
     case 'trend': return data.report.rows.every(r => r.count === 0)
     case 'member': return data.report.rows.length === 0
     case 'balance': return data.report.accounts.length === 0
+    case 'net': return data.report.points.length === 0 || (!data.report.hasAccounts && data.report.debts.length === 0)
   }
 }
 
@@ -108,11 +110,12 @@ function NothingBooked({ data }: { data: ReportData }) {
   const { t } = useTranslation()
   const period = periodLabel(data.report.range)
   const direction = data.tab === 'category' ? data.report.direction : null
+  const variant = direction ? `_${direction}` : data.tab === 'net' ? '_net' : ''
   return (
     <BudgetEmptyState
       bare={direction !== null}
-      title={t(direction ? `reports.empty_title_${direction}` : 'reports.empty_title')}
-      body={t(direction ? `reports.empty_body_${direction}` : 'reports.empty_body', { period })}
+      title={t(`reports.empty_title${variant}`)}
+      body={t(`reports.empty_body${variant}`, { period })}
       actions={
         <>
           <Button variant="primary" onClick={() => useReportsStore.getState().setPreset('THIS_YEAR')}>{t('reports.preset_THIS_YEAR')}</Button>
@@ -129,6 +132,7 @@ function ReportBody({ data, onOpen }: { data: ReportData; onOpen: (filter: Repor
     case 'trend': return <TrendTab report={data.report} onOpen={onOpen} />
     case 'member': return <MemberTab report={data.report} onOpen={onOpen} />
     case 'balance': return <BalanceTab report={data.report} />
+    case 'net': return <NetTab report={data.report} />
   }
 }
 

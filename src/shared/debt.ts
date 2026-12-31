@@ -156,6 +156,46 @@ export function remainingBalance(
   return balance
 }
 
+/** A payment with the day the money moved: the bank row's date, which can differ from the due date */
+export interface SettledPayment extends DebtPayment {
+  /** 'yyyy-MM-dd' */
+  settledOn: string
+}
+
+export interface DebtHistory {
+  principalCents: number
+  rateBp: number
+  balanceOverrideCents: number | null
+  balanceOverrideAt: string | null
+  /** First day it counts */
+  beginsOn: string
+  /** First day it no longer counts; null = active */
+  archivedOn: string | null
+  payments: SettledPayment[]
+}
+
+/** The day a debt starts to count: when it was added or, if earlier, when it was taken (a month before the first instalment) */
+export function debtBeginsOn(d: { startDate: string; hasSchedule: boolean; addedOn: string }): string {
+  const taken = d.hasSchedule ? addMonthsToDate(d.startDate, -1) : d.startDate
+  return taken < d.addedOn ? taken : d.addedOn
+}
+
+/** What was left at the end of a past day, from what had been paid by then; 0 before the debt began and once archived */
+export function balanceAsOf(d: DebtHistory, day: string): number {
+  if (day < d.beginsOn || (d.archivedOn !== null && day >= d.archivedOn)) return 0
+  // A statement says nothing about the days before it
+  const known = d.balanceOverrideAt !== null && d.balanceOverrideAt <= day
+  return remainingBalance(
+    {
+      principalCents: d.principalCents,
+      rateBp: d.rateBp,
+      balanceOverrideCents: known ? d.balanceOverrideCents : null,
+      balanceOverrideAt: known ? d.balanceOverrideAt : null,
+    },
+    d.payments.filter(p => p.settledOn <= day),
+  )
+}
+
 export interface PayoffProjection {
   months: number
   /** 'yyyy-MM-dd' of the last instalment; null when nothing is left */

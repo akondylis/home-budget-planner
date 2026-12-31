@@ -115,6 +115,7 @@ contextBridge.exposeInMainWorld('api', {
   reportTrend:       (input: unknown)                 => ipcRenderer.invoke('report:trend', input),
   reportMembers:     (input: unknown)                 => ipcRenderer.invoke('report:members', input),
   reportBalances:    (input: unknown)                 => ipcRenderer.invoke('report:balances', input),
+  reportNet:         (input: unknown)                 => ipcRenderer.invoke('report:net', input),
   saveCsv:           (content: string, fileName: string, title: string) => ipcRenderer.invoke('report:saveCsv', content, fileName, title),
 
   // ── Notifications ───────────────────────────────────────────────────────────

@@ -6,6 +6,7 @@ import { LIST_GRID, ListCard, ListHeader, Money, Segmented, cx } from '../ui'
 import { BarList } from '../charts/BarList'
 import { ColumnChart } from '../charts/ColumnChart'
 import { LineChart } from '../charts/LineChart'
+import { BalanceHeader, BalanceRow } from './BalanceTable'
 import { MemberDot } from '../members/MemberDot'
 import { useReportsStore } from '../../store/reports'
 import { chartMonthLabel } from '../../lib/chart-scale'
@@ -199,8 +200,6 @@ export function MemberTab({ report, onOpen }: { report: MemberReport; onOpen: Op
 
 // ── Balances ─────────────────────────────────────────────────────────────────
 
-const BALANCE_COLS = cx(LIST_GRID, 'grid-cols-[minmax(0,1fr)_9rem_9rem_9rem]')
-
 export function BalanceTab({ report }: { report: BalanceReport }) {
   const { t, i18n } = useTranslation()
   const end = report.points.at(-1)?.cents ?? report.startCents
@@ -224,12 +223,7 @@ export function BalanceTab({ report }: { report: BalanceReport }) {
         />
       </ListCard>
       <ListCard>
-        <ListHeader cols={BALANCE_COLS}>
-          <div>{t('reports.col_account')}</div>
-          <div className="text-right">{t('reports.col_start')}</div>
-          <div className="text-right">{t('reports.col_end')}</div>
-          <div className="text-right">{t('reports.col_change')}</div>
-        </ListHeader>
+        <BalanceHeader name={t('reports.col_account')} />
         {spendable.map(a => <BalanceRow key={a.id} name={a.name} archived={a.archived} start={a.startCents} end={a.endCents} />)}
         <BalanceRow name={t('reports.balance_total')} start={report.startCents} end={end} bold />
         {vouchers.length > 0 && (
@@ -240,20 +234,5 @@ export function BalanceTab({ report }: { report: BalanceReport }) {
         )}
       </ListCard>
     </>
-  )
-}
-
-function BalanceRow({ name, archived = false, start, end, bold = false }: { name: string; archived?: boolean; start: number; end: number; bold?: boolean }) {
-  const { t } = useTranslation()
-  return (
-    <div className={cx(BALANCE_COLS, 'min-h-11 border-b border-gray-100 py-1.5 text-sm last:border-b-0', bold && 'bg-surface-2/60 font-semibold')}>
-      <div className="flex min-w-0 items-center gap-2">
-        <span className="truncate text-fg" title={name}>{name}</span>
-        {archived && <span className="text-xs text-gray-500">{t('reports.archived')}</span>}
-      </div>
-      <div className="text-right"><Money cents={start} /></div>
-      <div className="text-right"><Money cents={end} /></div>
-      <div className="text-right"><Money cents={end - start} signed /></div>
-    </div>
   )
 }

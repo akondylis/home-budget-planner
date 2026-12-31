@@ -22,6 +22,7 @@ Details live in the linked feature doc (`docs/features/`). Newest first.
 
 | Shipped | Feature | Notes |
 | --- | --- | --- |
+| 2026-12-31 | Money minus debts | A fifth report: money in accounts minus what is left on debts, plus money owed to the household, at each month end, with what changed per debt; PDF and CSV. Computed, nothing stored; property is left out for now (decided 2026-12-31) · [reports](features/reports.md) |
 | 2026-12-31 | Backups & restore | A checked copy of the data on every quit (the newest 3, one a day for 14 days of use, one a month for 12 months), also to a second folder if chosen; **Back up now**; restore from the list or a file, with the current data kept first; a damaged data file is offered its newest backup at start; one window at a time. Local only, not encrypted (decided 2026-12-31) · [backups](features/backups.md) |
 | 2026-12-31 | Budget year, calmer | Opens on the current month instead of January, a type's sums sit under the month names instead of a repeated row, and empty categories fold as in the month · [budget](features/budget.md) |
 | 2026-12-31 | Reports & Settings | A summary card per report, one toolbar, no change column when there is nothing to compare; Settings with a section menu (decided 2026-12-31); archive icon, steady bill columns, the same button order on every account card. Income with no rows no longer hides the way back to spending · [reports](features/reports.md) |
@@ -75,7 +76,7 @@ Sizes: S ≈ ½ day, M ≈ 1–2 days, L > 2 days. *New* marks items added after
 
 | # | Feature | Size | What it does | Depends on / plan | Open |
 | --- | --- | --- | --- | --- | --- |
-| 18 | Net worth *(new)* | S–M | Assets − debts, a monthly snapshot and its trend | Accounts, #9 | — |
+| 18 | Net worth with property | S–M | House, car and other things owned, with a value updated by hand, added to Money minus debts | Money minus debts (2026-12-31) | Wanted in a later release? |
 | 19 | Card matching *(new)* | S | Read the last 4 digits in statement text and mark which card (and so which parent) paid | Account holders & cards; Statement import | Do Alpha/Eurobank files show the card number? |
 | 13 | More statement formats (rest) | S | Alpha and Eurobank **credit-card** exports (check the sign flip), an Alpha row with cents (decimal mark), a Viva pending row (no post date?), Revolut pending rows; NBG account and card presets; a "where to download" line per bank in the wizard | Parts 1–2 (2026-10-30, 2026-11-01); plans `.claude/plans/compiled-swimming-adleman.md`, `.claude/plans/snappy-snuggling-cupcake.md` | Real files of those exports; each bank's menu path; does the household bank with NBG? |
 | 16 | Direct printing *(new)* | S | **Print** button in the PDF preview: silent print to the default printer (Matchday's `pdf-to-printer`) | PDF export with preview | Needed, or is Open → print enough? |

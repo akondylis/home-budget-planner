@@ -9,11 +9,12 @@ import {
   type CompareMode,
   type DateRange,
   type MemberReport,
+  type NetReport,
   type PeriodPreset,
   type TrendReport,
 } from '../../../shared/reports'
 
-export const REPORT_TABS = ['category', 'trend', 'member', 'balance'] as const
+export const REPORT_TABS = ['category', 'trend', 'member', 'balance', 'net'] as const
 export type ReportTab = (typeof REPORT_TABS)[number]
 
 export type ReportData =
@@ -21,6 +22,7 @@ export type ReportData =
   | { tab: 'trend'; report: TrendReport }
   | { tab: 'member'; report: MemberReport }
   | { tab: 'balance'; report: BalanceReport }
+  | { tab: 'net'; report: NetReport }
 
 type ReportsStore = {
   // Per session: the period, tab and toggles stay while the app is open
@@ -83,6 +85,9 @@ export const useReportsStore = create<ReportsStore>()((set, get) => ({
           break
         case 'balance':
           data = { tab: 'balance', report: await window.api.reportBalances({ range }) }
+          break
+        case 'net':
+          data = { tab: 'net', report: await window.api.reportNet({ range }) }
           break
       }
       if (seq === requestSeq) set({ data, error: null })

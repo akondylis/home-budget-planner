@@ -374,19 +374,22 @@
 <text x="4616" y="225" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.reportTrend()</text>
 <text x="4616" y="242" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.reportMembers()</text>
 <text x="4616" y="259" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.reportBalances()</text>
-<text x="4616" y="276" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.saveCsv()</text>
+<text x="4616" y="276" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.reportNet()</text>
+<text x="4616" y="293" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.saveCsv()</text>
 <rect x="4598" y="464" width="300" height="238" rx="10" fill="#fff" stroke="#8250df" stroke-width="2"/>
 <rect x="4598" y="464" width="6" height="238" rx="3" fill="#8250df"/>
 <text x="4616" y="490" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'report:categories'</text>
 <text x="4616" y="507" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'report:trend'</text>
 <text x="4616" y="524" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'report:members'</text>
 <text x="4616" y="541" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'report:balances'</text>
-<text x="4616" y="558" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'report:saveCsv'</text>
+<text x="4616" y="558" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'report:net'</text>
+<text x="4616" y="575" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'report:saveCsv'</text>
 <rect x="4598" y="748" width="300" height="104" rx="10" fill="#fff" stroke="#bc4c00" stroke-width="2"/>
 <rect x="4598" y="748" width="6" height="104" rx="3" fill="#bc4c00"/>
 <text x="4616" y="774" font-size="12" font-family="Consolas, Menlo, monospace" font-weight="700" fill="#1f2328">ipc/report.ts</text>
 <text x="4616" y="796" font-size="13" fill="#57606a">→ services/reports.ts</text>
-<text x="4616" y="814" font-size="13" fill="#57606a">→ pdf/pdf-export.ts (CSV)</text>
+<text x="4616" y="814" font-size="13" fill="#57606a">→ services/debts.ts</text>
+<text x="4616" y="832" font-size="13" fill="#57606a">→ pdf/pdf-export.ts (CSV)</text>
 <rect x="4598" y="898" width="300" height="44" rx="10" fill="#fff" stroke="#1a7f37" stroke-width="2" stroke-dasharray="0"/>
 <text x="4748" y="925" font-size="13" text-anchor="middle" fill="#1f2328">SQLite · Transaction, Account</text>
 <path d="M4748 418 V461" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
