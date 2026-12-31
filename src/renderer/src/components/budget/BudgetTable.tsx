@@ -1,16 +1,18 @@
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../shell/icons'
-import { ActionMenu, Badge, CollapsibleCard, LIST_GRID, ListHeader, Meter, Money, cx } from '../ui'
+import { ActionMenu, Badge, LIST_GRID, ListCard, ListHeader, Meter, Money, cx } from '../ui'
 import { PlannedCell } from './PlannedCell'
 import { formatMoney } from '../../../../shared/money'
 import { isOutgoing, roundUpToUnit, type BudgetCategoryRow, type BudgetGroupRow, type BudgetMonth } from '../../../../shared/budget'
-import { CATEGORY_TYPES, type CategoryType } from '../../../../shared/ledger'
+import type { CategoryType } from '../../../../shared/ledger'
 import { meterTone } from '../../lib/budget'
+import { budgetSectionId, budgetSections, isUnplanned, type BudgetFilter, type BudgetSection } from '../../lib/budget-rows'
+import { useUiStore } from '../../store/ui'
 
 const COLS = cx(LIST_GRID, 'grid-cols-[minmax(0,1fr)_7.5rem_6.5rem_6.5rem_5rem_2rem]')
 
-export interface BudgetTableProps {
-  data: BudgetMonth
+interface RowProps {
   /** Nothing booked yet: actuals show "—" and meters are hidden */
   future: boolean
   /** Label of last month, for "+€20 from September" */
@@ -20,62 +22,161 @@ export interface BudgetTableProps {
   onSetCarryOver: (categoryId: string, carryOver: boolean) => void
 }
 
-/** Spending with nothing planned or carried: flagged in the row and counted in the banner */
-export const isUnplanned = (type: CategoryType, c: BudgetCategoryRow) => isOutgoing(type) && c.actualCents > 0 && c.availableCents === 0
+export interface BudgetTableProps extends RowProps {
+  data: BudgetMonth
+  filter: BudgetFilter
+  /** Rows changed since the month or filter was picked; they stay in sight whatever they hold */
+  kept: ReadonlySet<string>
+  /** A blank start: every category is there to fill in, nothing is folded as empty */
+  unfoldAll: boolean
+}
 
-/** One card per category type (Income first), each group a sub-header with its sums */
-export function BudgetTable(props: BudgetTableProps) {
+/** The month in one table: a foldable section per category type (Income first), its sums on the section row */
+export function BudgetTable({ data, filter, kept, unfoldAll, ...rows }: BudgetTableProps) {
   const { t } = useTranslation()
-  const sections = CATEGORY_TYPES
-    .map(type => ({ type, groups: props.data.groups.filter(g => g.type === type) }))
-    .filter(s => s.groups.length > 0)
+  const [emptyShown, setEmptyShown] = useState<ReadonlySet<CategoryType>>(new Set())
+  const sections = budgetSections(data.groups, {
+    filter,
+    kept,
+    title: type => t(`categories.type.${type}`),
+    showEmpty: type => unfoldAll || emptyShown.has(type),
+  })
+
+  function toggleEmpty(type: CategoryType) {
+    const next = new Set(emptyShown)
+    if (!next.delete(type)) next.add(type)
+    setEmptyShown(next)
+  }
 
   return (
-    <div className="space-y-4">
-      {sections.map(({ type, groups }) => {
-        const planned = groups.reduce((sum, g) => sum + g.availableCents, 0)
-        const actual = groups.reduce((sum, g) => sum + g.actualCents, 0)
-        const income = !isOutgoing(type)
-        return (
-          <CollapsibleCard
-            key={type}
-            id={`budget-${type}`}
-            title={t(`categories.type.${type}`)}
-            summary={t(income ? 'budget.section_income' : 'budget.section_summary', {
-              planned: formatMoney(planned),
-              actual: props.future ? '—' : formatMoney(actual),
-            })}
-          >
-            <ListHeader cols={COLS}>
-              <div>{t('budget.col_category')}</div>
-              <div className="text-right">{t(income ? 'budget.col_expected' : 'budget.col_planned')}</div>
-              <div className="text-right">{t(income ? 'budget.col_received' : 'budget.col_spent')}</div>
-              <div className="text-right">{t(income ? 'budget.col_to_come' : 'budget.col_left')}</div>
-              <div><span className="sr-only">{t('budget.col_progress')}</span></div>
-              <div />
-            </ListHeader>
-            {groups.map(g => <GroupRows key={g.id} group={g} {...props} />)}
-          </CollapsibleCard>
-        )
-      })}
-    </div>
+    <ListCard>
+      <ListHeader cols={COLS}>
+        <div>{t('budget.col_category')}</div>
+        <div className="text-right">{t('budget.col_planned')}</div>
+        <div className="text-right">{t('budget.col_actual')}</div>
+        <div className="text-right">{t('budget.col_left')}</div>
+        <div><span className="sr-only">{t('budget.col_progress')}</span></div>
+        <div />
+      </ListHeader>
+      {sections.map(section => (
+        <SectionRows
+          key={section.type}
+          section={section}
+          filtered={filter === 'over'}
+          emptyShown={emptyShown.has(section.type)}
+          onToggleEmpty={unfoldAll ? undefined : () => toggleEmpty(section.type)}
+          {...rows}
+        />
+      ))}
+    </ListCard>
   )
 }
 
-function GroupRows({ group, future, ...props }: { group: BudgetGroupRow } & BudgetTableProps) {
+function SectionRows({ section, filtered, emptyShown, onToggleEmpty, ...rows }: {
+  section: BudgetSection
+  /** "Over the plan": the section stays open and leaves out its sums, which cover rows not on screen */
+  filtered: boolean
+  emptyShown: boolean
+  /** Left out when there is nothing to fold */
+  onToggleEmpty?: () => void
+} & RowProps) {
+  const { t } = useTranslation()
+  const { type, groups, emptyCount } = section
+  const id = budgetSectionId(type)
+  const stored = useUiStore(s => s.collapsedSections.includes(id))
+  const toggle = useUiStore(s => s.toggleSection)
+  const bodyId = useId()
+  const collapsed = stored && !filtered
+  const title = t(`categories.type.${type}`)
+  const name = (
+    <>
+      <span className="section-title">{title}</span>
+      {section.soleGroupName && <span className="truncate text-xs font-normal text-fg-muted" title={section.soleGroupName}>{section.soleGroupName}</span>}
+    </>
+  )
+
   return (
-    <div role="group" aria-label={group.name}>
-      <div className={cx(COLS, 'h-9 border-b border-line/60 bg-surface-2 text-xs font-semibold text-fg-muted')}>
-        <div className="truncate" title={group.name}>{group.name}</div>
-        <div className="text-right"><Money cents={group.availableCents} /></div>
-        <div className="text-right">{future ? '—' : <Money cents={group.actualCents} />}</div>
-        <div className="text-right">{future ? null : <Money cents={group.availableCents - group.actualCents} />}</div>
-        <div />
-        <div />
+    <section aria-label={title} className="border-b border-line last:border-b-0">
+      <div className={cx(COLS, 'h-12', !collapsed && 'border-b border-line/60')}>
+        <h2 className="flex min-w-0">
+          {filtered ? <span className="flex min-w-0 items-baseline gap-2">{name}</span> : (
+            <button
+              type="button"
+              aria-expanded={!collapsed}
+              aria-controls={collapsed ? undefined : bodyId}
+              title={t(collapsed ? 'ui.expand' : 'ui.collapse')}
+              onClick={() => toggle(id)}
+              className="-mx-1 flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
+            >
+              <Icon name="chevron-down" size={16} className={cx('shrink-0 text-fg-muted transition-transform', collapsed && '-rotate-90')} />
+              <span className="flex min-w-0 items-baseline gap-2">{name}</span>
+            </button>
+          )}
+        </h2>
+        {!filtered && <SumCells {...section} future={rows.future} className="text-sm font-semibold" />}
       </div>
-      {group.categories.map(c => (
-        <CategoryRow key={c.id} type={group.type} row={c} future={future} {...props} />
-      ))}
+      {!collapsed && (
+        <div id={bodyId}>
+          {groups.map(({ group, rows: categories }) => (
+            <div key={group.id} role="group" aria-label={group.name}>
+              {section.showGroups && (
+                <div className={cx(COLS, 'h-9 border-b border-line/60 bg-surface-2 text-xs font-semibold text-fg-muted')}>
+                  <div className="truncate" title={group.name}>{group.name}</div>
+                  {!filtered && <SumCells {...group} future={rows.future} />}
+                </div>
+              )}
+              {categories.map(c => <CategoryRow key={c.id} type={type} row={c} {...rows} />)}
+            </div>
+          ))}
+          {!filtered && onToggleEmpty && emptyCount > 0 && (
+            <button
+              type="button"
+              aria-expanded={emptyShown}
+              onClick={onToggleEmpty}
+              className="flex h-10 w-full items-center gap-2 px-3 text-left text-xs text-fg-muted hover:bg-surface-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500/50"
+            >
+              <Icon name="chevron-down" size={14} className={cx('shrink-0 transition-transform', !emptyShown && '-rotate-90')} />
+              {t(emptyShown ? 'budget.empty_hide' : 'budget.empty_show', { count: emptyCount })}
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
+
+/** Planned · Actual · Left of a section or a group */
+function SumCells({ type, availableCents, actualCents, future, className }: Pick<BudgetGroupRow, 'type' | 'availableCents' | 'actualCents'> & { future: boolean; className?: string }) {
+  return (
+    <>
+      <div className={cx('text-right', className)}><Money cents={availableCents} /></div>
+      <div className={cx('text-right', className)}>{future ? '—' : <Money cents={actualCents} />}</div>
+      <LeftCell income={!isOutgoing(type)} plannedCents={availableCents} leftCents={availableCents - actualCents} future={future} className={className} />
+    </>
+  )
+}
+
+/** What is left, red with a warning icon when over; for income what is still to come, a check once it is all in */
+function LeftCell({ income, plannedCents, leftCents, future, className }: { income: boolean; plannedCents: number; leftCents: number; future: boolean; className?: string }) {
+  const { t } = useTranslation()
+  if (future) return <div />
+  if (income) {
+    const label = t(leftCents > 0 ? 'budget.col_to_come' : 'budget.all_received')
+    return (
+      <div className={cx('text-right', className)} title={leftCents > 0 || plannedCents > 0 ? label : undefined}>
+        {leftCents > 0 ? <Money cents={leftCents} /> : plannedCents > 0 && <Icon name="check" size={14} className="ml-auto text-success-fg" />}
+        {(leftCents > 0 || plannedCents > 0) && <span className="sr-only">{label}</span>}
+      </div>
+    )
+  }
+  const over = leftCents < 0 ? t('budget.over_by', { amount: formatMoney(-leftCents) }) : undefined
+  return (
+    <div className={cx('text-right', className, over && 'font-medium text-red-700')}>
+      <span className="inline-flex items-center gap-1" title={over}>
+        {over && <Icon name="alert-triangle" size={12} />}
+        <Money cents={leftCents} />
+        {over && <span className="sr-only">{over}</span>}
+      </span>
     </div>
   )
 }
@@ -83,11 +184,10 @@ function GroupRows({ group, future, ...props }: { group: BudgetGroupRow } & Budg
 function CategoryRow({ type, row, future, previousLabel, onSetPlanned, onShowTransactions, onSetCarryOver }: {
   type: CategoryType
   row: BudgetCategoryRow
-} & Omit<BudgetTableProps, 'data'>) {
+} & RowProps) {
   const { t } = useTranslation()
   const income = !isOutgoing(type)
   const unplanned = isUnplanned(type, row)
-  const over = !income && row.leftCents < 0
   const lastMonth = roundUpToUnit(row.previousActualCents)
   const spentLabel = t('budget.spent_of', { spent: formatMoney(row.actualCents), available: formatMoney(row.availableCents) })
 
@@ -119,24 +219,14 @@ function CategoryRow({ type, row, future, previousLabel, onSetPlanned, onShowTra
             type="button"
             onClick={() => void onSetPlanned(row.id, row.suggestedCents).catch(() => undefined)}
             title={t('recurring.budget_use_hint', { amount: formatMoney(row.suggestedCents), name: row.name })}
-            className="mt-0.5 block w-full truncate text-right text-xs text-gray-500 hover:text-accent"
+            className="mt-0.5 block w-full text-right text-xs text-gray-500 hover:text-accent"
           >
             {t('recurring.budget_suggested', { amount: formatMoney(row.suggestedCents) })} · <span className="font-medium text-accent">{t('recurring.budget_use')}</span>
           </button>
         )}
       </div>
       <div className="text-right text-sm">{future ? <span className="text-gray-500">—</span> : <Money cents={row.actualCents} />}</div>
-      <div className={cx('text-right text-sm', over && 'font-medium text-red-700')}>
-        {future ? null : income ? (
-          row.leftCents > 0 ? <Money cents={row.leftCents} /> : row.plannedCents > 0 ? <Icon name="check" size={14} className="ml-auto text-success-fg" /> : null
-        ) : (
-          <span className="inline-flex items-center gap-1" title={over ? t('budget.over_by', { amount: formatMoney(-row.leftCents) }) : undefined}>
-            {over && <Icon name="alert-triangle" size={12} />}
-            <Money cents={row.leftCents} />
-            {over && <span className="sr-only">{t('budget.over_by', { amount: formatMoney(-row.leftCents) })}</span>}
-          </span>
-        )}
-      </div>
+      <LeftCell income={income} plannedCents={row.plannedCents} leftCents={row.leftCents} future={future} className="text-sm" />
       <div>
         {!future && (row.availableCents > 0 || row.actualCents > 0) && (
           <Meter value={row.actualCents} max={row.availableCents} tone={meterTone(row.actualCents, row.availableCents, income)} label={spentLabel} />

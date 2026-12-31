@@ -27,7 +27,6 @@ export function nonComponentExports(source: string): string[] {
 const KNOWN: string[] = [
   'components/accounts/CardListEditor.tsx newCardKey',
   'components/banks/BanksSection.tsx BANKS_SECTION_ID',
-  'components/budget/BudgetTable.tsx isUnplanned',
   'components/charts/LineChart.tsx moveWithKeys',
   'components/charts/LineChart.tsx useChartWidth',
   'components/debts/DebtCard.tsx DEBT_KIND_ICONS',

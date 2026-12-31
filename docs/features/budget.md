@@ -9,15 +9,21 @@ in the sidebar (also `Ctrl+K`), on the current month.
 - **Header:** "Budget", then the context line (`past month • 18 categories planned • updated 28/10/2026`). On the
   right: **Print** and **More** (*Fill empty lines from the plan of …*, *… from … spending*, *Clear plan*).
 - **Toolbar:** the month switcher `‹ October 2026 ›` (PageUp / PageDown when no field has focus), **This month** when
-  away from it, and **Month | Year** on the right.
+  away from it, **All | Over the plan (n)**, and **Month | Year** on the right. *Over the plan* keeps the categories
+  spent past what was available, those with no plan included; it is off with the reason when there are none, and goes
+  back to *All* with another month.
 - **Summary:** **Left to spend** first and largest (spent of available, with a meter), **Left to budget** (income −
   planned outgoings; at 0 "Every euro has a job" with a check, below 0 a warning icon), **Expected income** (received
   so far).
 - **Banners:** rows of the month with no category ("… so they are not in the budget", **Categorise** opens the log
-  on those rows) and spending in categories with no plan (**Show** scrolls to the first one, flagged *Not planned*).
-- **Table:** one collapsible card per type (Income, Bills, Subscriptions, Spending, Debt, Savings), a summary on the
-  card title ("planned €1.200 · spent €850"), each group as a grey sub-header with its sums, then its categories:
-  name · **Planned** (inline input) · Spent · Left · meter · **More**. Income reads *Expected · Received · To come*.
+  on those rows) and spending in categories with no plan (**Show** opens its section if folded and scrolls to the first one, flagged *Not planned*).
+- **Table:** one table, one header: name · **Planned** (inline input) · Actual · Left · meter · **More**. Each type
+  (Income, Bills, Subscriptions, Spending, Debt, Savings) is a section row with its sums that folds and remembers it.
+  A type with several groups shows each as a grey sub-header with its sums; a single group's name stands beside the
+  section title, only when it differs. For income, *Left* is what is still to come, a check once it is all in.
+  - **Empty categories** (no plan, transactions, carry or suggestion from bills) fold into "6 categories with no plan
+    or transactions" at the end of the section; unfolded, they take their usual place. A row changed in this month
+    stays in sight whatever it holds, so the focus is never lost. *Start blank* shows every category.
   - **Planned cell:** type and press Enter (saves, moves to the next category), Tab, or leave it; Esc puts the saved
     amount back; ↑/↓ move between categories. A check shows for 1.5 s after a save; a bad amount shows the error
     under the cell. Blank or 0 removes the line.
@@ -83,6 +89,7 @@ whole year*); the year is remembered, PageUp / PageDown move a year.
 | `src/renderer/src/components/budget/` | `MonthSwitcher` (+ `YearSwitcher`), `BudgetSummaryTiles`, `BudgetTable`, `PlannedCell`, `YearView`, `YearPlanGrid`, `YearCompareTable` |
 | `src/renderer/src/components/ui/Meter.tsx` | Kit meter: accent → warning → danger fill on a lighter track of the same ramp |
 | `src/renderer/src/store/budget.ts` | Month, data, optimistic set, copy, clear, carry-over, outcome of a `Ctrl+K` copy |
+| `src/renderer/src/lib/budget-rows.ts` | What the month table shows: sections, empty, over the plan, no plan |
 | `src/renderer/src/lib/budget.ts` | Month helpers, Planned cell text and parsing, meter tone, optimistic recompute |
 | `src/renderer/src/lib/budget-worksheet.ts` | `buildBudgetStatement` (the month) and `buildBudgetYearStatement` (the year, landscape) |
 
@@ -103,7 +110,8 @@ whole year*); the year is remembered, PageUp / PageDown move a year.
 `src/shared/budget.test.ts` (signs and refunds, carry chain, rows and tiles), `src/main/__tests__/budget-services.test.ts`
 (set/remove, refusals, transfers left out, unplanned and uncategorised counts, archived categories, carry over
 across a month with no line, copy of plan and spending, clear, merge and delete), `lib/budget.test.ts` (month
-helpers, Planned cell, meter tone, optimistic recompute), `lib/budget-worksheet.test.ts` (filled statement) and the
+helpers, Planned cell, meter tone, optimistic recompute), `lib/budget-rows.test.ts` (empty rows, sections and groups, filter, kept rows),
+`lib/budget-worksheet.test.ts` (filled statement) and the
 `Meter` block in `components/ui/ui.test.tsx`. Year: `src/main/__tests__/budget-year-services.test.ts` (sums per
 month, transfers out, carry from last year, comparison dates, archived categories, fills never overwrite and start
 this month), the year blocks of `src/shared/budget.test.ts`, `lib/budget.test.ts` and `lib/budget-worksheet.test.ts`.

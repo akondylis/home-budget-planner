@@ -1,26 +1,31 @@
 import { useCallback, useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { ActionMenu, Banner, Button, ConfirmDialog, MetaLine, PageHeader, Spinner, Toolbar } from '../components/ui'
+import { ActionMenu, Banner, Button, ConfirmDialog, MetaLine, PageHeader, Segmented, Spinner, Toolbar } from '../components/ui'
 import { isModalOpen } from '../components/ui/Modal'
 import { usePrintShortcut } from '../hooks/useShortcuts'
 import { MonthSwitcher } from '../components/budget/MonthSwitcher'
 import { BudgetEmptyState } from '../components/budget/BudgetEmptyState'
 import { BudgetViewToggle, YearView } from '../components/budget/YearView'
 import { BudgetSummaryTiles } from '../components/budget/BudgetSummaryTiles'
-import { BudgetTable, isUnplanned } from '../components/budget/BudgetTable'
+import { BudgetTable } from '../components/budget/BudgetTable'
 import { ReportPreviewModal } from '../components/pdf/ReportPreviewModal'
 import { useBudgetStore } from '../store/budget'
 import { useLedgerStore } from '../store/ledger'
+import { useUiStore } from '../store/ui'
 import { currentMonth } from '../store/transactions'
 import { buildBudgetStatement, monthLabel } from '../lib/budget-worksheet'
 import { monthDate, monthTense } from '../lib/budget'
+import { budgetSectionId, countOverPlan, isUnplanned, type BudgetFilter } from '../lib/budget-rows'
 import { ipcErrorMessage } from '../lib/ipc-errors'
 import { formatDate } from '../lib/date-format'
 import { formatMoney } from '../../../shared/money'
 import { addMonths } from '../../../shared/date-only'
 import type { BudgetMonth, CopySource } from '../../../shared/budget'
 import type { AppLanguage } from '../types'
+
+const NO_ROWS: ReadonlySet<string> = new Set()
 
 export interface BudgetScreenProps {
   onShowTransactions: (month: string, categoryId: string) => void
@@ -50,6 +55,10 @@ function MonthBudget({ onShowTransactions, onShowUncategorised, onManageCategori
   const [printing, setPrinting] = useState(false)
   // "Start blank" shows the empty table for this month only
   const [blankMonth, setBlankMonth] = useState<string | null>(null)
+  const [filter, setFilter] = useState<BudgetFilter>('all')
+  // Rows changed in this month, and under this filter: they stay in sight, so the focus is never lost
+  const [changed, setChanged] = useState<ReadonlySet<string>>(NO_ROWS)
+  const [changedOver, setChangedOver] = useState<ReadonlySet<string>>(NO_ROWS)
   const current = currentMonth()
   const label = monthLabel(monthDate(month), i18n.language)
   const previousLabel = monthLabel(monthDate(addMonths(month, -1)), i18n.language)
@@ -63,6 +72,9 @@ function MonthBudget({ onShowTransactions, onShowUncategorised, onManageCategori
   useEffect(() => {
     setNotice(null)
     setError(null)
+    setFilter('all')
+    setChanged(NO_ROWS)
+    setChangedOver(NO_ROWS)
   }, [month])
 
   // A copy started from Ctrl+K reports here
@@ -115,13 +127,33 @@ function MonthBudget({ onShowTransactions, onShowUncategorised, onManageCategori
       return null
     })
 
-  const setCarryOver = (categoryId: string, carryOver: boolean) =>
+  function keep(categoryId: string) {
+    setChanged(ids => new Set(ids).add(categoryId))
+    if (filter === 'over') setChangedOver(ids => new Set(ids).add(categoryId))
+  }
+
+  function changeFilter(next: BudgetFilter) {
+    setFilter(next)
+    setChangedOver(NO_ROWS)
+  }
+
+  const setPlanned = (categoryId: string, cents: number) => {
+    keep(categoryId)
+    return useBudgetStore.getState().setPlanned(categoryId, cents)
+  }
+
+  const setCarryOver = (categoryId: string, carryOver: boolean) => {
+    keep(categoryId)
     void useBudgetStore.getState().setCarryOver(categoryId, carryOver).catch(err => setError(ipcErrorMessage(err, t)))
+  }
 
   const ready = data !== null && data.month === month
   const hasBills = ready && data.groups.some(g => g.categories.some(c => c.suggestedCents > 0))
   const plannedCount = ready ? data.groups.reduce((n, g) => n + g.categories.filter(c => c.plannedCents > 0).length, 0) : 0
   const showTable = ready && data.groups.length > 0 && (data.exists || blankMonth === month)
+  const overCount = ready && tense !== 'future' ? countOverPlan(data.groups) : 0
+  // Nothing over any more (a copy, a change elsewhere): back to every row instead of an empty table
+  const shownFilter: BudgetFilter = filter === 'over' && overCount === 0 && changedOver.size === 0 ? 'all' : filter
   // Ctrl+P prints this month's budget while the table is showing
   usePrintShortcut(() => setPrinting(true), showTable)
 
@@ -191,7 +223,24 @@ function MonthBudget({ onShowTransactions, onShowUncategorised, onManageCategori
           />
         }
         view={<BudgetViewToggle />}
-      />
+      >
+        {showTable && (
+          <Segmented
+            label={t('budget.filter_label')}
+            value={shownFilter}
+            onChange={changeFilter}
+            options={[
+              { value: 'all', label: t('budget.filter_all') },
+              {
+                value: 'over',
+                label: t('budget.filter_over', { count: overCount }),
+                disabled: overCount === 0 && shownFilter === 'all',
+                title: overCount === 0 ? t('budget.filter_over_none') : undefined,
+              },
+            ]}
+          />
+        )}
+      </Toolbar>
 
       {loadError ? <Banner tone="warning">{ipcErrorMessage(loadError, t)}</Banner> : null}
       {!ready && !loadError && <div className="flex justify-center py-12"><Spinner /></div>}
@@ -215,9 +264,12 @@ function MonthBudget({ onShowTransactions, onShowUncategorised, onManageCategori
               <BudgetBanners data={data} onShowUncategorised={() => onShowUncategorised(month)} />
               <BudgetTable
                 data={data}
+                filter={shownFilter}
+                kept={shownFilter === 'over' ? changedOver : changed}
+                unfoldAll={blankMonth === month}
                 future={tense === 'future'}
                 previousLabel={previousLabel}
-                onSetPlanned={(categoryId, cents) => useBudgetStore.getState().setPlanned(categoryId, cents)}
+                onSetPlanned={setPlanned}
                 onShowTransactions={categoryId => onShowTransactions(month, categoryId)}
                 onSetCarryOver={setCarryOver}
               />
@@ -283,8 +335,12 @@ function PlanEmptyState({ data, label, previousLabel, busy, onCopy, onBlank }: {
 function BudgetBanners({ data, onShowUncategorised }: { data: BudgetMonth; onShowUncategorised: () => void }) {
   const { t } = useTranslation()
   function showUnplanned() {
-    const first = data.groups.flatMap(g => g.categories.filter(c => isUnplanned(g.type, c)))[0]
-    document.getElementById(`budget-row-${first?.id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    const group = data.groups.find(g => g.categories.some(c => isUnplanned(g.type, c)))
+    const first = group?.categories.find(c => isUnplanned(group.type, c))
+    if (!group || !first) return
+    // A folded section has no rows to scroll to: open it first
+    flushSync(() => useUiStore.getState().expandSection(budgetSectionId(group.type)))
+    document.getElementById(`budget-row-${first.id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }
   if (data.uncategorisedCount === 0 && data.unplannedCount === 0) return null
   return (

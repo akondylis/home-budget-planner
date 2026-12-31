@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest'
+import { budgetGroup, budgetRow, type BudgetCategoryRow } from '../../../shared/budget'
+import type { CategoryType } from '../../../shared/ledger'
+import { budgetSections, countOverPlan, isEmptyRow, isOverPlan, isUnplanned, type BudgetSectionsOptions } from './budget-rows'
+
+const row = (id: string, planned = 0, actual = 0, extra: Partial<BudgetCategoryRow> = {}) =>
+  budgetRow({
+    id, name: id, icon: null, archived: false, carryOver: false,
+    plannedCents: planned, carriedInCents: 0, actualCents: actual, previousActualCents: 0, suggestedCents: 0, ...extra,
+  })
+const group = (id: string, type: CategoryType, categories: BudgetCategoryRow[]) => budgetGroup({ id, name: id, type, icon: null, categories })
+const options = (over: Partial<BudgetSectionsOptions> = {}): BudgetSectionsOptions =>
+  ({ filter: 'all', kept: new Set(), title: type => type, showEmpty: () => false, ...over })
+const ids = (sections: ReturnType<typeof budgetSections>) => sections.flatMap(s => s.groups.flatMap(g => g.rows.map(r => r.id)))
+
+describe('row rules', () => {
+  it('should call a row empty only with no plan, money, carry or bills to suggest from', () => {
+    expect(isEmptyRow(row('a'))).toBe(true)
+    expect(isEmptyRow(row('a', 100))).toBe(false)
+    expect(isEmptyRow(row('a', 0, -500))).toBe(false)
+    expect(isEmptyRow(row('a', 0, 0, { carriedInCents: 100 }))).toBe(false)
+    expect(isEmptyRow(row('a', 0, 0, { suggestedCents: 4000 }))).toBe(false)
+  })
+
+  it('should count spending past the plan or with none as over, never income', () => {
+    expect(isOverPlan('EXPENSE', row('a', 100, 101))).toBe(true)
+    expect(isOverPlan('EXPENSE', row('a', 100, 100))).toBe(false)
+    expect(isOverPlan('EXPENSE', row('a', 0, 1))).toBe(true)
+    expect(isOverPlan('INCOME', row('a', 100, 200))).toBe(false)
+    expect(isUnplanned('EXPENSE', row('a', 0, 1))).toBe(true)
+    expect(isUnplanned('EXPENSE', row('a', 0, 1, { carriedInCents: 5 }))).toBe(false)
+    expect(countOverPlan([group('x', 'EXPENSE', [row('a', 1, 2), row('b', 2, 1)]), group('y', 'INCOME', [row('c', 1, 2)])])).toBe(1)
+  })
+})
+
+describe('budgetSections', () => {
+  const food = group('Food', 'EXPENSE', [row('groceries', 100, 150), row('snacks'), row('bakery', 50, 20)])
+  const home = group('Home', 'EXPENSE', [row('repairs')])
+  const income = group('INCOME', 'INCOME', [row('salary', 1000, 1000), row('gifts')])
+
+  it('should put income first and leave out empty rows with their count', () => {
+    const sections = budgetSections([food, home, income], options())
+    expect(sections.map(s => [s.type, s.emptyCount])).toEqual([['INCOME', 1], ['EXPENSE', 2]])
+    expect(ids(sections)).toEqual(['salary', 'groceries', 'bakery'])
+  })
+
+  it('should put unfolded empty rows back in their usual order and keep the count', () => {
+    const sections = budgetSections([food, home], options({ showEmpty: () => true }))
+    expect(ids(sections)).toEqual(['groceries', 'snacks', 'bakery', 'repairs'])
+    expect(sections[0].emptyCount).toBe(2)
+  })
+
+  it('should keep a row that was just cleared, and not count it as folded', () => {
+    const sections = budgetSections([food], options({ kept: new Set(['snacks']) }))
+    expect(ids(sections)).toEqual(['groceries', 'snacks', 'bakery'])
+    expect(sections[0].emptyCount).toBe(0)
+  })
+
+  it('should keep a section whose categories are all empty, so they can be unfolded', () => {
+    expect(budgetSections([home], options())).toMatchObject([{ groups: [], emptyCount: 1 }])
+  })
+
+  it('should show group headers only for several groups, and name a single one that differs from the title', () => {
+    expect(budgetSections([food, home], options())[0]).toMatchObject({ showGroups: true, soleGroupName: null })
+    expect(budgetSections([food], options())[0]).toMatchObject({ showGroups: false, soleGroupName: 'Food' })
+    expect(budgetSections([income], options())[0]).toMatchObject({ showGroups: false, soleGroupName: null })
+  })
+
+  it('should show only what is over, plus rows changed under the filter, and drop other sections', () => {
+    expect(ids(budgetSections([food, income], options({ filter: 'over' })))).toEqual(['groceries'])
+    expect(ids(budgetSections([food], options({ filter: 'over', kept: new Set(['bakery']) })))).toEqual(['groceries', 'bakery'])
+    expect(budgetSections([income], options({ filter: 'over' }))).toEqual([])
+  })
+
+  it('should sum the whole section whatever is shown', () => {
+    expect(budgetSections([food, home], options({ filter: 'over' }))[0]).toMatchObject({ plannedCents: 150, availableCents: 150, actualCents: 170 })
+  })
+})
