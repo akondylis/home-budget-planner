@@ -3,7 +3,7 @@
  * A copy is written under a temporary name, checked, then renamed; older ones are pruned only after
  * that, so a failed or damaged copy never costs a good one.
  */
-import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'fs'
+import { chmodSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
 import Database from 'better-sqlite3'
 import type { BackupKind } from '../../shared/backups'
@@ -114,7 +114,11 @@ export function isDatabaseDamaged(file: string): boolean {
 
 /** Removes a temporary copy with whatever SQLite left beside it */
 export function removeDatabaseFile(file: string): void {
-  for (const suffix of ['', '-wal', '-shm', '-journal']) rmSync(file + suffix, { force: true })
+  for (const suffix of ['', '-wal', '-shm', '-journal']) {
+    // Windows refuses to delete a read-only file
+    if (existsSync(file + suffix)) chmodSync(file + suffix, 0o600)
+    rmSync(file + suffix, { force: true })
+  }
 }
 
 /**
@@ -181,7 +185,8 @@ const REQUIRED_TABLES = ['_prisma_migrations', 'AppSettings', 'Account', 'Transa
 
 /**
  * Copies a backup (or any database file) to `target` and checks it there, so the original is never
- * opened or changed. Changes left in a `-wal` beside it are folded in. Returns its number of transactions.
+ * opened or changed. Changes left in a `-wal` beside it are folded in, and a write that was cut off (a
+ * `-journal`, as on a stick pulled out) is undone. Returns its number of transactions.
  * Throws: 'BACKUP_UNREADABLE', 'BACKUP_NOT_HOME_BUDGET', 'BACKUP_NEWER_THAN_APP'
  */
 export function stageBackup(source: string, target: string, bundled: BundledMigration[]): number {
@@ -189,8 +194,12 @@ export function stageBackup(source: string, target: string, bundled: BundledMigr
   try {
     mkdirSync(dirname(target), { recursive: true })
     removeDatabaseFile(target)
-    copyFileSync(source, target)
-    if (existsSync(`${source}-wal`)) copyFileSync(`${source}-wal`, `${target}-wal`)
+    for (const suffix of ['', '-wal', '-journal']) {
+      if (suffix && !existsSync(source + suffix)) continue
+      copyFileSync(source + suffix, target + suffix)
+      // The copy takes over a read-only mark, and the app could not start on such a database
+      chmodSync(target + suffix, 0o600)
+    }
     db = new Database(target)
     db.pragma('journal_mode = DELETE')
     if (integrityProblem(db) !== null) throw new Error('BACKUP_UNREADABLE')

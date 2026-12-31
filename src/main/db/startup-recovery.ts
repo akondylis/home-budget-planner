@@ -5,22 +5,26 @@
 import { dirname, join } from 'path'
 import { dialog } from 'electron'
 import { formatDateTime } from '../../shared/date-format'
-import type { RestoreOutcome } from '../../shared/backups'
+import type { BackupKind } from '../../shared/backups'
 import { isDatabaseDamaged, listBackupFiles, stageBackup } from './backup-files'
 import { getMigrationsDir } from './migrate'
 import { readBundledMigrations } from './migration-runner'
-import { applyStagedRestore, commitStagedRestore } from './restore'
+import { applyStagedRestore, commitStagedRestore, type AppliedRestore } from './restore'
 
-/** Checks the newest copies first and leaves the first good one at `target`; null when there is none */
-export function stageNewestGoodBackup(dirs: string[], target: string, migrationsDir: string): Date | null {
+/**
+ * Checks the newest copies first and leaves the first good one at `target`; null when there is none.
+ * `pre-restore` copies come last: they hold the data the user chose to leave behind.
+ */
+export function stageNewestGoodBackup(dirs: string[], target: string, migrationsDir: string): { at: Date; kind: BackupKind } | null {
+  const left = (kind: BackupKind) => Number(kind === 'pre-restore')
   const bundled = readBundledMigrations(migrationsDir)
   const files = dirs
     .flatMap(dir => listBackupFiles(dir).map(f => ({ ...f, path: join(dir, f.name) })))
-    .sort((a, b) => b.at.getTime() - a.at.getTime())
+    .sort((a, b) => left(a.kind) - left(b.kind) || b.at.getTime() - a.at.getTime())
   for (const f of files) {
     try {
       stageBackup(f.path, target, bundled)
-      return f.at
+      return { at: f.at, kind: f.kind }
     } catch { /* damaged too, or from a newer version: try the one before it */ }
   }
   return null
@@ -30,13 +34,13 @@ export function stageNewestGoodBackup(dirs: string[], target: string, migrations
  * Returns 'ok' when the database is sound (or new), the restore's outcome when the user took the
  * backup, or 'quit'. Nothing is changed without the user's answer.
  */
-export function recoverDamagedDatabase(dbFile: string, backupsDir: string, extraFolder: string | null): 'ok' | 'quit' | RestoreOutcome {
+export function recoverDamagedDatabase(dbFile: string, backupsDir: string, extraFolder: string | null): 'ok' | 'quit' | AppliedRestore {
   if (!isDatabaseDamaged(dbFile)) return 'ok'
   console.error('[STARTUP] The database is damaged:', dbFile)
 
   const target = join(dirname(dbFile), 'restore-check.db')
-  const at = stageNewestGoodBackup(extraFolder ? [backupsDir, extraFolder] : [backupsDir], target, getMigrationsDir())
-  if (!at) {
+  const found = stageNewestGoodBackup(extraFolder ? [backupsDir, extraFolder] : [backupsDir], target, getMigrationsDir())
+  if (!found) {
     dialog.showErrorBox(
       'Home Budget',
       `Το αρχείο δεδομένων έχει καταστραφεί και δεν βρέθηκε αντίγραφο ασφαλείας που να ανοίγει. Το αρχείο δεν άλλαξε.\nΑν έχετε αντίγραφο αλλού, αντιγράψτε το μέσα στον φάκελο backups και ανοίξτε ξανά την εφαρμογή.\n\n` +
@@ -45,14 +49,18 @@ export function recoverDamagedDatabase(dbFile: string, backupsDir: string, extra
     return 'quit'
   }
 
+  const { at, kind } = found
   const when = formatDateTime(at)
+  const [leftEl, leftEn] = kind === 'pre-restore'
+    ? [' Έχει τα δεδομένα που είχατε πριν από μια επαναφορά.', ' It holds the data you had before a restore.']
+    : ['', '']
   const choice = dialog.showMessageBoxSync({
     type: 'error',
     title: 'Home Budget',
     message: 'Το αρχείο δεδομένων έχει καταστραφεί\nThe data file is damaged',
     detail:
-      `Υπάρχει αντίγραφο ασφαλείας από ${when}. Ό,τι γράφτηκε μετά δεν θα υπάρχει. Το κατεστραμμένο αρχείο κρατιέται.\n\n` +
-      `There is a backup from ${when}. Anything entered later will be missing. The damaged file is kept.`,
+      `Υπάρχει αντίγραφο ασφαλείας από ${when}.${leftEl} Ό,τι γράφτηκε μετά δεν θα υπάρχει. Το κατεστραμμένο αρχείο κρατιέται.\n\n` +
+      `There is a backup from ${when}.${leftEn} Anything entered later will be missing. The damaged file is kept.`,
     buttons: ['Επαναφορά · Restore', 'Έξοδος · Quit'],
     defaultId: 0,
     cancelId: 1,
@@ -60,8 +68,8 @@ export function recoverDamagedDatabase(dbFile: string, backupsDir: string, extra
   })
   if (choice !== 0) return 'quit'
   commitStagedRestore(dbFile, target, at.toISOString())
-  const outcome = applyStagedRestore(dbFile, backupsDir)
-  if (outcome?.ok) return outcome
+  const applied = applyStagedRestore(dbFile, backupsDir, new Date(), true)
+  if (applied?.outcome.ok) return applied
   dialog.showErrorBox(
     'Home Budget',
     `Η επαναφορά δεν ολοκληρώθηκε. Το αρχείο δεδομένων δεν άλλαξε. Ελέγξτε τον ελεύθερο χώρο και ανοίξτε ξανά την εφαρμογή.\n\n` +

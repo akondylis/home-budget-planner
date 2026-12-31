@@ -4,6 +4,7 @@ import { registerWindowHandlers, windowChrome } from './ipc/window'
 import { dbPath } from './db/db-path'
 import { MigrationError } from './db/migration-runner'
 import { isDataDirWritable, isPortable } from './user-data'
+import type { RestoreOutcome } from '../shared/backups'
 
 let prismaInstance: { $disconnect: () => Promise<void> } | null = null
 let mainWindowRef: BrowserWindow | null = null
@@ -108,16 +109,16 @@ Copy the HomeBudget folder to a writable drive.`,
 
   // A restore chosen in Settings, or offered now for a damaged file, before anything opens the database
   const { runMigrations, backupDir } = await import('./db/migrate')
-  const { applyStagedRestore } = await import('./db/restore')
+  const { applyStagedRestore, migrateAfterRestore } = await import('./db/restore')
   const { recoverDamagedDatabase } = await import('./db/startup-recovery')
   const { readBackupState } = await import('./services/backup-state')
-  let restored = applyStagedRestore(dbPath, backupDir())
+  let applied = applyStagedRestore(dbPath, backupDir())
   const recovery = recoverDamagedDatabase(dbPath, backupDir(), readBackupState().folder)
   if (recovery === 'quit') {
     app.exit(1)
     return
   }
-  if (recovery !== 'ok') restored = recovery
+  if (recovery !== 'ok') applied = recovery
 
   // After the damage check, so a broken file never pushes out the good startup copies
   if (isPortable()) {
@@ -125,9 +126,10 @@ Copy the HomeBudget folder to a writable drive.`,
     writeStartupCopy(dbPath)
   }
 
-  // Migrations run before any Prisma connection opens
+  // Migrations run before any Prisma connection opens. A restored backup they fail on is swapped out again
+  let restored: RestoreOutcome | null
   try {
-    runMigrations()
+    restored = migrateAfterRestore(dbPath, applied, () => { runMigrations() })
   } catch (err) {
     if (!(err instanceof MigrationError)) throw err
     console.error('[STARTUP] Database not updated:', err)

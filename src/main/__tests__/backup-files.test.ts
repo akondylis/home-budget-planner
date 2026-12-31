@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Database from 'better-sqlite3'
 import { randomUUID } from 'crypto'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'fs'
+import { accessSync, chmodSync, constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import {
@@ -17,7 +17,7 @@ import {
   writeBackup,
 } from '../db/backup-files'
 import { applyMigrations, readBundledMigrations } from '../db/migration-runner'
-import { applyStagedRestore, commitStagedRestore, hasStagedRestore } from '../db/restore'
+import { applyStagedRestore, commitStagedRestore, hasStagedRestore, migrateAfterRestore } from '../db/restore'
 
 const BUNDLED = readBundledMigrations(join(__dirname, '../../../prisma/migrations'))
 const NOW = new Date(2026, 11, 31, 18, 40, 5)
@@ -183,6 +183,44 @@ describe('stageBackup', () => {
     db.close()
   })
 
+  it('should make a writable copy of a read-only backup, and clear away one left read-only', () => {
+    const source = join(dir, 'protected.db')
+    makeDb(source, ['Anna']).close()
+    chmodSync(source, 0o444)
+    copyFileSync(source, target())
+    chmodSync(target(), 0o444)
+    stageBackup(source, target(), BUNDLED)
+    const db = new Database(target())
+    db.pragma('journal_mode = WAL')
+    addMembers(db, ['Nikos'])
+    db.close()
+    expect(members(target())).toEqual(['Anna', 'Nikos'])
+    expect(() => accessSync(source, constants.W_OK)).toThrow()
+    chmodSync(source, 0o600)
+  })
+
+  it('should undo a write that was cut off, from the journal left beside the file', () => {
+    const db = makeDb(live, [])
+    db.transaction(() => addMembers(db, Array.from({ length: 400 }, (_, i) => `Before ${i}`)))()
+    db.pragma('journal_mode = DELETE')
+    // A tiny cache makes the open transaction reach the file, as when a stick is pulled out mid-save
+    db.pragma('cache_size = 1')
+    db.exec('BEGIN')
+    db.prepare('UPDATE "Member" SET name = ?').run('Half written')
+    const pulled = join(dir, 'pulled.db')
+    copyFileSync(live, pulled)
+    copyFileSync(`${live}-journal`, `${pulled}-journal`)
+    db.exec('ROLLBACK')
+    db.close()
+    expect(readFileSync(pulled).includes('Half written')).toBe(true)
+
+    stageBackup(pulled, target(), BUNDLED)
+    const names = members(target())
+    expect(names).toHaveLength(400)
+    expect(names).not.toContain('Half written')
+    expect(existsSync(`${pulled}-journal`)).toBe(true)
+  })
+
   it('should refuse a damaged file, another program\'s database and one from a newer version', () => {
     const file = join(dir, 'picked.db')
     writeFileSync(file, 'garbage '.repeat(500))
@@ -224,7 +262,8 @@ describe('restore on the next start', () => {
     writer.close()
     stageOf(['Old'])
 
-    expect(applyStagedRestore(live, backups, NOW)).toEqual({ ok: true, at: NOW.toISOString(), keptAsFile: false })
+    const applied = applyStagedRestore(live, backups, NOW)
+    expect(migrateAfterRestore(live, applied, () => {})).toEqual({ ok: true, at: NOW.toISOString(), keptAsFile: false })
     expect(members(live)).toEqual(['Old'])
     expect(members(join(backups, 'pre-restore-20261231-184005.db'))).toEqual(['Current'])
     expect(hasStagedRestore(live)).toBe(false)
@@ -244,7 +283,7 @@ describe('restore on the next start', () => {
   it('should keep the replaced file itself when it is damaged', () => {
     writeFileSync(live, 'garbage '.repeat(500))
     stageOf(['Old'])
-    expect(applyStagedRestore(live, backups, NOW)).toMatchObject({ ok: true, keptAsFile: true })
+    expect(applyStagedRestore(live, backups, NOW)).toMatchObject({ outcome: { ok: true, keptAsFile: true } })
     expect(members(live)).toEqual(['Old'])
     expect(readFileSync(join(dir, 'home-budget.replaced-20261231-184005.db'), 'utf8')).toContain('garbage')
   })
@@ -255,9 +294,29 @@ describe('restore on the next start', () => {
     // Something is already in the way of the rename, whatever the platform
     mkdirSync(join(dir, 'home-budget.replaced-20261231-184005.db', 'inside'), { recursive: true })
     db.close()
-    expect(applyStagedRestore(live, backups, NOW)).toEqual({ ok: false, at: NOW.toISOString(), keptAsFile: false })
+    expect(applyStagedRestore(live, backups, NOW)).toEqual({ outcome: { ok: false, at: NOW.toISOString(), keptAsFile: false }, replaced: null })
     expect(members(live)).toEqual(['Current'])
     expect(hasStagedRestore(live)).toBe(false)
+  })
+
+  it('should go back to the replaced data when the restored data can not be brought up to date', () => {
+    makeDb(live, ['Current']).close()
+    stageOf(['Old'])
+    const applied = applyStagedRestore(live, backups, NOW)
+    const migrate = vi.fn(() => { if (members(live).includes('Old')) throw new Error('MIGRATION_FAILED') })
+    expect(migrateAfterRestore(live, applied, migrate)).toEqual({ ok: false, at: NOW.toISOString(), keptAsFile: false })
+    expect(migrate).toHaveBeenCalledTimes(2)
+    expect(members(live)).toEqual(['Current'])
+    expect(readdirSync(dir).filter(f => f.startsWith('home-budget') || f.startsWith('restore-'))).toEqual(['home-budget.db'])
+  })
+
+  it('should report the first error when the replaced data does not open either, and still have that file', () => {
+    writeFileSync(live, 'garbage '.repeat(500))
+    stageOf(['Old'])
+    const applied = applyStagedRestore(live, backups, NOW)
+    let run = 0
+    expect(code(() => migrateAfterRestore(live, applied, () => { throw new Error(`error ${++run}`) }))).toBe('error 1')
+    expect(readFileSync(live, 'utf8')).toContain('garbage')
   })
 })
 

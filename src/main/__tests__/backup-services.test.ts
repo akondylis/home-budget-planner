@@ -20,6 +20,7 @@ vi.mock('../db/db-path', async () => {
 
 import { dbPath } from '../db/db-path'
 import { sqlite } from '../db/prisma'
+import { migrateAfterRestore } from '../db/restore'
 import { recoverDamagedDatabase } from '../db/startup-recovery'
 import { readBackupState, updateBackupState } from '../services/backup-state'
 import {
@@ -33,6 +34,7 @@ import {
   pickBackupFile,
   previewBackup,
   restoreBackup,
+  setRestoreOutcome,
 } from '../services/backups'
 import { computeBackupFailed } from '../services/notification-providers'
 
@@ -65,6 +67,13 @@ describe('copies around a session', () => {
     beginBackupSession()
     beginBackupSession()
     expect(getBackupOverview().items).toHaveLength(1)
+  })
+
+  it('should copy the restored data at once, so it is newer than the data left behind', () => {
+    setRestoreOutcome({ ok: true, at: null, keptAsFile: false })
+    beginBackupSession()
+    setRestoreOutcome(null)
+    expect(getBackupOverview().items).toMatchObject([{ kind: 'auto' }])
   })
 
   it('should not throw on quit when no copy can be written, and remember it until one works', () => {
@@ -172,8 +181,39 @@ describe('a damaged database at start', () => {
     writeFileSync(join(local, 'auto-20261231-100000.db'), 'garbage '.repeat(500))
     damage()
     electron.dialog.showMessageBoxSync.mockReturnValueOnce(0)
-    expect(recoverDamagedDatabase(dbPath, local, folder)).toEqual({ ok: true, at: new Date(2026, 11, 30, 10).toISOString(), keptAsFile: true })
+    expect(recoverDamagedDatabase(dbPath, local, folder)).toMatchObject({ outcome: { ok: true, at: new Date(2026, 11, 30, 10).toISOString(), keptAsFile: true } })
     expect(recoverDamagedDatabase(dbPath, local, folder)).toBe('ok')
+  })
+
+  it('should offer the data left behind by a restore only when nothing else opens, and say so', () => {
+    mkdirSync(local)
+    sqlite.exec(`VACUUM INTO '${join(local, 'pre-restore-20261231-100000.db')}'`)
+    damage()
+    electron.dialog.showMessageBoxSync.mockReturnValue(1)
+    recoverDamagedDatabase(dbPath, local, null)
+    expect(electron.dialog.showMessageBoxSync.mock.lastCall![0].detail).toContain('before a restore')
+    sqlite.exec(`VACUUM INTO '${join(local, 'auto-20261230-100000.db')}'`)
+    recoverDamagedDatabase(dbPath, local, null)
+    expect(electron.dialog.showMessageBoxSync.mock.lastCall![0].detail).toContain('30/12/2026')
+    expect(electron.dialog.showMessageBoxSync.mock.lastCall![0].detail).not.toContain('before a restore')
+    electron.dialog.showMessageBoxSync.mockReset()
+  })
+
+  it('should keep the damaged file even when a copy of it could be made', () => {
+    mkdirSync(local)
+    sqlite.exec(`VACUUM INTO '${join(local, 'auto-20261230-100000.db')}'`)
+    sqlite.exec(`VACUUM INTO '${dbPath}'`)
+    // A wrong count of free pages: the check reports it, a copy does not trip over it
+    const bytes = readFileSync(dbPath)
+    bytes.writeUInt32BE(7, 36)
+    writeFileSync(dbPath, bytes)
+    electron.dialog.showMessageBoxSync.mockReturnValueOnce(0)
+    const applied = recoverDamagedDatabase(dbPath, local, null)
+    if (typeof applied === 'string') throw new Error(applied)
+    expect(readdirSync(local).some(f => f.startsWith('pre-restore-'))).toBe(true)
+    expect(migrateAfterRestore(dbPath, applied, () => {})).toMatchObject({ ok: true, keptAsFile: true })
+    const replaced = readdirSync(data).find(f => f.startsWith('home-budget.replaced-'))
+    expect(readFileSync(join(data, replaced!)).equals(bytes)).toBe(true)
   })
 
   it('should change nothing when the user quits or no copy opens', () => {

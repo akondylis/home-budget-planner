@@ -1,7 +1,8 @@
 /**
  * Restoring a backup (no Electron). The chosen copy is checked and left as `restore-staged.db`; the
  * swap happens on the next start, before anything opens the database. The current data is kept first
- * as a `pre-restore` copy, so a restore can itself be undone.
+ * as a `pre-restore` copy, so a restore can itself be undone. The replaced file stays beside it until the
+ * restored data has been brought up to date, so a backup that can't be never leaves the app unable to open.
  */
 import { existsSync, readFileSync, renameSync, rmSync } from 'fs'
 import { dirname, join } from 'path'
@@ -31,11 +32,11 @@ function readNote(dbFile: string): string | null {
   }
 }
 
-/** Renames a database with its -wal/-shm; on failure everything is back under its old name */
+/** Renames a database with its side files, which must never end up next to another database; on failure everything is back under its old name */
 function moveDatabase(from: string, to: string): void {
   const moved: string[] = []
   try {
-    for (const suffix of ['', '-wal', '-shm']) {
+    for (const suffix of ['', '-wal', '-shm', '-journal']) {
       if (!existsSync(from + suffix)) continue
       renameSync(from + suffix, to + suffix)
       moved.push(suffix)
@@ -46,36 +47,87 @@ function moveDatabase(from: string, to: string): void {
   }
 }
 
+export interface AppliedRestore {
+  outcome: RestoreOutcome
+  /** The replaced database, still on disk until migrateAfterRestore settles it; null when there was none */
+  replaced: string | null
+}
+
 /**
  * Applies a staged restore, if there is one. When a step fails the original database is back in place
- * and the staged file is dropped, so the app starts with the data it had.
+ * and the staged file is dropped, so the app starts with the data it had. `keepReplaced`: the replaced
+ * file is kept for good even when it could be copied (a damaged one, whose copy may lack something).
  */
-export function applyStagedRestore(dbFile: string, backupsDir: string, now = new Date()): RestoreOutcome | null {
+export function applyStagedRestore(dbFile: string, backupsDir: string, now = new Date(), keepReplaced = false): AppliedRestore | null {
   if (!hasStagedRestore(dbFile)) return null
   const at = readNote(dbFile)
   const aside = `${dbFile.replace(/\.db$/, '')}.replaced-${stamp(now)}.db`
   let ok = false
   let kept = true
+  let replaced: string | null = null
   try {
     kept = !existsSync(dbFile) || keepCurrent(dbFile, backupsDir, now)
-    if (existsSync(dbFile)) moveDatabase(dbFile, aside)
+    if (existsSync(dbFile)) {
+      moveDatabase(dbFile, aside)
+      replaced = aside
+    }
     try {
       renameSync(stagedFile(dbFile), dbFile)
     } catch (err) {
-      if (existsSync(aside)) moveDatabase(aside, dbFile)
+      if (replaced) moveDatabase(replaced, dbFile)
       throw err
     }
     ok = true
-    // Without a good copy (a damaged database, a full disk) the replaced file itself is what is kept
-    if (kept) {
-      try { removeDatabaseFile(aside) } catch (err) { console.error('[RESTORE] Replaced file not removed:', err) }
-    }
   } catch (err) {
     console.error('[RESTORE] Not applied, the data is unchanged:', err)
     try { removeDatabaseFile(stagedFile(dbFile)) } catch { /* reported above */ }
   }
   try { rmSync(noteFile(dbFile), { force: true }) } catch { /* only a label */ }
-  return { ok, at, keptAsFile: ok && !kept }
+  // Without a good copy (a damaged database, a full disk) the replaced file itself is what is kept
+  return { outcome: { ok, at, keptAsFile: ok && replaced !== null && (!kept || keepReplaced) }, replaced: ok ? replaced : null }
+}
+
+/**
+ * Runs the migrations, after a restore if there was one. When the restored data can't be brought up to
+ * date, the replaced database is put back and the app goes on with it. Returns the restore's final outcome.
+ * Throws what `migrate` throws, when there is nothing to go back to that opens.
+ */
+export function migrateAfterRestore(dbFile: string, applied: AppliedRestore | null, migrate: () => void): RestoreOutcome | null {
+  if (!applied?.replaced) {
+    migrate()
+    return applied?.outcome ?? null
+  }
+  try {
+    migrate()
+  } catch (err) {
+    console.error('[RESTORE] The restored data could not be updated:', err)
+    try {
+      putBack(dbFile, applied.replaced)
+      migrate()
+    } catch (second) {
+      console.error('[RESTORE] The replaced data does not open either:', second)
+      throw err
+    }
+    return { ok: false, at: applied.outcome.at, keptAsFile: false }
+  }
+  if (!applied.outcome.keptAsFile) {
+    try { removeDatabaseFile(applied.replaced) } catch (err) { console.error('[RESTORE] Replaced file not removed:', err) }
+  }
+  return applied.outcome
+}
+
+/** Swaps the replaced database back in; the restored one goes only once that has worked */
+function putBack(dbFile: string, replaced: string): void {
+  const rejected = join(dirname(dbFile), 'restore-rejected.db')
+  removeDatabaseFile(rejected)
+  moveDatabase(dbFile, rejected)
+  try {
+    moveDatabase(replaced, dbFile)
+  } catch (err) {
+    moveDatabase(rejected, dbFile)
+    throw err
+  }
+  try { removeDatabaseFile(rejected) } catch (err) { console.error('[RESTORE] Rejected copy not removed:', err) }
 }
 
 function keepCurrent(dbFile: string, backupsDir: string, now: Date): boolean {

@@ -64,12 +64,15 @@ export function createBackup(kind: Extract<BackupKind, 'auto' | 'manual'>, now =
   return name
 }
 
-/** After the window is up: catches up on a session that ended without its copy, and marks this one open */
+/**
+ * After the window is up: catches up on a session that ended without its copy, and marks this one open.
+ * A restore gets a copy too, so the newest one is what the user chose and not what they left behind.
+ */
 export function beginBackupSession(): void {
   try {
-    if (readBackupState().sessionOpen) createBackup('auto')
+    if (readBackupState().sessionOpen || restored?.ok) createBackup('auto')
   } catch (err) {
-    console.error('[BACKUP] Copy of the last session failed:', err)
+    console.error('[BACKUP] Copy at start failed:', err)
   }
   try {
     updateBackupState({ sessionOpen: true })
