@@ -53,5 +53,9 @@ export function notificationText(n: NotificationDraft, today: string, t: Transla
       const values = { account: String(p.account), count: Number(p.days), date: formatDate(String(p.dateTo)) }
       return { title: t(`${base}.title`, values), detail: t(`${base}.detail`, values) }
     }
+    case 'backup-failed': {
+      const place = p.place === 'extra' ? 'extra' : 'local'
+      return { title: t(`${base}.${place}_title`), detail: t(`${base}.${place}_detail`, { date: formatDate(String(p.since)) }) }
+    }
   }
 }

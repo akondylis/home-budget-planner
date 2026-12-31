@@ -27,6 +27,7 @@ what is due today or late. Ported from Matchday's bell (`../chess-board`). Plan:
 | Over budget | A *planned* outgoing category spent past what was available this month | **Open budget** (that month) |
 | To categorise | Any rows without a category (transfers aside) | **Categorise** (the log, every month, uncategorised) |
 | No import lately | An account's last imported statement ended 30+ days ago (not Cash, whose template import is occasional) | **Import statement** (wizard on that account) |
+| Backup failed | The last [backup](backups.md) failed, or the second folder got none for 7+ days | **Open settings** (Data) |
 
 - **Mark as paid** opens the same dialog as the Subscriptions & bills page, so nothing new has to be learned.
 - **Empty state:** "All caught up" with a line naming what would show. It has no disabled buttons.
@@ -45,7 +46,7 @@ what is due today or late. Ported from Matchday's bell (`../chess-board`). Plan:
 - **Stable keys** decide what "the same item" is. Bills use `bill:<ruleId>:<dueDate>` and income uses
   `income:<ruleId>:<dueDate>`. Budget items use `budget:<month>:<categoryId>`. To-categorise uses
   `categorise:<newest row id>`, so a new uncategorised row brings a hidden nudge back. Imports use
-  `import:<accountId>:<last batch id>`.
+  `import:<accountId>:<last batch id>`, backups `backup:<local or extra>:<failing since>`.
 - Paying a bill, whether it was typed, imported or marked, removes its item by itself. That is the same matching as
   #7 (`listUnpaid`).
 - **Lead time** (decided 2026-10-30) is the rule's `remindDays` when set, else `AppSettings.notifyLeadDays`. Overdue
@@ -64,7 +65,7 @@ what is due today or late. Ported from Matchday's bell (`../chess-board`). Plan:
 | `src/shared/notifications.ts` | Types, keys, merge/sort, groups, lead-time constants, `pickToasts` |
 | `src/shared/notification-text.ts` | Title and detail line of an item, for the bell and the toasts |
 | `src/main/services/notifications.ts` | Provider registry, `collectNotifications`, marks |
-| `src/main/services/notification-providers.ts` | Pure `compute*` per kind plus the four providers |
+| `src/main/services/notification-providers.ts` | Pure `compute*` per kind plus the database providers (backups: `services/backups.ts`) |
 | `src/main/services/notification-toasts.ts` | Windows toasts, the main-side translator, the hourly check |
 | `src/main/ipc/notifications.ts` | `notification:*` handlers |
 | `src/renderer/src/store/notifications.ts` | List, panel state, marks |

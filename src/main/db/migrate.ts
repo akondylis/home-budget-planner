@@ -8,7 +8,7 @@ import { dirname, join } from 'path'
 import { app } from 'electron'
 import { randomUUID } from 'crypto'
 
-function getMigrationsDir(): string {
+export function getMigrationsDir(): string {
   return app.isPackaged
     ? join(process.resourcesPath, 'prisma/migrations')
     : join(__dirname, '../../prisma/migrations')

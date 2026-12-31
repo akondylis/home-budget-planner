@@ -22,6 +22,7 @@ export type PaletteTarget =
   | { kind: 'importHistory' }
   | { kind: 'worksheet' }
   | { kind: 'dataFolder' }
+  | { kind: 'backups' }
   | { kind: 'theme'; theme: ThemeMode }
   | { kind: 'language'; lang: AppLanguage }
   | { kind: 'member'; memberId: string }
@@ -126,6 +127,7 @@ export function buildActions({ t, theme, lang, members = [], currentMemberId = n
     { id: 'banks', group: 'actions', title: t('banks.manage'), keywords: 'banks bank revolut piraeus nbg edenred τραπεζες τραπεζα', icon: 'bank', target: { kind: 'banks' } },
     { id: 'categories', group: 'actions', title: t('categories.title'), keywords: 'categories groups rename merge archive κατηγοριες ομαδες μετονομασια συγχωνευση', icon: 'tag', target: { kind: 'categories', tab: 'categories' } },
     { id: 'rules', group: 'actions', title: t('categories.tab_rules'), keywords: 'merchant rules import sort κανονες εμποροι εισαγωγη', icon: 'filter', target: { kind: 'categories', tab: 'rules' } },
+    { id: 'backups', group: 'actions', title: t('backups.title'), keywords: 'backup restore copy safety αντιγραφο ασφαλειας επαναφορα', icon: 'archive', target: { kind: 'backups' } },
     { id: 'dataFolder', group: 'actions', title: t('settings.open_data_folder'), keywords: 'data folder backup database φακελος', icon: 'folder', target: { kind: 'dataFolder' } },
   ]
 

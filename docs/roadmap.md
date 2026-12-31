@@ -6,7 +6,7 @@ As of 2026-12-31 · Andrew Kondylis
 
 The project starts from the Matchday shell (theme, UI kit, UX rules). The Matchday conveniences (palette, hover cards, tour, portable edition, PDF preview) have been ported.
 The first domain slice has shipped: accounts and cards, categories, transactions with quick cash entry, and Alpha
-Bank / Eurobank statement import (retired plan `in-the-app-i-quizzical-stroustrup`). **7 items** are queued
+Bank / Eurobank statement import (retired plan `in-the-app-i-quizzical-stroustrup`). **6 items** are queued
 in Future, grouped by theme with one global priority (`#`); the order is a proposal to discuss. Four items wait on a
 decision.
 
@@ -22,6 +22,7 @@ Details live in the linked feature doc (`docs/features/`). Newest first.
 
 | Shipped | Feature | Notes |
 | --- | --- | --- |
+| 2026-12-31 | Backups & restore | A checked copy of the data on every quit (the newest 3, one a day for 14 days of use, one a month for 12 months), also to a second folder if chosen; **Back up now**; restore from the list or a file, with the current data kept first; a damaged data file is offered its newest backup at start; one window at a time. Local only, not encrypted (decided 2026-12-31) · [backups](features/backups.md) |
 | 2026-12-31 | Budget year, calmer | Opens on the current month instead of January, a type's sums sit under the month names instead of a repeated row, and empty categories fold as in the month · [budget](features/budget.md) |
 | 2026-12-31 | Reports & Settings | A summary card per report, one toolbar, no change column when there is nothing to compare; Settings with a section menu (decided 2026-12-31); archive icon, steady bill columns, the same button order on every account card. Income with no rows no longer hides the way back to spending · [reports](features/reports.md) |
 | 2026-12-31 | Budget month, shorter | One table with a section per type, categories with no plan or transactions folded with their count, **All** or **Over the plan (n)**; the bills' suggestion shows its **Use** in Greek too, and **Show** opens a folded section · [budget](features/budget.md) |
@@ -78,7 +79,6 @@ Sizes: S ≈ ½ day, M ≈ 1–2 days, L > 2 days. *New* marks items added after
 | 19 | Card matching *(new)* | S | Read the last 4 digits in statement text and mark which card (and so which parent) paid | Account holders & cards; Statement import | Do Alpha/Eurobank files show the card number? |
 | 13 | More statement formats (rest) | S | Alpha and Eurobank **credit-card** exports (check the sign flip), an Alpha row with cents (decimal mark), a Viva pending row (no post date?), Revolut pending rows; NBG account and card presets; a "where to download" line per bank in the wizard | Parts 1–2 (2026-10-30, 2026-11-01); plans `.claude/plans/compiled-swimming-adleman.md`, `.claude/plans/snappy-snuggling-cupcake.md` | Real files of those exports; each bank's menu path; does the household bank with NBG? |
 | 16 | Direct printing *(new)* | S | **Print** button in the PDF preview: silent print to the default printer (Matchday's `pdf-to-printer`) | PDF export with preview | Needed, or is Open → print enough? |
-| 14 | Backups | M | Automatic backups (on quit/weekly, keep N), restore; encrypted option | Startup copy (portable) and the copy before a data update (both editions, 2026-12-26) in `startup-backup.ts`; restore must refuse a newer database (`newerThanBundled`) | Folder (cloud-synced folder?) |
 | 15 | Saving goals | S–M | Targets with progress %, months left and a monthly amount to reach them; **sinking funds** tied to irregular bills; "ongoing" pots with no target; withdrawals | Accounts | — |
 
 ## Needs a decision

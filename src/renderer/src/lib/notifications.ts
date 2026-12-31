@@ -18,6 +18,7 @@ export const ACTION_ICONS: Record<NotificationAction['kind'], IconName> = {
   openBudget: 'target',
   openInbox: 'tag',
   importStatement: 'download',
+  openBackups: 'archive',
 }
 
 export const KIND_ICONS: Record<NotificationKind, IconName> = {
@@ -29,6 +30,7 @@ export const KIND_ICONS: Record<NotificationKind, IconName> = {
   'over-budget': 'target',
   'to-categorise': 'tag',
   'import-stale': 'download',
+  'backup-failed': 'archive',
 }
 
 /** Late or due today in red, due soon in amber, the rest neutral; the icon carries the meaning too */

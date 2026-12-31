@@ -27,12 +27,12 @@ behind a transport adapter, without rewriting business logic.
 
 ```
 src/main/
-  index.ts                   Window, startup (portable check → migrations → settings → handlers), clean shutdown
+  index.ts                   Window, single window, startup (portable check → staged restore → damage check → migrations → settings → handlers), backup and clean shutdown
   user-data.ts               Portable edition: marker detection, data folder next to the exe
-  ipc/                       One file per domain: account, budget, calendar, category, debt, import, institution, member, notifications, overview, pdf, projection, recurring, report, rule, settings, subscription, transaction, window
+  ipc/                       One file per domain: account, backup, budget, calendar, category, debt, import, institution, member, notifications, overview, pdf, projection, recurring, report, rule, settings, subscription, transaction, window
   services/                  Business logic (one file per domain, plus import/ and pdf/)
   services/pdf/              report-pdf.ts (ReportDocument → PDF, pdf-lib), pdf-export.ts (save dialog), pdf-text.ts
-  db/                        migrate.ts (start-up) → migration-runner.ts (pure core), startup-backup.ts (copies), reset-guard.ts, prisma.ts, db-path.ts, pragmas.ts (journal mode)
+  db/                        migrate.ts (start-up) → migration-runner.ts (pure core), startup-backup.ts (copies), backup-files.ts + restore.ts + startup-recovery.ts (backups), reset-guard.ts, prisma.ts, db-path.ts, pragmas.ts (journal mode)
 src/shared/                  Pure code used by both processes
   money.ts                   formatMoney / parseMoney / sumMoney (integer cents)
   date-format.ts             formatDate / formatDateTime in the chosen format
@@ -117,4 +117,5 @@ npm run build        # → dist/HomeBudget-Setup-<version>.exe + dist/HomeBudget
 **Database**: SQLite at `%APPDATA%\home-budget-planner\home-budget.db` (portable: `HomeBudget-data/` next to the exe,
 see [features/portable.md](features/portable.md)), migrated at startup by `src/main/db/migrate.ts`: one transaction per
 migration, after a copy to `backups/`; a failure is undone and explained in a dialog (rules → `.claude/rules/database.md` › Migrations).
+Backups on quit and restore → [features/backups.md](features/backups.md).
 **Node.js**: 22.14+ required.

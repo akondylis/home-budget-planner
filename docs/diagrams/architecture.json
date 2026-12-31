@@ -668,6 +668,24 @@
       ]
     },
     {
+      "id": "backup",
+      "title": "Backups",
+      "screen": ["Settings › Data", "Bell, Ctrl+K"],
+      "handler": "ipc/backup.ts",
+      "service": ["services/backups.ts", "db/restore.ts (next start)"],
+      "store": "backups/*.db files",
+      "calls": [
+        { "api": "listBackups", "channel": "backup:list" },
+        { "api": "createBackup", "channel": "backup:create" },
+        { "api": "chooseBackupFolder", "channel": "backup:chooseFolder" },
+        { "api": "clearBackupFolder", "channel": "backup:clearFolder" },
+        { "api": "openBackupFolder", "channel": "backup:openFolder" },
+        { "api": "pickBackupFile", "channel": "backup:pickFile" },
+        { "api": "previewBackup", "channel": "backup:preview" },
+        { "api": "restoreBackup", "channel": "backup:restore" }
+      ]
+    },
+    {
       "id": "pdf",
       "title": "PDF export",
       "screen": [

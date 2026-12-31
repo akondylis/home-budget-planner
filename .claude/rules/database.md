@@ -52,6 +52,7 @@ paths:
   - Records a sha256 checksum; a file changed after it was applied is only logged
   - Stops the start with a bilingual dialog, data unchanged: `DB_NEWER_THAN_APP`, `BACKUP_FAILED`, `MIGRATION_FAILED`
   - Packaged builds read `process.resourcesPath/prisma/migrations`; dev reads `prisma/migrations`
+  - Before them: a restore the user chose is swapped in and a damaged file is offered its newest backup → `docs/features/backups.md`
 - **Development workflow**: `npm run db:migrate -- --name <description>`
 
 ### Creating & Managing

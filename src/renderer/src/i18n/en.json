@@ -192,6 +192,57 @@
     "week_start_monday": "Monday",
     "week_start_sunday": "Sunday"
   },
+  "backups": {
+    "title": "Backups",
+    "intro": "Made on their own every time you close the app. Those of the last 14 days of use are kept, then one a month for 12 months.",
+    "last": "Last one: {{date}}",
+    "none": "No backup yet",
+    "none_hint": "The first one is made when you close the app, or now with the button.",
+    "create": "Back up now",
+    "created": "The backup was made.",
+    "open_folder": "Open folder",
+    "load_failed": "The backups could not be loaded.",
+    "retry": "Try again",
+    "local_failed": "The last backup failed",
+    "folder": "Second folder",
+    "folder_hint_none": "The backups are now on the same disk as the data. With a second folder, e.g. on an external drive, they also survive a disk failure. They are not encrypted.",
+    "folder_choose": "Choose folder…",
+    "folder_change": "Change…",
+    "folder_stop": "Stop",
+    "folder_dialog": "Second folder for backups",
+    "folder_away": "The second folder is not available. Connect the drive; the backups next to the data go on.",
+    "folder_failing": "The last backup was not written to the second folder. Check its free space; the backups next to the data go on.",
+    "folder_stopped": "Backups no longer go to the second folder. The ones already there were kept.",
+    "folder_set_copied": "The folder was set and a backup was written there.",
+    "list": "Available backups",
+    "kind": {
+      "auto": "Automatic",
+      "manual": "Yours",
+      "pre-restore": "Before a restore",
+      "startup": "At start",
+      "pre-migrate": "Before an update"
+    },
+    "only_extra": "only in the second folder",
+    "show_all": "All ({{count}})",
+    "show_less": "Fewer",
+    "restore": "Restore…",
+    "restore_of": "Restore the one of {{date}}",
+    "from_file": "Restore from a file…",
+    "file_filter": "Home Budget backup",
+    "confirm_title": "Go back to {{date}}?",
+    "confirm_backup_one": "The backup has {{count}} transaction.",
+    "confirm_backup_other": "The backup has {{count}} transactions.",
+    "confirm_current_one": "You now have {{count}} transaction.",
+    "confirm_current_other": "You now have {{count}} transactions.",
+    "confirm_loss": "Anything you entered or changed after that date will not be there.",
+    "confirm_safe": "A backup of the current data is kept first, so you can come back. The app will close and open again.",
+    "confirm_button": "Restore and restart",
+    "restored": "The data is back to {{date}}.",
+    "restored_undated": "The data was restored.",
+    "restored_undo": "The previous data is in the list as “Before a restore”.",
+    "restored_kept_file": "The previous file was kept in the data folder, with “replaced” in its name.",
+    "restore_failed": "The restore did not finish. The data was not changed."
+  },
   "palette": {
     "title": "Search and commands",
     "button": "Search",
@@ -411,7 +462,16 @@
     "CSV_EXPORT_FAILED": "The CSV could not be saved there. Choose another folder or close the file if it is open in Excel.",
     "IBAN_INVALID": "This IBAN is not valid. Check the digits.",
     "IBAN_IN_USE": "Another account already has this IBAN.",
-    "ICS_EXPORT_FAILED": "The calendar file could not be saved there. Choose another folder."
+    "ICS_EXPORT_FAILED": "The calendar file could not be saved there. Choose another folder.",
+    "BACKUP_WRITE_FAILED": "The backup could not be written. Check the free space and the folder's permissions.",
+    "BACKUP_SOURCE_DAMAGED": "The backup was not kept because the data file has a problem. Restore an older backup.",
+    "BACKUP_SAME_FOLDER": "Backups are already made there. Choose another folder, ideally on another drive.",
+    "BACKUP_FOLDER_NOT_WRITABLE": "This folder can't be written to. Choose another one.",
+    "BACKUP_FOLDER_MISSING": "The folder did not open. It may not exist yet, or its drive is away.",
+    "BACKUP_NOT_FOUND": "This backup is no longer there.",
+    "BACKUP_UNREADABLE": "The file can't be read or is damaged. Try another backup.",
+    "BACKUP_NOT_HOME_BUDGET": "This file is not a Home Budget backup.",
+    "BACKUP_NEWER_THAN_APP": "The backup was made by a newer version. Install the latest version to restore it."
   },
   "categories": {
     "choose": "Choose a category…",
@@ -1648,6 +1708,12 @@
       "instalment-overdue": {
         "title": "{{name}}: instalment {{n}} of {{of}} not paid yet",
         "detail": "{{amount}} · due {{date}}, {{when}}"
+      },
+      "backup-failed": {
+        "local_title": "The backup failed",
+        "local_detail": "No backups are being made since {{date}}.",
+        "extra_title": "The second backup folder is away",
+        "extra_detail": "No new backup has reached it since {{date}}."
       }
     },
     "action": {
@@ -1658,7 +1724,8 @@
       "openBudget": "Open budget",
       "openInbox": "Categorise",
       "importStatement": "Import statement",
-      "openDebt": "Open the debt"
+      "openDebt": "Open the debt",
+      "openBackups": "Open settings"
     },
     "toast": {
       "summary_title": "{{count}} things need a hand",

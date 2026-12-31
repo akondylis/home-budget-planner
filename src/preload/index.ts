@@ -138,6 +138,16 @@ contextBridge.exposeInMainWorld('api', {
   exportCalendarIcs: (entries: unknown, calendarName: string, fileName: string, dialogTitle: string) =>
     ipcRenderer.invoke('calendar:exportIcs', entries, calendarName, fileName, dialogTitle),
 
+  // ── Backups ─────────────────────────────────────────────────────────────────
+  listBackups:        ()                => ipcRenderer.invoke('backup:list'),
+  createBackup:       ()                => ipcRenderer.invoke('backup:create'),
+  chooseBackupFolder: (title: string)   => ipcRenderer.invoke('backup:chooseFolder', title),
+  clearBackupFolder:  ()                => ipcRenderer.invoke('backup:clearFolder'),
+  openBackupFolder:   (place: string)   => ipcRenderer.invoke('backup:openFolder', place),
+  pickBackupFile:     (labels: unknown) => ipcRenderer.invoke('backup:pickFile', labels),
+  previewBackup:      (id: string)      => ipcRenderer.invoke('backup:preview', id),
+  restoreBackup:      (id: string)      => ipcRenderer.invoke('backup:restore', id),
+
   // ── Window ──────────────────────────────────────────────────────────────────
   setTheme:      (mode: string)  => ipcRenderer.invoke('window:setTheme', mode),
 

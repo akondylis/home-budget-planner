@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="6618" height="1066" viewBox="0 0 6618 1066" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="6954" height="1066" viewBox="0 0 6954 1066" font-family="Segoe UI, Helvetica, Arial, sans-serif">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#57606a"/></marker></defs>
-<rect width="6618" height="1066" fill="#ffffff"/>
+<rect width="6954" height="1066" fill="#ffffff"/>
 <text x="40" y="58" font-size="28" font-weight="700" fill="#1f2328">Home Budget: how a click reaches the database</text>
 <text x="40" y="84" font-size="14" fill="#57606a">The renderer only calls window.api; each call crosses the preload bridge as a 'domain:action' channel to a thin handler and its service.</text>
 <rect x="40" y="118" width="170" height="300" rx="10" fill="#1f6feb"/>
@@ -489,44 +489,77 @@
 <path d="M5756 852 V895" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <rect x="5942" y="118" width="300" height="300" rx="10" fill="#fff" stroke="#1f6feb" stroke-width="2"/>
 <rect x="5942" y="118" width="6" height="300" rx="3" fill="#1f6feb"/>
-<text x="5960" y="144" font-size="16" font-weight="700" fill="#1f2328">PDF export</text>
-<text x="5960" y="166" font-size="13" fill="#57606a">Report preview modal</text>
-<text x="5960" y="184" font-size="13" fill="#57606a">(Overview, Ctrl+K)</text>
-<text x="5960" y="208" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.exportPdf()</text>
-<text x="5960" y="225" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.openFile()</text>
+<text x="5960" y="144" font-size="16" font-weight="700" fill="#1f2328">Backups</text>
+<text x="5960" y="166" font-size="13" fill="#57606a">Settings › Data</text>
+<text x="5960" y="184" font-size="13" fill="#57606a">Bell, Ctrl+K</text>
+<text x="5960" y="208" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.listBackups()</text>
+<text x="5960" y="225" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.createBackup()</text>
+<text x="5960" y="242" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.chooseBackupFolder()</text>
+<text x="5960" y="259" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.clearBackupFolder()</text>
+<text x="5960" y="276" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.openBackupFolder()</text>
+<text x="5960" y="293" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.pickBackupFile()</text>
+<text x="5960" y="310" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.previewBackup()</text>
+<text x="5960" y="327" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.restoreBackup()</text>
 <rect x="5942" y="464" width="300" height="238" rx="10" fill="#fff" stroke="#8250df" stroke-width="2"/>
 <rect x="5942" y="464" width="6" height="238" rx="3" fill="#8250df"/>
-<text x="5960" y="490" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'pdf:export'</text>
-<text x="5960" y="507" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'shell:openFile'</text>
+<text x="5960" y="490" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'backup:list'</text>
+<text x="5960" y="507" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'backup:create'</text>
+<text x="5960" y="524" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'backup:chooseFolder'</text>
+<text x="5960" y="541" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'backup:clearFolder'</text>
+<text x="5960" y="558" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'backup:openFolder'</text>
+<text x="5960" y="575" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'backup:pickFile'</text>
+<text x="5960" y="592" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'backup:preview'</text>
+<text x="5960" y="609" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'backup:restore'</text>
 <rect x="5942" y="748" width="300" height="104" rx="10" fill="#fff" stroke="#bc4c00" stroke-width="2"/>
 <rect x="5942" y="748" width="6" height="104" rx="3" fill="#bc4c00"/>
-<text x="5960" y="774" font-size="12" font-family="Consolas, Menlo, monospace" font-weight="700" fill="#1f2328">ipc/pdf.ts</text>
-<text x="5960" y="796" font-size="13" fill="#57606a">→ services/pdf/pdf-export.ts</text>
-<text x="5960" y="814" font-size="13" fill="#57606a">→ services/pdf/report-pdf.ts</text>
+<text x="5960" y="774" font-size="12" font-family="Consolas, Menlo, monospace" font-weight="700" fill="#1f2328">ipc/backup.ts</text>
+<text x="5960" y="796" font-size="13" fill="#57606a">→ services/backups.ts</text>
+<text x="5960" y="814" font-size="13" fill="#57606a">→ db/restore.ts (next start)</text>
 <rect x="5942" y="898" width="300" height="44" rx="10" fill="#fff" stroke="#1a7f37" stroke-width="2" stroke-dasharray="0"/>
-<text x="6092" y="925" font-size="13" text-anchor="middle" fill="#1f2328">File on disk (save dialog)</text>
+<text x="6092" y="925" font-size="13" text-anchor="middle" fill="#1f2328">backups/*.db files</text>
 <path d="M6092 418 V461" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <path d="M6092 702 V745" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <path d="M6092 852 V895" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <rect x="6278" y="118" width="300" height="300" rx="10" fill="#fff" stroke="#1f6feb" stroke-width="2"/>
 <rect x="6278" y="118" width="6" height="300" rx="3" fill="#1f6feb"/>
-<text x="6296" y="144" font-size="16" font-weight="700" fill="#1f2328">Window</text>
-<text x="6296" y="166" font-size="13" fill="#57606a">Theme switch</text>
-<text x="6296" y="184" font-size="13" fill="#57606a">(title bar, Settings)</text>
-<text x="6296" y="208" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.setTheme()</text>
+<text x="6296" y="144" font-size="16" font-weight="700" fill="#1f2328">PDF export</text>
+<text x="6296" y="166" font-size="13" fill="#57606a">Report preview modal</text>
+<text x="6296" y="184" font-size="13" fill="#57606a">(Overview, Ctrl+K)</text>
+<text x="6296" y="208" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.exportPdf()</text>
+<text x="6296" y="225" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.openFile()</text>
 <rect x="6278" y="464" width="300" height="238" rx="10" fill="#fff" stroke="#8250df" stroke-width="2"/>
 <rect x="6278" y="464" width="6" height="238" rx="3" fill="#8250df"/>
-<text x="6296" y="490" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'window:setTheme'</text>
+<text x="6296" y="490" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'pdf:export'</text>
+<text x="6296" y="507" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'shell:openFile'</text>
 <rect x="6278" y="748" width="300" height="104" rx="10" fill="#fff" stroke="#bc4c00" stroke-width="2"/>
 <rect x="6278" y="748" width="6" height="104" rx="3" fill="#bc4c00"/>
-<text x="6296" y="774" font-size="12" font-family="Consolas, Menlo, monospace" font-weight="700" fill="#1f2328">ipc/window.ts</text>
-<text x="6296" y="796" font-size="13" fill="#57606a">→ nativeTheme</text>
-<text x="6296" y="814" font-size="13" fill="#57606a">→ title bar colours</text>
-<rect x="6278" y="898" width="300" height="44" rx="10" fill="#fff" stroke="#1a7f37" stroke-width="2" stroke-dasharray="5 4"/>
-<text x="6428" y="925" font-size="13" text-anchor="middle" fill="#1f2328">No data stored</text>
+<text x="6296" y="774" font-size="12" font-family="Consolas, Menlo, monospace" font-weight="700" fill="#1f2328">ipc/pdf.ts</text>
+<text x="6296" y="796" font-size="13" fill="#57606a">→ services/pdf/pdf-export.ts</text>
+<text x="6296" y="814" font-size="13" fill="#57606a">→ services/pdf/report-pdf.ts</text>
+<rect x="6278" y="898" width="300" height="44" rx="10" fill="#fff" stroke="#1a7f37" stroke-width="2" stroke-dasharray="0"/>
+<text x="6428" y="925" font-size="13" text-anchor="middle" fill="#1f2328">File on disk (save dialog)</text>
 <path d="M6428 418 V461" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <path d="M6428 702 V745" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <path d="M6428 852 V895" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="6614" y="118" width="300" height="300" rx="10" fill="#fff" stroke="#1f6feb" stroke-width="2"/>
+<rect x="6614" y="118" width="6" height="300" rx="3" fill="#1f6feb"/>
+<text x="6632" y="144" font-size="16" font-weight="700" fill="#1f2328">Window</text>
+<text x="6632" y="166" font-size="13" fill="#57606a">Theme switch</text>
+<text x="6632" y="184" font-size="13" fill="#57606a">(title bar, Settings)</text>
+<text x="6632" y="208" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">window.api.setTheme()</text>
+<rect x="6614" y="464" width="300" height="238" rx="10" fill="#fff" stroke="#8250df" stroke-width="2"/>
+<rect x="6614" y="464" width="6" height="238" rx="3" fill="#8250df"/>
+<text x="6632" y="490" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2328">'window:setTheme'</text>
+<rect x="6614" y="748" width="300" height="104" rx="10" fill="#fff" stroke="#bc4c00" stroke-width="2"/>
+<rect x="6614" y="748" width="6" height="104" rx="3" fill="#bc4c00"/>
+<text x="6632" y="774" font-size="12" font-family="Consolas, Menlo, monospace" font-weight="700" fill="#1f2328">ipc/window.ts</text>
+<text x="6632" y="796" font-size="13" fill="#57606a">→ nativeTheme</text>
+<text x="6632" y="814" font-size="13" fill="#57606a">→ title bar colours</text>
+<rect x="6614" y="898" width="300" height="44" rx="10" fill="#fff" stroke="#1a7f37" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="6764" y="925" font-size="13" text-anchor="middle" fill="#1f2328">No data stored</text>
+<path d="M6764 418 V461" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M6764 702 V745" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M6764 852 V895" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <text x="40" y="976" font-size="13" fill="#57606a">Each arrow is one window.api call: preload invokes the channel, the handler unpacks the arguments and calls a service.</text>
 <text x="40" y="996" font-size="13" fill="#57606a">Errors travel back as codes (e.g. PDF_EXPORT_FAILED) and the renderer shows them as error.* text.</text>
 <text x="40" y="1016" font-size="13" fill="#57606a">Zoom (window.api.zoom) uses webFrame inside the preload, with no IPC.</text>

@@ -10,7 +10,7 @@ export type NotificationSeverity = 'urgent' | 'warning' | 'info'
 
 export type NotificationKind =
   | 'bill-due' | 'bill-overdue' | 'instalment-due' | 'instalment-overdue' | 'income-late'
-  | 'over-budget' | 'to-categorise' | 'import-stale'
+  | 'over-budget' | 'to-categorise' | 'import-stale' | 'backup-failed'
 
 /** Kinds about a due date; the rest are about the month or the data and group apart */
 const DATED_KINDS: NotificationKind[] = ['bill-due', 'bill-overdue', 'instalment-due', 'instalment-overdue', 'income-late']
@@ -23,6 +23,7 @@ export type NotificationAction =
   | { kind: 'openBudget'; month: string }
   | { kind: 'openInbox' }
   | { kind: 'importStatement'; accountId: string }
+  | { kind: 'openBackups' }
 
 /** What a provider returns; `read` is added from the stored state */
 export interface NotificationDraft {

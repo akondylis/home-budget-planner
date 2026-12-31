@@ -6,6 +6,8 @@ import { MigrationError } from './db/migration-runner'
 import { isDataDirWritable, isPortable } from './user-data'
 
 let prismaInstance: { $disconnect: () => Promise<void> } | null = null
+let mainWindowRef: BrowserWindow | null = null
+let endSession: (() => void) | null = null
 let sqliteInstance: { pragma: (s: string) => unknown; close: () => void } | null = null
 
 /**
@@ -69,8 +71,20 @@ function showMigrationError(err: MigrationError, backups: string): void {
 // Windows shows toasts under this id (the installer's appId)
 if (process.platform === 'win32') app.setAppUserModelId('com.akondylis.homebudget')
 
+// One window per data folder: two running copies would write to the same database, and a restore
+// could swap the file under the other one. Opening the app again brings the first window forward.
+const firstInstance = app.requestSingleInstanceLock()
+if (!firstInstance) app.exit(0)
+app.on('second-instance', () => {
+  if (!mainWindowRef || mainWindowRef.isDestroyed()) return
+  if (mainWindowRef.isMinimized()) mainWindowRef.restore()
+  mainWindowRef.show()
+  mainWindowRef.focus()
+})
+
 app.whenReady().then(async () => {
-  // Portable edition: refuse a read-only stick instead of losing writes, then keep a startup copy
+  if (!firstInstance) return
+  // Portable edition: refuse a read-only stick instead of losing writes
   if (isPortable()) {
     const dataDir = app.getPath('userData')
     if (!isDataDirWritable(dataDir)) {
@@ -90,12 +104,28 @@ Copy the HomeBudget folder to a writable drive.`,
       app.exit(1)
       return
     }
+  }
+
+  // A restore chosen in Settings, or offered now for a damaged file, before anything opens the database
+  const { runMigrations, backupDir } = await import('./db/migrate')
+  const { applyStagedRestore } = await import('./db/restore')
+  const { recoverDamagedDatabase } = await import('./db/startup-recovery')
+  const { readBackupState } = await import('./services/backup-state')
+  let restored = applyStagedRestore(dbPath, backupDir())
+  const recovery = recoverDamagedDatabase(dbPath, backupDir(), readBackupState().folder)
+  if (recovery === 'quit') {
+    app.exit(1)
+    return
+  }
+  if (recovery !== 'ok') restored = recovery
+
+  // After the damage check, so a broken file never pushes out the good startup copies
+  if (isPortable()) {
     const { writeStartupCopy } = await import('./db/startup-backup')
     writeStartupCopy(dbPath)
   }
 
   // Migrations run before any Prisma connection opens
-  const { runMigrations, backupDir } = await import('./db/migrate')
   try {
     runMigrations()
   } catch (err) {
@@ -128,6 +158,8 @@ Copy the HomeBudget folder to a writable drive.`,
   const { registerDebtHandlers } = await import('./ipc/debt')
   const { registerNotificationHandlers } = await import('./ipc/notifications')
   const { registerCalendarHandlers } = await import('./ipc/calendar')
+  const { registerBackupHandlers } = await import('./ipc/backup')
+  const { backupProvider, beginBackupSession, endBackupSession, setRestoreOutcome } = await import('./services/backups')
   const { registerNotificationProvider } = await import('./services/notifications')
   const { NOTIFICATION_PROVIDERS } = await import('./services/notification-providers')
   const { startNotificationToasts } = await import('./services/notification-toasts')
@@ -137,10 +169,14 @@ Copy the HomeBudget folder to a writable drive.`,
   await seedDefaults(settings.language === 'en' ? 'en' : 'el')
 
   setAppMenu()
+  setRestoreOutcome(restored)
   const mainWindow = createMainWindow()
+  mainWindowRef = mainWindow
   mainWindow.once('ready-to-show', () => {
     mainWindow.show()
     startNotificationToasts(mainWindow)
+    beginBackupSession()
+    endSession = endBackupSession
   })
 
   registerSettingsHandlers()
@@ -161,7 +197,8 @@ Copy the HomeBudget folder to a writable drive.`,
   registerDebtHandlers()
   registerNotificationHandlers()
   registerCalendarHandlers()
-  for (const provider of NOTIFICATION_PROVIDERS) registerNotificationProvider(provider)
+  registerBackupHandlers()
+  for (const provider of [...NOTIFICATION_PROVIDERS, backupProvider]) registerNotificationProvider(provider)
   registerWindowHandlers(mainWindow)
 
   if (process.env['ELECTRON_RENDERER_URL']) {
@@ -184,6 +221,7 @@ app.on('will-quit', async event => {
   try {
     await prismaInstance?.$disconnect()
     if (sqliteInstance) {
+      endSession?.()
       // The portable edition uses DELETE journaling: there is no WAL to fold back
       if (!isPortable()) sqliteInstance.pragma('wal_checkpoint(TRUNCATE)')
       sqliteInstance.close()
@@ -191,5 +229,6 @@ app.on('will-quit', async event => {
   } catch (err) {
     console.error('[SHUTDOWN] Error while closing the database:', err)
   }
-  process.exit(0)
+  // app.exit (not process.exit) also starts the app again after a restore asked for a relaunch
+  app.exit(0)
 })

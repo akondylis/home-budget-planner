@@ -13,6 +13,7 @@ import {
 } from '../../shared/notifications'
 import type { BudgetGroupRow } from '../../shared/budget'
 import type { UpcomingBill } from '../../shared/recurrence'
+import { EXTRA_FOLDER_GRACE_DAYS, type BackupHealth } from '../../shared/backups'
 import { listUnpaid } from './recurring'
 import { getBudgetMonth } from './budgets'
 import type { NotificationProvider } from './notifications'
@@ -113,6 +114,25 @@ export function computeImportStale(imports: LastImport[], today: string): Notifi
       params: { account: i.accountName, days: daysBetween(i.dateTo, today), dateTo: i.dateTo },
       actions: [{ kind: 'importStatement' as const, accountId: i.accountId }],
     }))
+}
+
+/** Backups that stopped working: next to the data at once, the second folder after a few days away */
+export function computeBackupFailed({ localFailingSince, extraFailingSince }: BackupHealth, today: string): NotificationDraft[] {
+  const draft = (place: 'local' | 'extra', since: string): NotificationDraft => ({
+    key: `backup:${place}:${since}`,
+    kind: 'backup-failed',
+    severity: 'warning',
+    date: today,
+    params: { place, since: todayDateOnly(new Date(since)) },
+    actions: [{ kind: 'openBackups' }],
+  })
+  const out: NotificationDraft[] = []
+  if (localFailingSince) out.push(draft('local', localFailingSince))
+  if (extraFailingSince) {
+    const since = todayDateOnly(new Date(extraFailingSince))
+    if (since < today && daysBetween(since, today) >= EXTRA_FOLDER_GRACE_DAYS) out.push(draft('extra', extraFailingSince))
+  }
+  return out
 }
 
 // ── Providers ────────────────────────────────────────────────────────────────

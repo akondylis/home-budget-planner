@@ -10,6 +10,14 @@ interface Window {
     setDateFormat: (f: import('./lib/date-format').DateFormat) => Promise<void>
     getAppInfo:    () => Promise<{ portable: boolean; dataDir: string }>
     openDataDir:   () => Promise<void>
+    listBackups:        () => Promise<import('../../shared/backups').BackupOverview>
+    createBackup:       () => Promise<void>
+    chooseBackupFolder: (title: string) => Promise<boolean>
+    clearBackupFolder:  () => Promise<void>
+    openBackupFolder:   (place: import('../../shared/backups').BackupPlace) => Promise<void>
+    pickBackupFile:     (labels: { title: string; filterName: string }) => Promise<import('../../shared/backups').PickedBackup | null>
+    previewBackup:      (id: string) => Promise<import('../../shared/backups').BackupPreview>
+    restoreBackup:      (id: string) => Promise<void>
     setNotificationSettings: (input: import('../../shared/notifications').NotificationSettings) => Promise<void>
     setWeekStart:  (day: import('../../shared/calendar-grid').WeekStart) => Promise<void>
 

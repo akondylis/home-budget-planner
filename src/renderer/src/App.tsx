@@ -118,6 +118,13 @@ export default function App() {
     store.setPanelOpen(true)
   }), [])
 
+  // The app has just restarted for a restore: land where its outcome is shown
+  useEffect(() => {
+    window.api.listBackups().then(b => {
+      if (b.restored) openSettings('data')
+    }).catch(err => console.error('[backups] load failed:', err))
+  }, [])
+
   // First launch: show the way around once (Settings and Ctrl+K replay it)
   useEffect(() => {
     if (!useUiStore.getState().tourSeen) useUiStore.getState().startTour()
@@ -270,6 +277,7 @@ export default function App() {
       case 'openBudget': openBudget(action.month); break
       case 'openInbox': openInbox(); break
       case 'importStatement': importStatement(action.accountId); break
+      case 'openBackups': openSettings('data'); break
     }
   }
 
@@ -294,6 +302,7 @@ export default function App() {
       case 'importHistory': useImportStore.getState().openHistory(); break
       case 'worksheet': setWorksheetOpen(true); break
       case 'dataFolder': void window.api.openDataDir(); break
+      case 'backups': openSettings('data'); break
       case 'theme': changeTheme(target.theme); break
       case 'language': void changeLanguage(target.lang); break
       case 'member': useUiStore.getState().setCurrentMember(target.memberId); break
