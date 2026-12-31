@@ -56,7 +56,7 @@ page, that meant a separate bank app for each loan plus mental arithmetic; now o
   paid. The instalment is the annuity for the term; interest-free debts split into equal parts rounded up, and the
   last instalment takes what is left.
 - **Payments reuse bill rules** (decided 2026-10-30). A debt with a schedule owns a monthly `RecurringRule` (Debt
-  category, from the first instalment to the last). Matching, **Mark as paid**, **Skip**, the bell, Upcoming bills
+  category, from the first instalment to the last). Matching, **Mark as paid**, **Skip**, the bell, Coming up
   and the budget provision all come from [subscriptions & bills](subscriptions-bills.md). The rule is edited and
   archived only through its debt (`DEBT_OWNED_RULE` otherwise).
 - **Balance** = the amount borrowed (or the statement balance, counting only payments after its date). Each

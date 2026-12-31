@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { Icon } from '../shell/icons'
 import { Button, ListCard } from '../ui'
 import { BillRow } from '../recurring/BillRow'
 import { useRecurringStore } from '../../store/recurring'
@@ -28,27 +27,24 @@ export function UpcomingBillsCard({ data, onOpen, onOpenCalendar }: UpcomingBill
 
   return (
     <ListCard className="min-w-0">
-      <div className="flex items-center gap-3 px-4 pb-2 pt-4">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-fg-muted">
-          <Icon name="calendar" size={16} />
-        </span>
+      <div className="flex min-h-14 items-center gap-3 pl-5 pr-3">
         <h2 className="min-w-0 flex-1 section-title">{t('overview.upcoming')}</h2>
         {data?.hasRules && <Button size="sm" variant="ghost" icon="arrow-right" onClick={onOpen}>{t('overview.upcoming_all')}</Button>}
       </div>
       {data === null ? null : !data.hasRules ? (
-        <div className="px-4 pb-4">
+        <div className="px-5 pb-4">
           <p className="text-sm text-fg-muted">{t('overview.upcoming_empty')}</p>
           <Button size="sm" className="mt-3" icon="plus" onClick={() => { onOpen(); useRecurringStore.getState().openForm() }}>
             {t('overview.upcoming_add')}
           </Button>
         </div>
       ) : bills.length === 0 ? (
-        <p className="px-4 pb-4 text-sm text-fg-muted">{t('overview.upcoming_none', { days: UPCOMING_DAYS })}</p>
+        <p className="px-5 pb-4 text-sm text-fg-muted">{t('overview.upcoming_none', { days: UPCOMING_DAYS })}</p>
       ) : (
         <div className="divide-y divide-line border-t border-line">
           {shown.map(bill => <BillRow key={`${bill.ruleId}|${bill.dueDate}`} bill={bill} today={today} onOpen={onOpen} compact />)}
           {rest > 0 && (
-            <button type="button" onClick={onOpen} className="block w-full px-4 py-2 text-left text-sm text-accent hover:underline">
+            <button type="button" onClick={onOpen} className="block w-full px-5 py-2 text-left text-sm text-accent hover:underline">
               {t('overview.upcoming_more', { count: rest })}
             </button>
           )}

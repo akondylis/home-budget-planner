@@ -2,7 +2,7 @@
 
 **User's job:** "What do we have to pay soon, what is paid already, and how much do fixed costs take each month?"
 One page answers it, and nothing needs ticking off for bills the bank statement already shows. It is
-**Subscriptions & bills** in the sidebar, the Overview's **Upcoming bills** card, **Track it** on a subscription hint,
+**Subscriptions & bills** in the sidebar, the Overview's **Coming up** card, **Track it** on a subscription hint,
 and `Ctrl+K` "Add a bill or subscription".
 
 ## UX

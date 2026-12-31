@@ -1,25 +1,30 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Icon, type IconName } from '../components/shell/icons'
-import { Banner, Button, ListCard, PageHeader } from '../components/ui'
-import { OverviewBanners } from '../components/overview/OverviewBanners'
+import { ActionMenu, Banner, Button, PageHeader, Spinner } from '../components/ui'
+import type { IconName } from '../components/shell/icons'
+import { AttentionCard } from '../components/overview/AttentionCard'
 import { OverviewTiles } from '../components/overview/OverviewTiles'
+import { SetupCard } from '../components/overview/SetupCard'
+import { SpendingCard } from '../components/overview/SpendingCard'
 import { UpcomingBillsCard } from '../components/overview/UpcomingBillsCard'
 import { useLedgerStore } from '../store/ledger'
 import { currentMonth } from '../store/transactions'
+import { keysOf } from '../lib/command-palette'
 import { activeMembers } from '../lib/members'
+import { attentionList, needsSetupCard, type Attention, type SetupKey } from '../lib/overview'
 import { ipcErrorMessage } from '../lib/ipc-errors'
 import { accountTotals, type OverviewMonth } from '../../../shared/overview'
+import { addMonths, daysBetween, todayDateOnly } from '../../../shared/date-only'
+import type { SubscriptionHint } from '../../../shared/statement-import'
 import type { View } from '../types'
 
-type SetupKey = 'members' | 'accounts' | 'categories' | 'budget'
-
-const SETUP_STEPS: { key: SetupKey; icon: IconName }[] = [
-  { key: 'members', icon: 'users' },
-  { key: 'accounts', icon: 'bank' },
-  { key: 'categories', icon: 'tag' },
-  { key: 'budget', icon: 'target' },
-]
+const ATTENTION_ICONS: Record<Attention['id'], IconName> = {
+  over: 'alert-triangle',
+  uncategorised: 'tag',
+  unplanned: 'target',
+  hints: 'repeat',
+  setup: 'flag',
+}
 
 export interface OverviewScreenProps {
   onPrintWorksheet: () => void
@@ -30,16 +35,23 @@ export interface OverviewScreenProps {
   /** The Budget page on a month */
   onOpenBudget: (month: string) => void
   onManageCategories: () => void
+  /** The log on a month's rows of one category */
+  onShowCategory: (month: string, categoryId: string) => void
+  onAddTransaction: () => void
+  onImport: () => void
 }
 
-export function OverviewScreen({ onPrintWorksheet, onGoTo, onShowMonth, onShowUncategorised, onOpenBudget, onManageCategories }: OverviewScreenProps) {
+export function OverviewScreen({ onPrintWorksheet, onGoTo, onShowMonth, onShowUncategorised, onOpenBudget, onManageCategories, onShowCategory, onAddTransaction, onImport }: OverviewScreenProps) {
   const { t, i18n } = useTranslation()
   const month = currentMonth()
   const revision = useLedgerStore(s => s.revision)
   const accounts = useLedgerStore(s => s.accounts)
+  const loaded = useLedgerStore(s => s.loaded)
+  const dismissedHints = useLedgerStore(s => s.dismissedHints)
   const hasMembers = useLedgerStore(s => activeMembers(s.members).length > 0)
   const totals = useMemo(() => accountTotals(accounts), [accounts])
   const [data, setData] = useState<OverviewMonth | null>(null)
+  const [hints, setHints] = useState<SubscriptionHint[]>([])
   const [error, setError] = useState<unknown>(null)
   const [attempt, setAttempt] = useState(0)
 
@@ -51,6 +63,14 @@ export function OverviewScreen({ onPrintWorksheet, onGoTo, onShowMonth, onShowUn
       .catch(err => { if (live) setError(err) })
     return () => { live = false }
   }, [month, revision, attempt])
+
+  useEffect(() => {
+    let live = true
+    window.api.subscriptionHints()
+      .then(list => { if (live) setHints(list) })
+      .catch(err => console.error('[subscriptions] hints failed:', err))
+    return () => { live = false }
+  }, [revision])
 
   const done: Record<SetupKey, boolean> = {
     members: hasMembers,
@@ -64,16 +84,44 @@ export function OverviewScreen({ onPrintWorksheet, onGoTo, onShowMonth, onShowUn
     categories: onManageCategories,
     budget: () => onOpenBudget(month),
   }
-  // The checklist gives way to the month once everything is in place
-  const setupDone = data !== null && SETUP_STEPS.every(s => done[s.key])
+  const setup = loaded && needsSetupCard(done)
+  const openHints = hints.filter(h => !dismissedHints.includes(h.key))
+  const attention = data ? attentionList(data, openHints.length, done, t) : []
+  const open: Record<Attention['id'], () => void> = {
+    over: () => onOpenBudget(month),
+    uncategorised: () => onShowUncategorised(month),
+    unplanned: () => onOpenBudget(month),
+    hints: () => onGoTo('recurring'),
+    setup: () => {},
+  }
+
   const monthLabel = new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : 'el-GR', { month: 'long', year: 'numeric' }).format(new Date())
+  const daysLeft = daysBetween(todayDateOnly(), `${addMonths(month, 1)}-01`) - 1
+  const addKeys = keysOf('addTransaction')?.[0]?.join('+')
 
   return (
     <div className="page">
       <PageHeader
         title={t('overview.title')}
-        subtitle={monthLabel}
-        actions={<Button icon="printer" onClick={onPrintWorksheet} title={t('worksheet.button_hint')}>{t('worksheet.button')}</Button>}
+        subtitle={`${monthLabel} · ${daysLeft > 0 ? t('overview.days_left', { count: daysLeft }) : t('overview.last_day')}`}
+        actions={
+          <>
+            <Button
+              variant="primary"
+              icon="plus"
+              onClick={onAddTransaction}
+              disabled={totals.count === 0}
+              title={totals.count === 0 ? t('log.no_accounts_title') : addKeys ? t('shortcuts.with_key', { action: t('log.add'), key: addKeys }) : undefined}
+            >
+              {t('log.add')}
+            </Button>
+            <ActionMenu
+              size="md"
+              label={t('overview.more')}
+              items={[{ id: 'worksheet', label: t('worksheet.button'), icon: 'printer', onSelect: onPrintWorksheet }]}
+            />
+          </>
+        }
       />
 
       {error !== null && (
@@ -90,39 +138,37 @@ export function OverviewScreen({ onPrintWorksheet, onGoTo, onShowMonth, onShowUn
         onOpenAccounts={() => onGoTo('accounts')}
       />
 
-      {data && <OverviewBanners data={data} onOpenBudget={() => onOpenBudget(month)} onShowUncategorised={() => onShowUncategorised(month)} />}
+      {!data && error === null && <div className="flex justify-center py-12"><Spinner /></div>}
 
-      <div className={setupDone ? '' : 'grid gap-4 lg:grid-cols-[1fr_20rem]'}>
-        {!setupDone && (
-          <ListCard className="p-6">
-            <h2 className="section-title">{t('overview.setup_title')}</h2>
-            <p className="mt-1 text-sm text-fg-muted">{t('overview.setup_intro')}</p>
-            <ol className="mt-4 space-y-3">
-              {SETUP_STEPS.map((step, index) => (
-                <li key={step.key} className="flex items-start gap-3">
-                  <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${done[step.key] ? 'bg-success text-success-fg' : 'bg-accent/10 text-accent'}`}
-                  >
-                    <Icon name={done[step.key] ? 'check' : step.icon} size={16} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-fg">
-                      {index + 1}. {t(`overview.setup.${step.key}`)}
-                      {done[step.key] && <span className="sr-only"> ({t('overview.setup_done')})</span>}
-                    </div>
-                    <div className="text-xs text-gray-500">{t(`overview.setup.${step.key}_${done[step.key] ? 'done' : 'hint'}`)}</div>
-                  </div>
-                  <Button size="sm" variant="ghost" icon="arrow-right" onClick={goTo[step.key]}>
-                    {t(`overview.setup.${step.key}_go`)}
-                  </Button>
-                </li>
-              ))}
-            </ol>
-          </ListCard>
-        )}
-
-        <UpcomingBillsCard data={data} onOpen={() => onGoTo('recurring')} onOpenCalendar={() => onGoTo('calendar')} />
-      </div>
+      {data && (
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          {setup ? (
+            <SetupCard done={done} onGo={step => goTo[step]()} />
+          ) : (
+            <SpendingCard
+              data={data}
+              onShowCategory={id => onShowCategory(month, id)}
+              onOpenReports={() => onGoTo('reports')}
+              onImport={onImport}
+            />
+          )}
+          <div className="grid min-w-0 gap-5">
+            {(!setup || attention.length > 0) && (
+              <AttentionCard
+                items={attention.map(a => ({
+                  id: a.id,
+                  icon: ATTENTION_ICONS[a.id],
+                  text: a.text,
+                  detail: a.detail,
+                  urgent: a.id === 'over' || a.id === 'uncategorised',
+                  onOpen: a.step ? goTo[a.step] : open[a.id],
+                }))}
+              />
+            )}
+            <UpcomingBillsCard data={data} onOpen={() => onGoTo('recurring')} onOpenCalendar={() => onGoTo('calendar')} />
+          </div>
+        </div>
+      )}
     </div>
   )
 }

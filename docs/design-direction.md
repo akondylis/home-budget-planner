@@ -67,5 +67,5 @@ name it has, because category names are the household's own data.
 
 ## Status
 
-Applied to the shell, the page frame and the summary cards. Transactions still uses `StatTile`; its page, and the
-content of Overview, Budget, Reports and Settings, are proposed in the [roadmap](roadmap.md) (#23).
+Applied to the shell, the page frame, the summary cards and Overview. Transactions still uses `StatTile`; its page, and the
+content of Budget, Reports and Settings, are proposed in the [roadmap](roadmap.md) (#23).

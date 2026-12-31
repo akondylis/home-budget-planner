@@ -334,6 +334,9 @@ export default function App() {
             onShowUncategorised={showUncategorised}
             onOpenBudget={openBudget}
             onManageCategories={() => openCategories()}
+            onShowCategory={showBudgetTransactions}
+            onAddTransaction={addTransaction}
+            onImport={() => importStatement()}
           />
         )
       case 'accounts': return <AccountsScreen onOpenTransactions={openAccountTransactions} onImport={importStatement} />

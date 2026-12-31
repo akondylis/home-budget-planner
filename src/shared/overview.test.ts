@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accountTotals, overBudgetCategories } from './overview'
+import { accountTotals, overBudgetCategories, spendingByCategory } from './overview'
 import { budgetGroup, budgetRow, type BudgetGroupRow } from './budget'
 import type { AccountKind, AccountSummary } from './ledger'
 import type { CategoryType } from './ledger'
@@ -18,7 +18,7 @@ describe('overBudgetCategories', () => {
     const groups = [
       group('INCOME', [row('salary', 100_000, 0)]),
       group('EXPENSE', [row('food', 10_000, 12_000), row('fuel', 5_000, 4_000), row('clothes', 1_000, 6_000)]),
-      group('BILL', [row('power', 0, 3_000)]),
+      group('BILL', [row('power', 1_000, 4_000)]),
     ]
     expect(overBudgetCategories(groups).map(c => c.id)).toEqual(['clothes', 'power', 'food'])
   })
@@ -27,8 +27,23 @@ describe('overBudgetCategories', () => {
     expect(overBudgetCategories([group('INCOME', [row('salary', 100, 0 - 500)])])).toEqual([])
   })
 
+  it('should not call a category without a plan over the plan', () => {
+    expect(overBudgetCategories([group('BILL', [row('power', 0, 3_000)])])).toEqual([])
+  })
+
   it('should be empty with nothing over', () => {
     expect(overBudgetCategories([group('EXPENSE', [row('food', 10_000, 10_000)])])).toEqual([])
+  })
+})
+
+describe('spendingByCategory', () => {
+  it('should rank outgoing categories by spending, planned or not, without income, empty or refunded ones', () => {
+    const groups = [
+      group('INCOME', [row('salary', 100_000, 90_000)]),
+      group('EXPENSE', [row('food', 10_000, 12_000), row('fuel', 5_000, 0), row('clothes', 0, -500)]),
+      group('BILL', [row('rent', 0, 65_000)]),
+    ]
+    expect(spendingByCategory(groups).map(c => c.id)).toEqual(['rent', 'food'])
   })
 })
 

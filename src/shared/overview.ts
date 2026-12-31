@@ -22,15 +22,24 @@ export interface OverviewMonth {
   hasRules: boolean
 }
 
-/** How far ahead the Overview's "Upcoming bills" card looks */
+/** How far ahead the Overview's "Coming up" card looks */
 export const UPCOMING_DAYS = 14
 
-/** Outgoing categories spent past what was available, the furthest over first */
+/** Outgoing categories with spending, the biggest first; a category whose refunds cover its spending is left out */
+export function spendingByCategory(groups: BudgetGroupRow[]): BudgetCategoryRow[] {
+  return groups
+    .filter(g => isOutgoing(g.type))
+    .flatMap(g => g.categories)
+    .filter(c => c.actualCents > 0)
+    .sort((a, b) => b.actualCents - a.actualCents)
+}
+
+/** Planned outgoing categories spent past what was available, the furthest over first; no plan is not "over" (as in the notifications) */
 export function overBudgetCategories(groups: BudgetGroupRow[]): BudgetCategoryRow[] {
   return groups
     .filter(g => isOutgoing(g.type))
     .flatMap(g => g.categories)
-    .filter(c => c.leftCents < 0)
+    .filter(c => c.availableCents > 0 && c.leftCents < 0)
     .sort((a, b) => a.leftCents - b.leftCents)
 }
 

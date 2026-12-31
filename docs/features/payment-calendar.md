@@ -3,7 +3,7 @@
 **User's job:** "When does money leave and arrive this month and this year, and what have we not paid yet?" The
 calendar puts bills, subscriptions, debt instalments and expected income on their dates, with paid marks and the
 amount still due, instead of a grouped list. Starts from **Calendar** in the sidebar (also `Ctrl+K`), the
-**Calendar** button on Subscriptions & bills, and **See them on the calendar** under the Overview's Upcoming bills.
+**Calendar** button on Subscriptions & bills, and **See them on the calendar** under the Overview's Coming up.
 
 ## UX
 
