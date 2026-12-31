@@ -5,6 +5,7 @@ import { accessSync, chmodSync, constants, copyFileSync, existsSync, mkdirSync, 
 import { tmpdir } from 'os'
 import { join } from 'path'
 import {
+  answerWithin,
   copyBackupTo,
   expiredAutoCopies,
   isDatabaseDamaged,
@@ -13,6 +14,7 @@ import {
   KEEP_MONTHS,
   listBackupFiles,
   parseBackupName,
+  readBackupFolder,
   stageBackup,
   writeBackup,
 } from '../db/backup-files'
@@ -183,6 +185,12 @@ describe('stageBackup', () => {
     db.close()
   })
 
+  it('should tell a copy that could not be made from a damaged backup', () => {
+    makeDb(live, []).close()
+    writeFileSync(join(dir, 'file'), 'x')
+    expect(code(() => stageBackup(live, join(dir, 'file', 'restore-check.db'), BUNDLED))).toBe('BACKUP_CHECK_FAILED')
+  })
+
   it('should make a writable copy of a read-only backup, and clear away one left read-only', () => {
     const source = join(dir, 'protected.db')
     makeDb(source, ['Anna']).close()
@@ -321,10 +329,17 @@ describe('restore on the next start', () => {
 })
 
 describe('listBackupFiles', () => {
-  it('should list copies newest first and give nothing for a folder that is away', () => {
+  it('should not wait for a folder that never answers', async () => {
+    expect(await answerWithin(new Promise(() => {}), 'away', 20)).toBe('away')
+    expect(await answerWithin(Promise.reject(new Error('gone')), 'away')).toBe('away')
+    expect(await readBackupFolder(join(dir, 'nowhere'))).toBeNull()
+  })
+
+  it('should list copies newest first and give nothing for a folder that is away', async () => {
     mkdirSync(backups)
     for (const f of ['startup-20261230-100000.db', 'auto-20261231-100000.db', 'notes.txt', 'auto-20261231-110000.db.tmp']) writeFileSync(join(backups, f), 'xy')
     expect(listBackupFiles(backups).map(f => [f.kind, f.sizeBytes])).toEqual([['auto', 2], ['startup', 2]])
+    expect((await readBackupFolder(backups))?.map(f => f.name).sort()).toEqual(['auto-20261231-100000.db', 'startup-20261230-100000.db'])
     expect(listBackupFiles(join(dir, 'nowhere'))).toEqual([])
   })
 })

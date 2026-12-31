@@ -12,22 +12,27 @@ import { readBundledMigrations } from './migration-runner'
 import { applyStagedRestore, commitStagedRestore, type AppliedRestore } from './restore'
 
 /**
- * Checks the newest copies first and leaves the first good one at `target`; null when there is none.
+ * Checks the newest copies first and leaves the first good one at `target`; `found` is null when there is none.
+ * `blocked`: a copy that would have come first could not be checked for now (disk full, file in use).
  * `pre-restore` copies come last: they hold the data the user chose to leave behind.
  */
-export function stageNewestGoodBackup(dirs: string[], target: string, migrationsDir: string): { at: Date; kind: BackupKind } | null {
+export function stageNewestGoodBackup(dirs: string[], target: string, migrationsDir: string): { found: { at: Date; kind: BackupKind } | null; blocked: boolean } {
   const left = (kind: BackupKind) => Number(kind === 'pre-restore')
   const bundled = readBundledMigrations(migrationsDir)
   const files = dirs
     .flatMap(dir => listBackupFiles(dir).map(f => ({ ...f, path: join(dir, f.name) })))
     .sort((a, b) => left(a.kind) - left(b.kind) || b.at.getTime() - a.at.getTime())
+  let blocked = false
   for (const f of files) {
     try {
       stageBackup(f.path, target, bundled)
-      return { at: f.at, kind: f.kind }
-    } catch { /* damaged too, or from a newer version: try the one before it */ }
+      return { found: { at: f.at, kind: f.kind }, blocked }
+    } catch (err) {
+      // Damaged too, or from a newer version: try the one before it
+      if (err instanceof Error && err.message === 'BACKUP_CHECK_FAILED') blocked = true
+    }
   }
-  return null
+  return { found: null, blocked }
 }
 
 /**
@@ -39,7 +44,15 @@ export function recoverDamagedDatabase(dbFile: string, backupsDir: string, extra
   console.error('[STARTUP] The database is damaged:', dbFile)
 
   const target = join(dirname(dbFile), 'restore-check.db')
-  const found = stageNewestGoodBackup(extraFolder ? [backupsDir, extraFolder] : [backupsDir], target, getMigrationsDir())
+  const { found, blocked } = stageNewestGoodBackup(extraFolder ? [backupsDir, extraFolder] : [backupsDir], target, getMigrationsDir())
+  if (!found && blocked) {
+    dialog.showErrorBox(
+      'Home Budget',
+      `Το αρχείο δεδομένων έχει καταστραφεί και τα αντίγραφα ασφαλείας δεν μπόρεσαν να ελεγχθούν. Τίποτα δεν άλλαξε.\nΕλευθερώστε χώρο στον δίσκο, κλείστε προγράμματα που ίσως τα χρησιμοποιούν και ανοίξτε ξανά την εφαρμογή.\n\n` +
+      `The data file is damaged and the backups could not be checked. Nothing was changed.\nFree some space on the disk, close programs that may be using them and open the app again.\n\n${dbFile}\n${backupsDir}`,
+    )
+    return 'quit'
+  }
   if (!found) {
     dialog.showErrorBox(
       'Home Budget',
@@ -54,13 +67,17 @@ export function recoverDamagedDatabase(dbFile: string, backupsDir: string, extra
   const [leftEl, leftEn] = kind === 'pre-restore'
     ? [' Έχει τα δεδομένα που είχατε πριν από μια επαναφορά.', ' It holds the data you had before a restore.']
     : ['', '']
+  const [blockedEl, blockedEn] = blocked
+    ? ['\n\nΈνα άλλο αντίγραφο δεν μπόρεσε να ελεγχθεί τώρα (γεμάτος δίσκος ή αρχείο σε χρήση). Για να το δοκιμάσετε πρώτα, επιλέξτε Έξοδος και ανοίξτε ξανά την εφαρμογή.',
+      '\n\nAnother backup could not be checked just now (disk full or file in use). To try it first, choose Quit and open the app again.']
+    : ['', '']
   const choice = dialog.showMessageBoxSync({
     type: 'error',
     title: 'Home Budget',
     message: 'Το αρχείο δεδομένων έχει καταστραφεί\nThe data file is damaged',
     detail:
-      `Υπάρχει αντίγραφο ασφαλείας από ${when}.${leftEl} Ό,τι γράφτηκε μετά δεν θα υπάρχει. Το κατεστραμμένο αρχείο κρατιέται.\n\n` +
-      `There is a backup from ${when}.${leftEn} Anything entered later will be missing. The damaged file is kept.`,
+      `Υπάρχει αντίγραφο ασφαλείας από ${when}.${leftEl} Ό,τι γράφτηκε μετά δεν θα υπάρχει. Το κατεστραμμένο αρχείο κρατιέται.${blockedEl}\n\n` +
+      `There is a backup from ${when}.${leftEn} Anything entered later will be missing. The damaged file is kept.${blockedEn}`,
     buttons: ['Επαναφορά · Restore', 'Έξοδος · Quit'],
     defaultId: 0,
     cancelId: 1,

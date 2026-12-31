@@ -8,7 +8,7 @@ import type { RestoreOutcome } from '../shared/backups'
 
 let prismaInstance: { $disconnect: () => Promise<void> } | null = null
 let mainWindowRef: BrowserWindow | null = null
-let endSession: (() => void) | null = null
+let endSession: (() => Promise<void>) | null = null
 let sqliteInstance: { pragma: (s: string) => unknown; close: () => void } | null = null
 
 /**
@@ -72,12 +72,32 @@ function showMigrationError(err: MigrationError, backups: string): void {
 // Windows shows toasts under this id (the installer's appId)
 if (process.platform === 'win32') app.setAppUserModelId('com.akondylis.homebudget')
 
+// Portable edition: refuse a read-only stick instead of losing writes. Before the lock below, which
+// needs to write there too and would close the app without a word.
+const canWrite = !isPortable() || isDataDirWritable(app.getPath('userData'))
+if (!canWrite) {
+  const dataDir = app.getPath('userData')
+  dialog.showErrorBox(
+    'Home Budget',
+    `Ο φάκελος δεδομένων είναι μόνο για ανάγνωση:\n${dataDir}\n\nΑντιγράψτε τον φάκελο HomeBudget σε μονάδα με δικαίωμα εγγραφής.\n\n` +
+    `The data folder is read-only:\n${dataDir}\n\nCopy the HomeBudget folder to a writable drive.`,
+  )
+  app.exit(1)
+}
+
 // One window per data folder: two running copies would write to the same database, and a restore
 // could swap the file under the other one. Opening the app again brings the first window forward.
-const firstInstance = app.requestSingleInstanceLock()
-if (!firstInstance) app.exit(0)
+const firstInstance = canWrite && app.requestSingleInstanceLock()
+if (canWrite && !firstInstance) app.exit(0)
+let reopening = false
 app.on('second-instance', () => {
-  if (!mainWindowRef || mainWindowRef.isDestroyed()) return
+  if (!mainWindowRef) return
+  if (mainWindowRef.isDestroyed()) {
+    // Opened again while the last backup is being written: start once that is done
+    if (!reopening) app.relaunch()
+    reopening = true
+    return
+  }
   if (mainWindowRef.isMinimized()) mainWindowRef.restore()
   mainWindowRef.show()
   mainWindowRef.focus()
@@ -85,28 +105,6 @@ app.on('second-instance', () => {
 
 app.whenReady().then(async () => {
   if (!firstInstance) return
-  // Portable edition: refuse a read-only stick instead of losing writes
-  if (isPortable()) {
-    const dataDir = app.getPath('userData')
-    if (!isDataDirWritable(dataDir)) {
-      dialog.showErrorBox(
-        'Home Budget',
-        `Ο φάκελος δεδομένων είναι μόνο για ανάγνωση:
-${dataDir}
-
-Αντιγράψτε τον φάκελο HomeBudget σε μονάδα με δικαίωμα εγγραφής.
-
-` +
-        `The data folder is read-only:
-${dataDir}
-
-Copy the HomeBudget folder to a writable drive.`,
-      )
-      app.exit(1)
-      return
-    }
-  }
-
   // A restore chosen in Settings, or offered now for a damaged file, before anything opens the database
   const { runMigrations, backupDir } = await import('./db/migrate')
   const { applyStagedRestore, migrateAfterRestore } = await import('./db/restore')
@@ -177,7 +175,7 @@ Copy the HomeBudget folder to a writable drive.`,
   mainWindow.once('ready-to-show', () => {
     mainWindow.show()
     startNotificationToasts(mainWindow)
-    beginBackupSession()
+    void beginBackupSession()
     endSession = endBackupSession
   })
 
@@ -223,7 +221,7 @@ app.on('will-quit', async event => {
   try {
     await prismaInstance?.$disconnect()
     if (sqliteInstance) {
-      endSession?.()
+      await endSession?.()
       // The portable edition uses DELETE journaling: there is no WAL to fold back
       if (!isPortable()) sqliteInstance.pragma('wal_checkpoint(TRUNCATE)')
       sqliteInstance.close()

@@ -4,6 +4,7 @@
  * that, so a failed or damaged copy never costs a good one.
  */
 import { chmodSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'fs'
+import { readdir, stat } from 'fs/promises'
 import { dirname, join } from 'path'
 import Database from 'better-sqlite3'
 import type { BackupKind } from '../../shared/backups'
@@ -54,6 +55,36 @@ export function listBackupFiles(dir: string): BackupFile[] {
     .sort((a, b) => b.at.getTime() - a.at.getTime() || a.name.localeCompare(b.name))
 }
 
+/** How long a folder may take to answer: a network folder that is offline can block for much longer */
+export const FOLDER_TIMEOUT_MS = 3000
+
+/** The answer, or `fallback` when it fails or takes too long */
+export async function answerWithin<T, F>(work: Promise<T>, fallback: F, ms = FOLDER_TIMEOUT_MS): Promise<T | F> {
+  let timer: NodeJS.Timeout | undefined
+  const late = new Promise<F>(resolve => { timer = setTimeout(() => resolve(fallback), ms) })
+  try {
+    return await Promise.race([work.catch(() => fallback), late])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/** False for a folder that is gone, unplugged or offline; never holds up the app */
+export const folderAnswers = (dir: string): Promise<boolean> => answerWithin(stat(dir).then(s => s.isDirectory()), false)
+
+/** listBackupFiles for a folder that may be offline; null when it does not answer */
+export function readBackupFolder(dir: string): Promise<BackupFile[] | null> {
+  const read = async () => {
+    const files = await Promise.all((await readdir(dir)).map(async name => {
+      const parsed = parseBackupName(name)
+      const info = parsed && await stat(join(dir, name)).catch(() => null)
+      return parsed && info ? [{ name, ...parsed, sizeBytes: info.size }] : []
+    }))
+    return files.flat()
+  }
+  return answerWithin(read(), null)
+}
+
 /** Automatic copies that are no longer needed (see KEEP_*); names of other kinds are ignored */
 export function expiredAutoCopies(names: string[]): string[] {
   const autos = names.filter(n => parseBackupName(n)?.kind === 'auto').sort().reverse()
@@ -95,6 +126,13 @@ export function integrityProblem(db: Database.Database): string | null {
 export function isDamagedError(err: unknown): boolean {
   const code = (err as { code?: unknown } | null)?.code
   return typeof code === 'string' && (code === 'SQLITE_NOTADB' || code.startsWith('SQLITE_CORRUPT'))
+}
+
+/** The copy could not be made or opened for now (disk full, file in use, no permission); says nothing about the backup itself */
+function isCopyProblem(err: unknown): boolean {
+  const code = (err as { code?: unknown } | null)?.code
+  if (typeof code !== 'string') return false
+  return /^SQLITE_(FULL|BUSY|READONLY|CANTOPEN|IOERR_WRITE)/.test(code) || (/^E[A-Z]+$/.test(code) && !['ENOENT', 'EIO', 'EISDIR'].includes(code))
 }
 
 /** True when an existing database file can't be read or is damaged. Other errors (locked, no permission) are thrown. */
@@ -187,7 +225,7 @@ const REQUIRED_TABLES = ['_prisma_migrations', 'AppSettings', 'Account', 'Transa
  * Copies a backup (or any database file) to `target` and checks it there, so the original is never
  * opened or changed. Changes left in a `-wal` beside it are folded in, and a write that was cut off (a
  * `-journal`, as on a stick pulled out) is undone. Returns its number of transactions.
- * Throws: 'BACKUP_UNREADABLE', 'BACKUP_NOT_HOME_BUDGET', 'BACKUP_NEWER_THAN_APP'
+ * Throws: 'BACKUP_UNREADABLE', 'BACKUP_CHECK_FAILED', 'BACKUP_NOT_HOME_BUDGET', 'BACKUP_NEWER_THAN_APP'
  */
 export function stageBackup(source: string, target: string, bundled: BundledMigration[]): number {
   let db: Database.Database | null = null
@@ -222,7 +260,7 @@ export function stageBackup(source: string, target: string, bundled: BundledMigr
     if (code === 'BACKUP_NOT_HOME_BUDGET') throw new Error('BACKUP_NOT_HOME_BUDGET')
     if (code === 'BACKUP_NEWER_THAN_APP') throw new Error('BACKUP_NEWER_THAN_APP')
     if (code !== 'BACKUP_UNREADABLE') console.error('[BACKUP] Not readable:', err)
-    throw new Error('BACKUP_UNREADABLE')
+    throw new Error(isCopyProblem(err) ? 'BACKUP_CHECK_FAILED' : 'BACKUP_UNREADABLE')
   }
 }
 

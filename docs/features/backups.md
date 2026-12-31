@@ -33,21 +33,27 @@ Everything stays on the PC and its drives, and the copies are **not encrypted** 
 - They live in `backups/` next to the database. Automatic ones and the user's own also go to the second folder.
 - **Writing:** `VACUUM INTO` a `.tmp` file (changes still in the WAL are included), `quick_check`, rename, and only then
   prune. A failed or damaged copy never costs a good one. Files with any other name are never touched.
-- The second folder is never created: a missing one is an unplugged drive. The bell mentions it after 7 days.
+- The second folder is never created: a missing one is an unplugged drive. The bell mentions it after 7 days. One that
+  does not answer within 3 seconds (an offline network folder) counts as away, so the app stays usable.
 - **Restore:** the file is copied and checked (sound, a Home Budget database, not from a newer version), left as
   `restore-staged.db`, and swapped in on the next start before anything opens the database. An older one is then brought up
   to date by the normal migrations. If a step fails, the migrations included, the original file is put back and the app
   opens with it.
 - **Any source works:** a read-only backup gives a writable copy, and a write cut off in the picked file (its `-journal`)
-  is undone in the copy. The source is never changed.
+  is undone in the copy. The source is never changed. If the listed copy is damaged or gone, the same one in the other
+  folder is used. A full disk or a file in use is told as such, not as a damaged backup.
 - When the current data can't be copied first (damaged file, full disk), the replaced file itself stays in the data folder
   as `home-budget.replaced-<time>.db`. A file found damaged at start is always kept this way, even when it could be copied.
 - **Settings are in `backup-settings.json`** next to the database, not in it, so a restore does not bring old ones back.
-- **One window at a time:** opening the app again brings the first window forward (`requestSingleInstanceLock`). Two
-  copies on the same data could swap the file under each other.
+  A file that can't be read for a moment is left alone, never replaced by defaults; what can't be saved is remembered
+  until the app closes.
+- **One window at a time:** opening the app again brings the first window forward, or starts it again once the last
+  backup is written (`requestSingleInstanceLock`). Two copies on the same data could swap the file under each other.
 
 **Limits**
 - Theme, zoom and other per-PC preferences (localStorage) are not included.
+- While the second folder is a network folder that is offline, the closed app stays in the background until Windows gives
+  up on it (about 20 seconds). The copy next to the data is already made; opening the app again waits for that.
 - Two households, or an installed and a portable copy, should not share a second folder: the keep rule counts them as one.
 - With `npm run dev`, a restore restarts Electron without the dev server; start it again by hand.
 
@@ -75,10 +81,10 @@ The renderer sends ids, never paths. Ids: `local:<file>`, `extra:<file>`, `file:
 | `backup:clearFolder` | — → — | — |
 | `backup:openFolder` | `local \| extra` → — | `INVALID_INPUT`, `BACKUP_FOLDER_MISSING` |
 | `backup:pickFile` | `{ title, filterName }` → `PickedBackup \| null` | — |
-| `backup:preview` | `id` → `BackupPreview` | `BACKUP_NOT_FOUND`, `BACKUP_UNREADABLE`, `BACKUP_NOT_HOME_BUDGET`, `BACKUP_NEWER_THAN_APP` |
+| `backup:preview` | `id` → `BackupPreview` | `BACKUP_NOT_FOUND`, `BACKUP_UNREADABLE`, `BACKUP_CHECK_FAILED`, `BACKUP_NOT_HOME_BUDGET`, `BACKUP_NEWER_THAN_APP` |
 | `backup:restore` | `id` → — (restarts) | as preview |
 
 ## Tests
 
 `src/main/__tests__/backup-files.test.ts` (keep rule, WAL, damaged and read-only files, cut-off writes, staging, swap and undo),
-`backup-services.test.ts` (sessions, second folder, ids, recovery at start, bell), `src/renderer/src/lib/backups.test.ts`.
+`backup-services.test.ts` (sessions, second folder, locked settings, full disk, ids, recovery at start, bell), `src/renderer/src/lib/backups.test.ts`.

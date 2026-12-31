@@ -470,6 +470,7 @@
     "BACKUP_FOLDER_MISSING": "The folder did not open. It may not exist yet, or its drive is away.",
     "BACKUP_NOT_FOUND": "This backup is no longer there.",
     "BACKUP_UNREADABLE": "The file can't be read or is damaged. Try another backup.",
+    "BACKUP_CHECK_FAILED": "The backup could not be checked. Free some space on the disk, close programs that may be using the file and try again.",
     "BACKUP_NOT_HOME_BUDGET": "This file is not a Home Budget backup.",
     "BACKUP_NEWER_THAN_APP": "The backup was made by a newer version. Install the latest version to restore it."
   },
