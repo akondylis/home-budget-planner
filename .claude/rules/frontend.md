@@ -44,7 +44,7 @@ Search `components/ui`, `hooks/`, `lib/` and `assets/index.css` first; extend wi
 
 ## Money in the UI
 
-- Amounts are integer cents end to end. Display with `<Money cents={…} />` (plain) or `<Money tone="auto" />` (pill); parse inputs with `parseMoney()`; never `toFixed`, never float maths
+- Amounts are integer cents end to end. Display with `<Money cents={…} />` (plain) or `<Money tone="auto" signed />` (income green with +, spending plain); parse inputs with `parseMoney()`; never `toFixed`, never float maths
 - Amount columns are right-aligned with `tabular-nums` (the `.money` class does this)
 - Income/expense is never colour alone: sign (+/−), label or icon go with the colour
 

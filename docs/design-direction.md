@@ -28,7 +28,9 @@ The sidebar follows the household's questions, not the data model (`NAV_GROUPS` 
 4. **Banners**, most urgent first, then the content.
 
 - Every page is `.page` (1152px), so titles do not move while navigating; the Budget year grid may be wider. Reading
-  and form pages (Settings, Categories) keep a `max-w-3xl` column on the same left edge.
+  and form pages (Categories) keep a `max-w-3xl` column on the same left edge.
+- Settings has a menu of sections on the left (Household · App · System) and shows one at a time (decided 2026-12-31);
+  a link from elsewhere opens the section it means.
 - Months and years move only through `PeriodSwitcher` (`MonthSwitcher`, `YearSwitcher`).
 
 | Page | First figure |
@@ -37,6 +39,16 @@ The sidebar follows the household's questions, not the data model (`NAV_GROUPS` 
 | Subscriptions & bills | Due in the next 30 days |
 | Debts & loans | We owe |
 | Projections | Balance at the end of the period |
+| Reports | The report's total: spending or income, net, or the closing balance |
+
+Transactions has no summary card: its answer is the list, so the totals sit in the context line and the rows start higher.
+
+**Filters:** more than two go behind **Filters (n)**, and each one in use shows as a removable chip.
+
+**Archiving** always uses the `archive` icon; the lock means private.
+
+**Colour of amounts** (decided 2026-12-31): spending is plain text with −, income green with +; red is only for going over
+a plan or a negative balance.
 
 ## 3. Sizes
 
@@ -67,5 +79,4 @@ name it has, because category names are the household's own data.
 
 ## Status
 
-Applied to the shell, the page frame, the summary cards and Overview. Transactions still uses `StatTile`; its page, and the
-content of Budget, Reports and Settings, are proposed in the [roadmap](roadmap.md) (#23).
+Applied everywhere (2026-12-31) except inside the Budget year view, queued in the [roadmap](roadmap.md) (#24).

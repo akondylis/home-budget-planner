@@ -51,7 +51,7 @@ src/renderer/
     components/shell/        TitleBar, Sidebar, icons
     hooks/                   useThemeSync, useSidebarResize
     lib/                     nav-items, ui-actions, transitions, date-format, ipc-errors
-    pages/                   OverviewScreen (live month: tiles, banners, setup, upcoming bills), RecurringScreen, SettingsScreen, PlannedScreen (placeholder for unbuilt areas)
+    pages/                   OverviewScreen (live month: tiles, banners, setup, upcoming bills), RecurringScreen, SettingsScreen (section menu, `lib/settings-sections.ts`; sections in `components/settings/`), PlannedScreen (placeholder for unbuilt areas)
     store/ui.ts              Theme, sidebar, folded cards, tour seen (persisted); palette, tour step (session)
     i18n/                    el.json, en.json
 prisma/
@@ -86,7 +86,7 @@ badge or modal styles.
   (`--c-success|danger|warning|neutral|info-{bg,fg}`, `--c-surface-hover`, `--c-surface-input`,
   `--c-chart-income|expense`) and flip under `.dark`.
 - **Components**: `Button` (primary/secondary/ghost/danger/success/warning/finalize, `loading`), `IconButton`,
-  `Badge`/`StatusBadge` (payment status)/`DraftBadge`, `Money`, `StatTile`, `SummaryCard`, `Toolbar`, `PeriodSwitcher`,
+  `Badge`/`StatusBadge` (payment status)/`DraftBadge`, `Money`, `SummaryCard`, `Toolbar`, `PeriodSwitcher`,
   `Modal` (Escape, focus trap), `ConfirmDialog`, `DiscardDialog` (through `hooks/useCloseGuard.ts`),
   `Field`/`Input`/`Select`/`Textarea`, `PageHeader`, `ListCard`/`ListHeader`/`ListRow`/`RowTitle`/`MetaLine`/`SortHeader`,
   `TABLE_ROW`, `TableScroller` (fixed layout, `stickyHead`)/`TruncCell`, `CollapsibleCard`, `CopyButton`, `Pagination`, `Segmented`, `Popover`, `SelectMenu`,
