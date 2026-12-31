@@ -1,11 +1,13 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../shell/icons'
 import { ActionMenu, Badge, ListCard, Money, cx } from '../ui'
 import { PlannedCell } from './PlannedCell'
 import { formatMoney } from '../../../../shared/money'
 import { isOutgoing, type BudgetYear, type YearCategoryRow, type YearGroupRow } from '../../../../shared/budget'
-import { CATEGORY_TYPES, type CategoryType } from '../../../../shared/ledger'
+import type { CategoryType } from '../../../../shared/ledger'
 import { shortMonthLabel } from '../../lib/budget'
+import { yearSections, type YearSection } from '../../lib/budget-rows'
 import { monthLabel } from '../../lib/budget-worksheet'
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i)
@@ -19,6 +21,10 @@ export interface YearPlanGridProps {
   data: BudgetYear
   /** Index of this month when the year is the current one, else null */
   currentIndex: number | null
+  /** Rows changed since the year was picked; they stay in sight whatever they hold */
+  kept: ReadonlySet<string>
+  /** A blank start: nothing is folded as empty */
+  unfoldAll: boolean
   onSetPlanned: (monthIndex: number, categoryId: string, cents: number) => Promise<void>
   /** Opens that month in Month view */
   onOpenMonth: (monthIndex: number) => void
@@ -33,17 +39,43 @@ export interface YearPlanGridProps {
 /** 12 months of plans per category, edited in place, with what was spent under each past month */
 export function YearPlanGrid(props: YearPlanGridProps) {
   const { t } = useTranslation()
-  const sections = CATEGORY_TYPES
-    .map(type => ({ type, groups: props.data.groups.filter(g => g.type === type) }))
-    .filter(s => s.groups.length > 0)
+  const { currentIndex, unfoldAll } = props
+  const scroller = useRef<HTMLDivElement>(null)
+  const [emptyShown, setEmptyShown] = useState<ReadonlySet<CategoryType>>(new Set())
+  const sections = yearSections(props.data.groups, {
+    kept: props.kept,
+    title: type => t(`categories.type.${type}`),
+    showEmpty: type => unfoldAll || emptyShown.has(type),
+  })
+
+  // Opens on this month, with the one before it in sight; another year starts at January
+  useLayoutEffect(() => {
+    const box = scroller.current
+    const month = box?.querySelector<HTMLElement>('th[data-current-month]')
+    const name = box?.querySelector<HTMLElement>('th')
+    if (box && month && name) box.scrollLeft = month.offsetLeft - name.offsetWidth - month.offsetWidth
+  }, [currentIndex])
+
+  function toggleEmpty(type: CategoryType) {
+    const next = new Set(emptyShown)
+    if (!next.delete(type)) next.add(type)
+    setEmptyShown(next)
+  }
 
   return (
     <ListCard className="overflow-hidden">
-      <div className="overflow-x-auto">
+      {/* Scroll padding: a focused cell never lands under the sticky columns */}
+      <div ref={scroller} className="overflow-x-auto scroll-pl-60 scroll-pr-32">
         <table className="w-full border-separate border-spacing-0 text-sm">
           <caption className="sr-only">{t('budget.year_grid_caption', { year: props.data.year })}</caption>
-          {sections.map(({ type, groups }) => (
-            <TypeSection key={type} type={type} groups={groups} {...props} />
+          {sections.map(section => (
+            <TypeSection
+              key={section.type}
+              section={section}
+              emptyShown={emptyShown.has(section.type)}
+              onToggleEmpty={unfoldAll ? undefined : () => toggleEmpty(section.type)}
+              {...props}
+            />
           ))}
         </table>
       </div>
@@ -51,11 +83,15 @@ export function YearPlanGrid(props: YearPlanGridProps) {
   )
 }
 
-function TypeSection({ type, groups, ...props }: { type: CategoryType; groups: YearGroupRow[] } & YearPlanGridProps) {
+function TypeSection({ section, emptyShown, onToggleEmpty, ...props }: {
+  section: YearSection
+  emptyShown: boolean
+  /** Left out when nothing is folded */
+  onToggleEmpty?: () => void
+} & YearPlanGridProps) {
   const { t, i18n } = useTranslation()
+  const { type, plannedCents: planned, actualCents: actual, emptyCount } = section
   const income = !isOutgoing(type)
-  const planned = groups.reduce((sum, g) => sum + g.plannedCents, 0)
-  const actual = groups.reduce((sum, g) => sum + g.actualCents, 0)
   const current = (i: number) => i === props.currentIndex && 'bg-accent/5'
 
   return (
@@ -63,6 +99,7 @@ function TypeSection({ type, groups, ...props }: { type: CategoryType; groups: Y
       <tr className="bg-surface">
         <th scope="col" className={cx(NAME_CELL, 'h-11 border-b border-line align-bottom pb-2')}>
           <div className="text-sm font-semibold text-fg">{t(`categories.type.${type}`)}</div>
+          {section.soleGroupName && <div className="truncate text-xs font-normal text-fg-muted" title={section.soleGroupName}>{section.soleGroupName}</div>}
           <div className="text-xs font-normal text-gray-500">
             {t(income ? 'budget.section_income' : 'budget.section_summary', {
               planned: formatMoney(planned),
@@ -71,7 +108,7 @@ function TypeSection({ type, groups, ...props }: { type: CategoryType; groups: Y
           </div>
         </th>
         {MONTHS.map(i => (
-          <th key={i} scope="col" className={cx(MONTH_CELL, 'border-b border-line pb-2 align-bottom', current(i))}>
+          <th key={i} scope="col" data-current-month={i === props.currentIndex || undefined} className={cx(MONTH_CELL, 'border-b border-line pb-2 align-bottom', current(i))}>
             <button
               type="button"
               onClick={() => props.onOpenMonth(i)}
@@ -80,27 +117,49 @@ function TypeSection({ type, groups, ...props }: { type: CategoryType; groups: Y
             >
               {shortMonthLabel(i, i18n.language)}
             </button>
+            <div className="h-4 px-1 text-right text-xs font-semibold text-fg">
+              {section.monthsPlannedCents[i] > 0 && <Money cents={section.monthsPlannedCents[i]} />}
+            </div>
           </th>
         ))}
         <th scope="col" className={cx(YEAR_CELL, 'border-b border-line pb-2 align-bottom text-xs font-semibold uppercase tracking-wide text-fg-muted')}>
-          {t('budget.year_col_total')}
+          <div className="py-0.5">{t('budget.year_col_total')}</div>
+          <div className="h-4 normal-case tracking-normal text-fg"><Money cents={planned} /></div>
         </th>
       </tr>
-      {groups.map(g => (
-        <GroupRows key={g.id} group={g} income={income} current={current} {...props} />
+      {section.groups.map(({ group, rows }) => (
+        <GroupRows key={group.id} group={group} rows={rows} heading={section.showGroups} income={income} current={current} {...props} />
       ))}
+      {onToggleEmpty && emptyCount > 0 && (
+        <tr className="bg-surface">
+          <td colSpan={MONTHS.length + 2} className="border-b border-line/60 p-0">
+            <button
+              type="button"
+              aria-expanded={emptyShown}
+              onClick={onToggleEmpty}
+              className="sticky left-0 flex h-10 items-center gap-2 px-3 text-left text-xs text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500/50"
+            >
+              <Icon name="chevron-down" size={14} className={cx('shrink-0 transition-transform', !emptyShown && '-rotate-90')} />
+              {t(emptyShown ? 'budget.empty_hide' : 'budget.empty_show', { count: emptyCount })}
+            </button>
+          </td>
+        </tr>
+      )}
     </tbody>
   )
 }
 
-function GroupRows({ group, income, current, ...props }: {
+function GroupRows({ group, rows, heading, income, current, ...props }: {
   group: YearGroupRow
+  rows: YearCategoryRow[]
+  /** Sub-header with the group's sums; a type with one group has them in its own header */
+  heading: boolean
   income: boolean
   current: (i: number) => string | false
 } & YearPlanGridProps) {
   return (
     <>
-      <tr className="bg-surface-2 text-xs font-semibold text-fg-muted">
+      {heading && <tr className="bg-surface-2 text-xs font-semibold text-fg-muted">
         <th scope="rowgroup" className={cx(NAME_CELL, 'h-8 border-b border-line/60')}>
           <span className="block truncate" title={group.name}>{group.name}</span>
         </th>
@@ -110,8 +169,8 @@ function GroupRows({ group, income, current, ...props }: {
           </td>
         ))}
         <td className={cx(YEAR_CELL, 'border-b border-line/60')}><Money cents={group.plannedCents} /></td>
-      </tr>
-      {group.categories.map(c => (
+      </tr>}
+      {rows.map(c => (
         <CategoryRow key={c.id} row={c} income={income} current={current} {...props} />
       ))}
     </>

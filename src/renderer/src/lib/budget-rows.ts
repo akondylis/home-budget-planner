@@ -2,7 +2,7 @@
 // and the "Over the plan" filter. Pure, so the table stays presentational and these are unit-tested.
 
 import { CATEGORY_TYPES, type CategoryType } from '../../../shared/ledger'
-import { isOutgoing, type BudgetCategoryRow, type BudgetGroupRow } from '../../../shared/budget'
+import { isOutgoing, type BudgetCategoryRow, type BudgetGroupRow, type YearCategoryRow, type YearGroupRow } from '../../../shared/budget'
 import { sumMoney } from '../../../shared/money'
 
 export type BudgetFilter = 'all' | 'over'
@@ -24,15 +24,17 @@ export function countOverPlan(groups: BudgetGroupRow[]): number {
   return groups.reduce((n, g) => n + g.categories.filter(c => isOverPlan(g.type, c)).length, 0)
 }
 
+/** The same over a whole year: no month with a plan or money moved, nothing carried in, no bills to suggest from */
+export const isEmptyYearRow = (c: YearCategoryRow) =>
+  c.carryInCents === 0 && c.suggestedCents === 0 && c.months.every(m => m.plannedCents === 0 && m.actualCents === 0)
+
 export interface BudgetSection {
   type: CategoryType
   /** Sums of the whole section, folded and filtered categories included */
   plannedCents: number
   availableCents: number
   actualCents: number
-  /** The only group's name, when it says more than the section title */
   soleGroupName: string | null
-  /** More than one group: each gets its own sub-header */
   showGroups: boolean
   /** Groups with at least one row to show */
   groups: { group: BudgetGroupRow; rows: BudgetCategoryRow[] }[]
@@ -49,6 +51,12 @@ export interface BudgetSectionsOptions {
   /** Whether a section's empty categories are unfolded */
   showEmpty: (type: CategoryType) => boolean
 }
+
+/** Several groups each get a sub-header; a single one is only named, when it says more than the section title */
+const groupNaming = (own: { name: string }[], title: string) => ({
+  showGroups: own.length > 1,
+  soleGroupName: own.length === 1 && own[0].name !== title ? own[0].name : null,
+})
 
 /** One section per category type (Income first), with the rows to show in their usual order */
 export function budgetSections(groups: BudgetGroupRow[], { filter, kept, title, showEmpty }: BudgetSectionsOptions): BudgetSection[] {
@@ -67,9 +75,40 @@ export function budgetSections(groups: BudgetGroupRow[], { filter, kept, title, 
       plannedCents: sumMoney(own.map(g => g.plannedCents)),
       availableCents: sumMoney(own.map(g => g.availableCents)),
       actualCents: sumMoney(own.map(g => g.actualCents)),
-      soleGroupName: own.length === 1 && own[0].name !== title(type) ? own[0].name : null,
-      showGroups: own.length > 1,
+      ...groupNaming(own, title(type)),
       groups: shown,
+      emptyCount: own.reduce((n, g) => n + g.categories.filter(isEmpty).length, 0),
+    }]
+  })
+}
+
+export interface YearSection {
+  type: CategoryType
+  /** Planned over the whole section, January … December */
+  monthsPlannedCents: number[]
+  plannedCents: number
+  actualCents: number
+  soleGroupName: string | null
+  showGroups: boolean
+  groups: { group: YearGroupRow; rows: YearCategoryRow[] }[]
+  emptyCount: number
+}
+
+/** The year grid's sections: empty categories fold as in the month */
+export function yearSections(groups: YearGroupRow[], { kept, title, showEmpty }: Omit<BudgetSectionsOptions, 'filter'>): YearSection[] {
+  return CATEGORY_TYPES.flatMap(type => {
+    const own = groups.filter(g => g.type === type)
+    if (own.length === 0) return []
+    const isEmpty = (c: YearCategoryRow) => isEmptyYearRow(c) && !kept.has(c.id)
+    return [{
+      type,
+      monthsPlannedCents: Array.from({ length: 12 }, (_, i) => sumMoney(own.map(g => g.months[i].plannedCents))),
+      plannedCents: sumMoney(own.map(g => g.plannedCents)),
+      actualCents: sumMoney(own.map(g => g.actualCents)),
+      ...groupNaming(own, title(type)),
+      groups: own
+        .map(group => ({ group, rows: group.categories.filter(c => showEmpty(type) || !isEmpty(c)) }))
+        .filter(g => g.rows.length > 0),
       emptyCount: own.reduce((n, g) => n + g.categories.filter(isEmpty).length, 0),
     }]
   })

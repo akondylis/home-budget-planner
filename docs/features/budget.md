@@ -45,12 +45,13 @@ whole year*); the year is remembered, PageUp / PageDown move a year.
 
 - **Summary:** **Left so far** first (planned in the months so far plus carry into January, minus what was spent),
   **Left to budget** for the year, and expected income for the year (received so far).
-- **Plan** (decided 2026-10-30: edited in place): one card, each type with its own month header row, group sums,
-  then a row per category with Jan…Dec as Planned cells (same rules as the month: Enter saves and moves down the
+- **Plan** (decided 2026-10-30: edited in place): one card, each type with its own month header row and its sums under
+  the month names, group sums only when a type has several groups, then a row per category with Jan…Dec as Planned cells (same rules as the month: Enter saves and moves down the
   column, Esc puts back, ↑/↓ by category, ←/→ along the row at the edge of the text) and a sticky **Year** total.
   Under a month that has started: what was spent, red with a warning icon when over that month's plan + carry; a
-  click opens the log on that month and category. A month header opens the month. The months scroll sideways inside
-  the card only; name and Year stay put.
+  click opens the log on that month and category. A month header opens the month. The months scroll sideways inside the card only; name and Year stay
+  put. This year opens on the current month, with the one before it in sight; another year opens on January. Empty
+  categories fold as in the month, and a row changed in this year stays in sight.
 - **Fills** write only empty lines, from this month to December (all 12 months for another year): *Fill empty
   months from the plan of {latest planned month}*, *… from bills*, and on a row *Fill the empty months with €x* (the
   latest amount planned that year, else the bills' monthly cost). The empty year offers the same as its first button.

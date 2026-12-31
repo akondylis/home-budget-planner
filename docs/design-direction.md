@@ -79,4 +79,4 @@ name it has, because category names are the household's own data.
 
 ## Status
 
-Applied everywhere (2026-12-31) except inside the Budget year view, queued in the [roadmap](roadmap.md) (#24).
+Applied everywhere (2026-12-31).

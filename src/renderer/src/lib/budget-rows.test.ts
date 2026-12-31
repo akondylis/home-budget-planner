@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { budgetGroup, budgetRow, type BudgetCategoryRow } from '../../../shared/budget'
+import { budgetGroup, budgetRow, yearGroup, yearRow, type BudgetCategoryRow } from '../../../shared/budget'
 import type { CategoryType } from '../../../shared/ledger'
-import { budgetSections, countOverPlan, isEmptyRow, isOverPlan, isUnplanned, type BudgetSectionsOptions } from './budget-rows'
+import { budgetSections, countOverPlan, isEmptyRow, isEmptyYearRow, isOverPlan, isUnplanned, yearSections, type BudgetSectionsOptions } from './budget-rows'
 
 const row = (id: string, planned = 0, actual = 0, extra: Partial<BudgetCategoryRow> = {}) =>
   budgetRow({
@@ -74,5 +74,41 @@ describe('budgetSections', () => {
 
   it('should sum the whole section whatever is shown', () => {
     expect(budgetSections([food, home], options({ filter: 'over' }))[0]).toMatchObject({ plannedCents: 150, availableCents: 150, actualCents: 170 })
+  })
+})
+
+describe('yearSections', () => {
+  const months = (at: Record<number, number>) => Array.from({ length: 12 }, (_, i) => at[i] ?? 0)
+  const cat = (id: string, planned: Record<number, number> = {}, actual: Record<number, number> = {}, extra = {}) =>
+    yearRow({
+      id, name: id, icon: null, archived: false, carryOver: false, carries: false, carryInCents: 0, planned: months(planned), actual: months(actual),
+      thisYearCents: 0, lastYearCents: 0, lastYearFullCents: 0, suggestedCents: 0, ...extra,
+    }, 12)
+  const yGroup = (id: string, type: CategoryType, categories: ReturnType<typeof cat>[]) => yearGroup({ id, name: id, type, icon: null, categories })
+  const opts = (over: Partial<BudgetSectionsOptions> = {}) => ({ kept: new Set<string>(), title: (type: CategoryType) => type as string, showEmpty: () => false, ...over })
+  const food = yGroup('Food', 'EXPENSE', [cat('groceries', { 0: 100, 11: 300 }), cat('snacks')])
+  const home = yGroup('Home', 'EXPENSE', [cat('repairs', { 11: 50 })])
+
+  it('should call a row empty only when no month has anything, even when its rows cancel out', () => {
+    expect(isEmptyYearRow(cat('a'))).toBe(true)
+    expect(isEmptyYearRow(cat('a', {}, { 2: 500, 3: -500 }))).toBe(false)
+    expect(isEmptyYearRow(cat('a', {}, {}, { suggestedCents: 1 }))).toBe(false)
+    expect(isEmptyYearRow(cat('a', {}, {}, { carryInCents: 1 }))).toBe(false)
+  })
+
+  it('should fold empty rows, keep changed ones and unfold on request', () => {
+    const shown = (o = {}) => yearSections([food], opts(o))[0].groups.flatMap(g => g.rows.map(r => r.id))
+    expect(shown()).toEqual(['groceries'])
+    expect(yearSections([food], opts())[0].emptyCount).toBe(1)
+    expect(shown({ kept: new Set(['snacks']) })).toEqual(['groceries', 'snacks'])
+    expect(shown({ showEmpty: () => true })).toEqual(['groceries', 'snacks'])
+  })
+
+  it('should sum the section per month and head groups only when there are several', () => {
+    const [both] = yearSections([food, home], opts())
+    expect(both.monthsPlannedCents[11]).toBe(350)
+    expect(both.plannedCents).toBe(450)
+    expect(both.showGroups).toBe(true)
+    expect(yearSections([food], opts())[0]).toMatchObject({ showGroups: false, soleGroupName: 'Food' })
   })
 })

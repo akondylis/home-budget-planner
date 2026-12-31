@@ -53,6 +53,8 @@ export function BudgetViewToggle() {
 
 type YearTab = 'plan' | 'compare'
 
+const NO_ROWS: ReadonlySet<string> = new Set()
+
 /** The year: 12 months of plans per category, and this year against last */
 export function YearView({ onShowTransactions, onShowCategoryTransactions, onManageCategories }: BudgetScreenProps) {
   const { t, i18n } = useTranslation()
@@ -67,6 +69,8 @@ export function YearView({ onShowTransactions, onShowCategoryTransactions, onMan
   const [printing, setPrinting] = useState(false)
   // "Start blank" shows the empty grid for this year only
   const [blankYear, setBlankYear] = useState<number | null>(null)
+  // Rows changed in this year: they stay in sight, so the focus is never lost
+  const [changed, setChanged] = useState<ReadonlySet<string>>(NO_ROWS)
   const thisMonth = currentMonth()
   const thisYear = Number(thisMonth.slice(0, 4))
   const month = (m: string) => monthLabel(monthDate(m), i18n.language)
@@ -79,6 +83,7 @@ export function YearView({ onShowTransactions, onShowCategoryTransactions, onMan
   useEffect(() => {
     setNotice(null)
     setError(null)
+    setChanged(NO_ROWS)
   }, [year])
 
   // PageUp / PageDown move years, unless typing or a dialog is open
@@ -112,6 +117,8 @@ export function YearView({ onShowTransactions, onShowCategoryTransactions, onMan
       setBusy(null)
     }
   }
+
+  const keep = (categoryId: string) => setChanged(ids => new Set(ids).add(categoryId))
 
   const openMonth = (i: number) => {
     const store = useBudgetStore.getState()
@@ -255,15 +262,25 @@ export function YearView({ onShowTransactions, onShowCategoryTransactions, onMan
                 <YearPlanGrid
                   data={data}
                   currentIndex={year === thisYear ? Number(thisMonth.slice(5)) - 1 : null}
-                  onSetPlanned={(i, categoryId, cents) => useBudgetStore.getState().setYearPlanned(i, categoryId, cents)}
+                  kept={changed}
+                  unfoldAll={blankYear === year}
+                  onSetPlanned={(i, categoryId, cents) => {
+                    keep(categoryId)
+                    return useBudgetStore.getState().setYearPlanned(i, categoryId, cents)
+                  }}
                   onOpenMonth={openMonth}
                   onShowMonthTransactions={(i, categoryId) => onShowTransactions(`${year}-${String(i + 1).padStart(2, '0')}`, categoryId)}
                   onShowTransactions={onShowCategoryTransactions}
-                  onFillRow={(categoryId, cents) => void fill(`row-${categoryId}`, { source: 'AMOUNT', categoryId, cents })}
-                  onSetCarryOver={(categoryId, carryOver) =>
+                  onFillRow={(categoryId, cents) => {
+                    keep(categoryId)
+                    void fill(`row-${categoryId}`, { source: 'AMOUNT', categoryId, cents })
+                  }}
+                  onSetCarryOver={(categoryId, carryOver) => {
+                    keep(categoryId)
                     void useBudgetStore.getState().setCarryOver(categoryId, carryOver)
                       .then(() => useBudgetStore.getState().loadYear())
-                      .catch(err => setError(ipcErrorMessage(err, t)))}
+                      .catch(err => setError(ipcErrorMessage(err, t)))
+                  }}
                 />
               )}
             </>
