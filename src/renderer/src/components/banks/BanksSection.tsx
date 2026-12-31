@@ -7,9 +7,6 @@ import { useLedgerStore } from '../../store/ledger'
 import { ipcErrorMessage } from '../../lib/ipc-errors'
 import type { InstitutionSummary } from '../../../../shared/ledger'
 
-/** Anchor the Ctrl+K "Manage banks" command scrolls to */
-export const BANKS_SECTION_ID = 'settings-banks'
-
 /** Settings → Banks: the banks and meal-card issuers offered for accounts; add, rename, reorder, archive */
 export function BanksSection() {
   const { t } = useTranslation()
@@ -42,7 +39,7 @@ export function BanksSection() {
   }
 
   return (
-    <section id={BANKS_SECTION_ID} aria-label={t('settings.banks')} className="scroll-mt-4">
+    <section aria-label={t('settings.banks')}>
       <ListCard className="p-6">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
@@ -78,7 +75,7 @@ export function BanksSection() {
                   disabled={busy || index === active.length - 1}
                 />
                 <IconButton icon="pencil" size="sm" label={t('banks.edit', { name: b.name })} onClick={() => setEditing(b)} />
-                <IconButton icon="lock" size="sm" label={t('banks.archive', { name: b.name })} onClick={() => setArchiving(b)} />
+                <IconButton icon="archive" size="sm" label={t('banks.archive', { name: b.name })} onClick={() => setArchiving(b)} />
               </li>
             ))}
           </ul>
@@ -120,7 +117,7 @@ export function BanksSection() {
             title={t('banks.archive_title', { name: archiving.name })}
             message={t('banks.archive_message')}
             confirmLabel={t('banks.archive_confirm')}
-            confirmIcon="lock"
+            confirmIcon="archive"
             loading={busy}
             onConfirm={() => void run(() => window.api.archiveInstitution(archiving.id))}
             onCancel={() => setArchiving(null)}

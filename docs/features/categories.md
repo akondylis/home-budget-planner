@@ -6,7 +6,7 @@ the right category — fix a wrong merchant rule in seconds instead of re-sortin
 
 ## UX
 
-- **Entry points:** **Manage categories** (ghost, `tag`) in the Transactions header; Settings › **Categories**;
+- **Entry points:** **Manage categories** (ghost, `tag`) in the Transactions header; Settings › **Categories & rules**;
   `Ctrl+K` › "Categories" or "Merchant rules". The page is not in the sidebar (Transactions stays highlighted); the
   back button returns to the page it came from, with the log's filter intact.
 - **Tabs:** **Categories · Merchant rules** (`Segmented`); each tab has one primary button.

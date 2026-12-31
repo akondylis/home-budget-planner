@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { Banner, Button, MetaLine, PageHeader, Segmented, Spinner } from '../components/ui'
+import { Banner, Button, MetaLine, PageHeader, Spinner } from '../components/ui'
 import { BudgetEmptyState } from '../components/budget/BudgetEmptyState'
 import { PeriodBar } from '../components/reports/PeriodBar'
 import { BalanceTab, CategoryTab, MemberTab, TrendTab, type ReportRowsFilter } from '../components/reports/ReportTabs'
+import { ReportSummary } from '../components/reports/ReportSummary'
 import { ReportPreviewModal } from '../components/pdf/ReportPreviewModal'
-import { REPORT_TABS, activeRange, useReportsStore, type ReportData, type ReportTab } from '../store/reports'
+import { activeRange, useReportsStore, type ReportData } from '../store/reports'
 import { useLedgerStore } from '../store/ledger'
 import { periodLabel, reportCsv, reportDocument, reportFileName, reportTables } from '../lib/report-documents'
 import { ipcErrorMessage } from '../lib/ipc-errors'
@@ -73,14 +74,6 @@ export function ReportsScreen({ onOpenRows }: ReportsScreenProps) {
       />
 
       <PeriodBar showCompare={tab === 'category' || tab === 'member'} />
-      <div className="mb-4">
-        <Segmented<ReportTab>
-          label={t('reports.tabs_label')}
-          value={tab}
-          options={REPORT_TABS.map(id => ({ value: id, label: t(`reports.tab_${id}`) }))}
-          onChange={id => useReportsStore.getState().setTab(id)}
-        />
-      </div>
 
       {saved && (
         <Banner tone="success" className="mb-4" action={<Button size="sm" icon="external-link" onClick={() => void openSaved()}>{t('reports.open_file')}</Button>}>
@@ -91,20 +84,9 @@ export function ReportsScreen({ onOpenRows }: ReportsScreenProps) {
       {error ? <Banner tone="warning" className="mb-4">{ipcErrorMessage(error, t)}</Banner> : null}
       {!ready && !error && <div className="flex justify-center py-12"><Spinner /></div>}
 
-      {ready && (empty ? (
-        <BudgetEmptyState
-          title={t('reports.empty_title')}
-          body={t('reports.empty_body', { period: periodLabel(range) })}
-          actions={
-            <>
-              <Button variant="primary" onClick={() => useReportsStore.getState().setPreset('THIS_YEAR')}>{t('reports.preset_THIS_YEAR')}</Button>
-              <Button onClick={() => useReportsStore.getState().setPreset('LAST_12')}>{t('reports.preset_LAST_12')}</Button>
-            </>
-          }
-        />
-      ) : (
-        <ReportBody data={data} onOpen={onOpenRows} />
-      ))}
+      {ready && !empty && <ReportSummary data={data} />}
+      {/* By category keeps its card when empty: Spending | Income is on it, and may be the way out */}
+      {ready && (empty && data.tab !== 'category' ? <NothingBooked data={data} /> : <ReportBody data={data} onOpen={onOpenRows} />)}
 
       {printing && ready && <ReportPrintModal data={data} onClose={() => setPrinting(false)} />}
     </div>
@@ -121,9 +103,29 @@ function isEmpty(data: ReportData): boolean {
   }
 }
 
+/** No rows: what was looked for, and longer periods to try */
+function NothingBooked({ data }: { data: ReportData }) {
+  const { t } = useTranslation()
+  const period = periodLabel(data.report.range)
+  const direction = data.tab === 'category' ? data.report.direction : null
+  return (
+    <BudgetEmptyState
+      bare={direction !== null}
+      title={t(direction ? `reports.empty_title_${direction}` : 'reports.empty_title')}
+      body={t(direction ? `reports.empty_body_${direction}` : 'reports.empty_body', { period })}
+      actions={
+        <>
+          <Button variant="primary" onClick={() => useReportsStore.getState().setPreset('THIS_YEAR')}>{t('reports.preset_THIS_YEAR')}</Button>
+          <Button onClick={() => useReportsStore.getState().setPreset('LAST_12')}>{t('reports.preset_LAST_12')}</Button>
+        </>
+      }
+    />
+  )
+}
+
 function ReportBody({ data, onOpen }: { data: ReportData; onOpen: (filter: ReportRowsFilter) => void }) {
   switch (data.tab) {
-    case 'category': return <CategoryTab report={data.report} onOpen={onOpen} />
+    case 'category': return <CategoryTab report={data.report} onOpen={onOpen} empty={<NothingBooked data={data} />} />
     case 'trend': return <TrendTab report={data.report} onOpen={onOpen} />
     case 'member': return <MemberTab report={data.report} onOpen={onOpen} />
     case 'balance': return <BalanceTab report={data.report} />

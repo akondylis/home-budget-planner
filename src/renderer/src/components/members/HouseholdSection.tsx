@@ -9,7 +9,7 @@ import { activeMembers } from '../../lib/members'
 import { ipcErrorMessage } from '../../lib/ipc-errors'
 import type { MemberSummary } from '../../../../shared/members'
 
-/** Settings → Household: the parents, which one uses this PC, add / edit / archive */
+/** Settings → Parents: who they are, which one uses this PC, add / edit / archive */
 export function HouseholdSection() {
   const { t } = useTranslation()
   const members = useLedgerStore(s => s.members)
@@ -45,7 +45,7 @@ export function HouseholdSection() {
     <ListCard className="p-6">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h2 className="section-title">{t('settings.household')}</h2>
+          <h2 className="section-title">{t('settings.parents')}</h2>
           <p className="mt-1 text-sm text-fg-muted">{t('settings.household_intro')}</p>
         </div>
         <Button variant="primary" icon="user-plus" onClick={() => setEditing(null)} className="shrink-0">
@@ -77,7 +77,7 @@ export function HouseholdSection() {
                 </Button>
               )}
               <IconButton icon="pencil" size="sm" label={t('members.edit', { name: m.name })} onClick={() => setEditing(m)} />
-              <IconButton icon="lock" size="sm" label={t('members.archive', { name: m.name })} onClick={() => setArchiving(m)} />
+              <IconButton icon="archive" size="sm" label={t('members.archive', { name: m.name })} onClick={() => setArchiving(m)} />
             </li>
           ))}
         </ul>
@@ -117,7 +117,7 @@ export function HouseholdSection() {
           title={t('members.archive_title', { name: archiving.name })}
           message={t('members.archive_message')}
           confirmLabel={t('members.archive_confirm')}
-          confirmIcon="lock"
+          confirmIcon="archive"
           loading={busy}
           onConfirm={() => void setArchived(archiving, true)}
           onCancel={() => setArchiving(null)}

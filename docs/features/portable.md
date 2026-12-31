@@ -8,7 +8,7 @@ Each build also produces `HomeBudget-Portable-<version>.zip` next to the install
 - **Unzip and run.** The zip holds one `HomeBudget/` folder: the app, an empty `portable` marker file and an empty
   `HomeBudget-data/`. Run `HomeBudget/Home Budget.exe`. Nothing is written to AppData.
 - **Always visible.** A **Portable** badge (USB icon) sits beside the app title; hovering it shows the data folder.
-  Settings › About repeats the badge and adds the folder to the data-folder hint.
+  Settings › Help & about repeats the badge; Settings › Data adds the note to the data-folder hint.
 - **No silent surprises.** A read-only or write-protected folder shows a bilingual error with the path, and the app
   quits. It never falls back to AppData, so the data never splits between the stick and the PC.
 

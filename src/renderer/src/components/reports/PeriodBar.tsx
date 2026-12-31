@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DateInput, Segmented, SelectMenu } from '../ui'
-import { useReportsStore } from '../../store/reports'
+import { DateInput, Segmented, SelectMenu, Toolbar } from '../ui'
+import { REPORT_TABS, useReportsStore, type ReportTab } from '../../store/reports'
 import { COMPARE_MODES, PERIOD_PRESETS, isRange, type CompareMode, type PeriodPreset } from '../../../../shared/reports'
 
-/** One row: the period presets, the custom days and, where the tab uses it, what to compare with */
+/** One row: the period (with its days when custom), what to compare with where the report uses it, and which report */
 export function PeriodBar({ showCompare }: { showCompare: boolean }) {
   const { t } = useTranslation()
   const preset = useReportsStore(s => s.preset)
   const custom = useReportsStore(s => s.custom)
   const compare = useReportsStore(s => s.compare)
+  const tab = useReportsStore(s => s.tab)
   // Typed days stay here until they make a valid range
   const [from, setFrom] = useState(custom.from)
   const [to, setTo] = useState(custom.to)
@@ -24,14 +25,25 @@ export function PeriodBar({ showCompare }: { showCompare: boolean }) {
   }
 
   return (
-    <div className="mb-4 flex flex-wrap items-start gap-3">
-      <Segmented<PeriodPreset>
-        label={t('reports.period_label')}
-        value={preset}
-        wrap
-        options={PERIOD_PRESETS.map(p => ({ value: p, label: t(`reports.preset_${p}`) }))}
-        onChange={p => useReportsStore.getState().setPreset(p)}
-      />
+    <Toolbar
+      period={
+        <SelectMenu<PeriodPreset>
+          value={preset}
+          ariaLabel={t('reports.period_label')}
+          options={PERIOD_PRESETS.map(p => ({ value: p, label: t(`reports.preset_${p}`) }))}
+          onChange={p => useReportsStore.getState().setPreset(p)}
+          triggerClassName="min-w-44"
+        />
+      }
+      view={
+        <Segmented<ReportTab>
+          label={t('reports.tabs_label')}
+          value={tab}
+          options={REPORT_TABS.map(id => ({ value: id, label: t(`reports.tab_${id}`) }))}
+          onChange={id => useReportsStore.getState().setTab(id)}
+        />
+      }
+    >
       {preset === 'CUSTOM' && (
         <div className="flex flex-col">
           <div className="flex items-center gap-2">
@@ -45,7 +57,7 @@ export function PeriodBar({ showCompare }: { showCompare: boolean }) {
         </div>
       )}
       {showCompare && (
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <span className="text-sm text-fg-muted">{t('reports.compare_label')}</span>
           <SelectMenu<CompareMode>
             value={compare}
@@ -56,6 +68,6 @@ export function PeriodBar({ showCompare }: { showCompare: boolean }) {
           />
         </div>
       )}
-    </div>
+    </Toolbar>
   )
 }

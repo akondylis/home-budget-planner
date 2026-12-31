@@ -4,7 +4,7 @@
 import type { TFunction } from 'i18next'
 import { formatMoney } from '../../../shared/money'
 import { HOUSEHOLD } from '../../../shared/members'
-import { csvMoney, sharePercent, toCsv, type DateRange } from '../../../shared/reports'
+import { csvMoney, hasComparison, sharePercent, toCsv, type DateRange } from '../../../shared/reports'
 import type { ReportDocument } from '../../../shared/report-document'
 import type { ReportData, ReportTab } from '../store/reports'
 import { formatDate } from './date-format'
@@ -34,6 +34,7 @@ export function reportTables(data: ReportData, t: TFunction, lang: string): Repo
   switch (data.tab) {
     case 'category': {
       const r = data.report
+      const compared = hasComparison(r)
       const income = r.direction === 'IN'
       return {
         title: t(income ? 'reports.pdf_title_category_in' : 'reports.pdf_title_category'),
@@ -43,7 +44,7 @@ export function reportTables(data: ReportData, t: TFunction, lang: string): Repo
             { header: t(r.level === 'GROUP' ? 'reports.col_group' : 'reports.col_category'), width: 40 },
             right(t(income ? 'reports.col_received' : 'reports.col_spent'), 20),
             right(t('reports.col_share'), 12),
-            ...(r.compare ? [right(t('reports.col_compared'), 20)] : []),
+            ...(compared ? [right(t('reports.col_compared'), 20)] : []),
           ],
           rows: [
             ...r.rows.map(row => ({
@@ -51,10 +52,10 @@ export function reportTables(data: ReportData, t: TFunction, lang: string): Repo
                 row.id === null ? t('reports.no_category') : row.groupName ? `${row.name} (${row.groupName})` : row.name,
                 money(row.cents),
                 pct(sharePercent(row.cents, r.totalCents)),
-                ...(r.compare ? [money(row.compareCents ?? 0)] : []),
+                ...(compared ? [money(row.compareCents ?? 0)] : []),
               ],
             })),
-            { cells: [t('reports.total'), money(r.totalCents), pct(100), ...(r.compare ? [money(r.compareTotalCents ?? 0)] : [])], bold: true },
+            { cells: [t('reports.total'), money(r.totalCents), pct(100), ...(compared ? [money(r.compareTotalCents ?? 0)] : [])], bold: true },
           ],
         }],
       }
@@ -82,20 +83,21 @@ export function reportTables(data: ReportData, t: TFunction, lang: string): Repo
     }
     case 'member': {
       const r = data.report
+      const compared = hasComparison(r)
       const rows: Table['rows'] = []
       for (const m of r.rows) {
         rows.push({
-          cells: [m.id === HOUSEHOLD ? t('members.household') : (m.name ?? ''), money(m.cents), pct(sharePercent(m.cents, r.totalCents)), ...(r.compare ? [money(m.compareCents ?? 0)] : [])],
+          cells: [m.id === HOUSEHOLD ? t('members.household') : (m.name ?? ''), money(m.cents), pct(sharePercent(m.cents, r.totalCents)), ...(compared ? [money(m.compareCents ?? 0)] : [])],
           bold: true,
         })
-        for (const c of m.top) rows.push({ cells: [`    ${c.id === null ? t('reports.no_category') : c.name}`, money(c.cents), '', ...(r.compare ? [''] : [])] })
+        for (const c of m.top) rows.push({ cells: [`    ${c.id === null ? t('reports.no_category') : c.name}`, money(c.cents), '', ...(compared ? [''] : [])] })
       }
-      rows.push({ cells: [t('reports.total'), money(r.totalCents), pct(100), ...(r.compare ? [money(r.compareTotalCents ?? 0)] : [])], bold: true })
+      rows.push({ cells: [t('reports.total'), money(r.totalCents), pct(100), ...(compared ? [money(r.compareTotalCents ?? 0)] : [])], bold: true })
       return {
         title: t('reports.pdf_title_member'),
         range: r.range,
         tables: [{
-          columns: [{ header: t('reports.col_member'), width: 40 }, right(t('reports.col_spent'), 20), right(t('reports.col_share'), 12), ...(r.compare ? [right(t('reports.col_compared'), 20)] : [])],
+          columns: [{ header: t('reports.col_member'), width: 40 }, right(t('reports.col_spent'), 20), right(t('reports.col_share'), 12), ...(compared ? [right(t('reports.col_compared'), 20)] : [])],
           rows,
         }],
       }

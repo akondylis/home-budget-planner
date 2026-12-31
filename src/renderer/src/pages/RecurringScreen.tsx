@@ -54,7 +54,7 @@ export function RecurringScreen({ onOpenCalendar }: { onOpenCalendar: () => void
   function ruleActions(rule: RecurringRuleRow): ActionMenuItem[] {
     return [
       { id: 'edit', label: t('recurring.edit'), icon: 'pencil', onSelect: () => openForm({ mode: 'edit', rule }) },
-      { id: 'archive', label: t('recurring.archive'), icon: 'folder', onSelect: () => void run(() => window.api.setBillArchived(rule.id, true)) },
+      { id: 'archive', label: t('recurring.archive'), icon: 'archive', onSelect: () => void run(() => window.api.setBillArchived(rule.id, true)) },
     ]
   }
 

@@ -66,6 +66,11 @@ export function compareRangeFor(mode: CompareMode, r: DateRange): DateRange | nu
   return mode === 'PREVIOUS' ? previousRange(r) : mode === 'LAST_YEAR' ? lastYearRange(r) : null
 }
 
+/** There is something to compare with: a compared period with nothing booked would make every change meaningless */
+export function hasComparison(r: { compare: DateRange | null; compareTotalCents: number | null }): boolean {
+  return r.compare !== null && (r.compareTotalCents ?? 0) > 0
+}
+
 /** 'yyyy-MM' months a range touches, oldest first */
 export function monthsIn(r: DateRange): string[] {
   const out: string[] = []

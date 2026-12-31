@@ -26,14 +26,12 @@ export function nonComponentExports(source: string): string[] {
 /** Exports that predate the rule (2026-12-26). The list only shrinks: move them when their file is next changed. */
 const KNOWN: string[] = [
   'components/accounts/CardListEditor.tsx newCardKey',
-  'components/banks/BanksSection.tsx BANKS_SECTION_ID',
   'components/charts/LineChart.tsx moveWithKeys',
   'components/charts/LineChart.tsx useChartWidth',
   'components/debts/DebtCard.tsx DEBT_KIND_ICONS',
   'components/debts/DebtCard.tsx debtWho',
   'components/import/ReconciliationNote.tsx balanceGap',
   'components/import/RulePrompt.tsx merchantList',
-  'components/recurring/BillRow.tsx relativeDue',
   'components/recurring/useBillActions.tsx useBillActions',
   'components/ui/DateInput.tsx shiftDay',
   'components/ui/HoverCard.tsx placeHoverCard',

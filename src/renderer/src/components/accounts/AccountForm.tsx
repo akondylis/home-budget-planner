@@ -101,7 +101,7 @@ export function AccountForm({ account, onClose }: AccountFormProps) {
         footer={
           <>
             {account && (
-              <Button variant="ghost" icon="lock" className="mr-auto" onClick={() => setConfirmArchive(true)} disabled={saving}>
+              <Button variant="ghost" icon="archive" className="mr-auto" onClick={() => setConfirmArchive(true)} disabled={saving}>
                 {t('accounts.archive')}
               </Button>
             )}
@@ -191,7 +191,7 @@ export function AccountForm({ account, onClose }: AccountFormProps) {
           title={t('accounts.archive_title', { name: account.name })}
           message={t('accounts.archive_message')}
           confirmLabel={t('accounts.archive')}
-          confirmIcon="lock"
+          confirmIcon="archive"
           tone="warning"
           loading={saving}
           onConfirm={() => void run(() => window.api.archiveAccount(account.id))}

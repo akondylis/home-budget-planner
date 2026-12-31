@@ -2,8 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HoverCard, HoverCardDetails, Money, RowTitle, StatusBadge, cx } from '../ui'
 import { formatDate } from '../../lib/date-format'
-import { scheduleLabel } from '../../lib/recurring'
-import { daysBetween } from '../../../../shared/date-only'
+import { relativeDue, scheduleLabel } from '../../lib/recurring'
 import type { UpcomingBill } from '../../../../shared/recurrence'
 
 export interface BillRowProps {
@@ -16,15 +15,7 @@ export interface BillRowProps {
   compact?: boolean
 }
 
-/** "Today", "In 3 days", "2 days ago", or the date further out */
-export function relativeDue(dueDate: string, today: string, t: (key: string, opts?: Record<string, unknown>) => string): string {
-  const days = daysBetween(dueDate, today)
-  if (days === 0) return t('recurring.today')
-  if (days > 7) return formatDate(dueDate)
-  return dueDate > today ? t('recurring.in_days', { count: days }) : t('recurring.days_ago', { count: days })
-}
-
-/** One due date: name and schedule, when, amount (signed), status; the paying row on hover */
+/** One due date: name and schedule, when, amount (signed), status; the paying row on hover. Fixed widths, so columns line up from row to row */
 export function BillRow({ bill, today, actions, onOpen, compact = false }: BillRowProps) {
   const { t } = useTranslation()
   const schedule = scheduleLabel(bill.frequency, bill.interval)
@@ -49,7 +40,7 @@ export function BillRow({ bill, today, actions, onOpen, compact = false }: BillR
   }
 
   return (
-    <div className={cx('grid grid-cols-[minmax(0,1fr)_auto_7rem_auto] items-center gap-3 px-4 py-2.5', settled && 'opacity-80')}>
+    <div className={cx('grid items-center gap-3 px-4 py-2.5', actions ? 'grid-cols-[minmax(0,1fr)_7rem_7.5rem_8.5rem_2rem]' : 'grid-cols-[minmax(0,1fr)_7rem_7.5rem_8.5rem]', settled && 'opacity-80')}>
       <div className="min-w-0">
         {onOpen ? (
           <button type="button" onClick={onOpen} className="block w-full min-w-0 text-left hover:underline">
@@ -64,7 +55,7 @@ export function BillRow({ bill, today, actions, onOpen, compact = false }: BillR
         {bill.amountVaries && <span className="mr-0.5 text-fg-muted" title={t('recurring.amount_varies')}>≈</span>}
         <Money cents={bill.amountCents} signed />
       </div>
-      <div className="flex items-center justify-end gap-1">
+      <div className="flex min-w-0 items-center">
         {paid && bill.transactionText ? (
           <HoverCard
             content={
@@ -82,8 +73,8 @@ export function BillRow({ bill, today, actions, onOpen, compact = false }: BillR
             {status}
           </HoverCard>
         ) : status}
-        {actions}
       </div>
+      {actions && <div className="flex justify-end">{actions}</div>}
     </div>
   )
 }

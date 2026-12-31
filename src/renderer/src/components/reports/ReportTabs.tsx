@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { Icon } from '../shell/icons'
@@ -14,6 +15,7 @@ import { formatDate } from '../../lib/date-format'
 import { formatMoney } from '../../../../shared/money'
 import { HOUSEHOLD, type MemberColour } from '../../../../shared/members'
 import {
+  hasComparison,
   sharePercent,
   type BalanceReport,
   type CategoryDirection,
@@ -45,51 +47,53 @@ const changeWords = (t: TFunction, compare: CompareMode) => (deltaCents: number)
 
 // ── By category ──────────────────────────────────────────────────────────────
 
-export function CategoryTab({ report, onOpen }: { report: CategoryReport; onOpen: Open }) {
+export function CategoryTab({ report, onOpen, empty }: { report: CategoryReport; onOpen: Open; empty: ReactNode }) {
   const { t } = useTranslation()
   const compare = useReportsStore(s => s.compare)
   const income = report.direction === 'IN'
   return (
-    <>
-      <div className="mb-3 flex flex-wrap gap-3">
-        <Segmented<CategoryDirection>
-          label={t('reports.direction_label')}
-          value={report.direction}
-          options={[{ value: 'OUT', label: t('reports.direction_OUT') }, { value: 'IN', label: t('reports.direction_IN') }]}
-          onChange={d => useReportsStore.getState().setDirection(d)}
-        />
-        <Segmented<CategoryLevel>
-          label={t('reports.level_label')}
-          value={report.level}
-          options={[{ value: 'CATEGORY', label: t('reports.level_CATEGORY') }, { value: 'GROUP', label: t('reports.level_GROUP') }]}
-          onChange={l => useReportsStore.getState().setLevel(l)}
-        />
-      </div>
-      <BarList
-        token={income ? 'chart-income' : 'chart-expense'}
-        columns={{
-          name: t(report.level === 'GROUP' ? 'reports.col_group' : 'reports.col_category'),
-          amount: t(income ? 'reports.col_received' : 'reports.col_spent'),
-          share: t('reports.col_share'),
-          change: report.compare ? t('reports.col_change') : null,
-        }}
-        changeWords={changeWords(t, compare)}
-        rows={report.rows.map(r => ({
-          key: r.id ?? 'none',
-          name: r.id === null ? (
-            <span className="inline-flex items-center gap-1 text-warning-fg">
-              <Icon name="alert-triangle" size={12} />
-              {t('reports.no_category')}
-            </span>
-          ) : r.name,
-          sub: r.id === null ? t('reports.no_category_hint') : r.groupName,
-          cents: r.cents,
-          share: sharePercent(r.cents, report.totalCents),
-          compareCents: r.compareCents,
-          onOpen: () => onOpen(r.id === null ? { range: report.range, uncategorised: true } : { range: report.range, categoryId: r.id }),
-        }))}
-      />
-    </>
+    <BarList
+      title={t('reports.breakdown')}
+      empty={empty}
+      actions={
+        <>
+          <Segmented<CategoryDirection>
+            label={t('reports.direction_label')}
+            value={report.direction}
+            options={[{ value: 'OUT', label: t('reports.direction_OUT') }, { value: 'IN', label: t('reports.direction_IN') }]}
+            onChange={d => useReportsStore.getState().setDirection(d)}
+          />
+          <Segmented<CategoryLevel>
+            label={t('reports.level_label')}
+            value={report.level}
+            options={[{ value: 'CATEGORY', label: t('reports.level_CATEGORY') }, { value: 'GROUP', label: t('reports.level_GROUP') }]}
+            onChange={l => useReportsStore.getState().setLevel(l)}
+          />
+        </>
+      }
+      token={income ? 'chart-income' : 'chart-expense'}
+      columns={{
+        name: t(report.level === 'GROUP' ? 'reports.col_group' : 'reports.col_category'),
+        amount: t(income ? 'reports.col_received' : 'reports.col_spent'),
+        share: t('reports.col_share'),
+        change: hasComparison(report) ? t('reports.col_change') : null,
+      }}
+      changeWords={changeWords(t, compare)}
+      rows={report.rows.map(r => ({
+        key: r.id ?? 'none',
+        name: r.id === null ? (
+          <span className="inline-flex items-center gap-1 text-warning-fg">
+            <Icon name="alert-triangle" size={12} />
+            {t('reports.no_category')}
+          </span>
+        ) : r.name,
+        sub: r.id === null ? t('reports.no_category_hint') : r.groupName,
+        cents: r.cents,
+        share: sharePercent(r.cents, report.totalCents),
+        compareCents: r.compareCents,
+        onOpen: () => onOpen(r.id === null ? { range: report.range, uncategorised: true } : { range: report.range, categoryId: r.id }),
+      }))}
+    />
   )
 }
 
@@ -168,7 +172,7 @@ export function MemberTab({ report, onOpen }: { report: MemberReport; onOpen: Op
   return (
     <BarList
       token="chart-expense"
-      columns={{ name: t('reports.col_member'), amount: t('reports.col_spent'), share: t('reports.col_share'), change: report.compare ? t('reports.col_change') : null }}
+      columns={{ name: t('reports.col_member'), amount: t('reports.col_spent'), share: t('reports.col_share'), change: hasComparison(report) ? t('reports.col_change') : null }}
       changeWords={changeWords(t, compare)}
       rows={report.rows.map(r => ({
         key: r.id,

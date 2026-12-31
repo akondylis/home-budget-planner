@@ -9,7 +9,7 @@ import { activeMembers, initialOf } from '../../lib/members'
 
 export interface MemberSwitcherProps {
   collapsed: boolean
-  /** Opens Settings → Household */
+  /** Opens Settings → Parents */
   onManage: () => void
 }
 

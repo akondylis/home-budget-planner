@@ -28,6 +28,7 @@ export type IconName =
   | 'printer'
   | 'copy'
   | 'trash'
+  | 'archive'
   | 'lock'
   | 'lock-check'
   | 'eye'
@@ -269,6 +270,12 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M4 7h16M10 4h4M9 7V4.5M15 7V4.5" />
       <path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" />
       <path d="M10 11v6M14 11v6" />
+    </>
+  ),
+  archive: (
+    <>
+      <rect x="3" y="4.5" width="18" height="4.5" rx="1.2" />
+      <path d="M5 9v9a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18V9M10 13h4" />
     </>
   ),
   lock: (

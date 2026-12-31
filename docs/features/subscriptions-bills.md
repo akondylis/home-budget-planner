@@ -17,7 +17,8 @@ and `Ctrl+K` "Add a bill or subscription".
   - **Upcoming** groups due dates as *Overdue · Next 7 days · Later this month · Next month · Paid and skipped*.
     Each group header shows what it pays out (income is never netted in). A row has the name, the schedule ("Every
     3 months"), a relative date ("In 2 days", "6 days ago"), the signed amount (≈ when it varies) and a status
-    badge. Hovering a **Paid** badge shows the row that paid it and whether it was found or marked.
+    badge, in columns of fixed width so they line up from row to row (the Calendar's list uses the same row).
+    Hovering a **Paid** badge shows the row that paid it and whether it was found or marked.
   - **All bills** groups rules by category type (Subscriptions, Bills, …, Income last). Each row shows the next due
     date, the amount and, for non-monthly rules, "per month €x". Archived rules are folded at the bottom with
     **Restore**.

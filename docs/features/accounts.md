@@ -21,8 +21,8 @@ cards draw on it, and know where its numbers come from (a statement, or entered 
   **Cards** (not for cash): rows of last 4 digits + holder + remove, then **Add card**. A new card's holder is the
   account's holder, else the parent using the app; focus goes to its digits. Wrong digits or a repeat show on that
   row. Everything is saved by the form's one primary button; Cancel drops card changes.
-- **Actions per card:** bank accounts and cards lead with **Import statement**, then **Add transaction**; cash has
-  only **Add transaction**. Header icons: the account's transactions, and edit.
+- **Actions per card:** **Add transaction**, then **Import**, in the same order on every card; the main way in
+  for the kind has the button frame (import for bank accounts and cards, by hand for cash). Header icons: the account's transactions, and edit.
 - **Page header:** total across active accounts as the context line; **New account** becomes the primary button
   once Quick setup is done. With a filter on it reads "Total shown: … • 3 of 7 accounts", so the number never
   silently changes meaning.

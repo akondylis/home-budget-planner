@@ -208,7 +208,7 @@ export function CategoriesTab({ onShowTransactions }: CategoriesTabProps) {
               : t('categories.delete_message', { rules: t('categories.rule_count', { count: confirm.node.ruleCount }) })
           }
           confirmLabel={t(confirm.kind === 'archive' ? 'categories.archive_confirm' : 'categories.delete_confirm')}
-          confirmIcon={confirm.kind === 'archive' ? 'lock' : 'trash'}
+          confirmIcon={confirm.kind === 'archive' ? 'archive' : 'trash'}
           tone={confirm.kind === 'archive' ? 'primary' : 'danger'}
           loading={busy}
           onConfirm={() => void confirmAction(confirm)}

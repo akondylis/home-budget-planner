@@ -17,7 +17,7 @@ export function registerSettingsHandlers(): void {
   /** Throws: 'INVALID_INPUT' */
   ipcMain.handle('settings:setWeekStart', (_e, day: unknown) => setWeekStart(day))
 
-  // Where the data lives and which edition runs (title bar badge, Settings → About)
+  // Where the data lives and which edition runs (title bar badge, Settings → Data and Help & about)
   ipcMain.handle('settings:appInfo', () => ({ portable: isPortable(), dataDir: app.getPath('userData') }))
 
   /** Throws: 'OPEN_DATA_DIR_FAILED' */

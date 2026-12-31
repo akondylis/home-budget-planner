@@ -58,7 +58,7 @@ const noop = vi.fn()
 describe('ActionMenu', () => {
   it('starts closed: a labelled "more" button that announces its menu', () => {
     const html = renderToStaticMarkup(
-      <ActionMenu label="More for Fuel" items={[{ id: 'a', label: 'Archive', icon: 'lock', onSelect: noop }]} />,
+      <ActionMenu label="More for Fuel" items={[{ id: 'a', label: 'Archive', icon: 'archive', onSelect: noop }]} />,
     )
     expect(html).toContain('aria-label="More for Fuel"')
     expect(html).toContain('aria-haspopup="menu"')

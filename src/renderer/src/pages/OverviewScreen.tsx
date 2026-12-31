@@ -35,13 +35,15 @@ export interface OverviewScreenProps {
   /** The Budget page on a month */
   onOpenBudget: (month: string) => void
   onManageCategories: () => void
+  /** Settings on its Parents section */
+  onManageParents: () => void
   /** The log on a month's rows of one category */
   onShowCategory: (month: string, categoryId: string) => void
   onAddTransaction: () => void
   onImport: () => void
 }
 
-export function OverviewScreen({ onPrintWorksheet, onGoTo, onShowMonth, onShowUncategorised, onOpenBudget, onManageCategories, onShowCategory, onAddTransaction, onImport }: OverviewScreenProps) {
+export function OverviewScreen({ onPrintWorksheet, onGoTo, onShowMonth, onShowUncategorised, onOpenBudget, onManageCategories, onManageParents, onShowCategory, onAddTransaction, onImport }: OverviewScreenProps) {
   const { t, i18n } = useTranslation()
   const month = currentMonth()
   const revision = useLedgerStore(s => s.revision)
@@ -79,7 +81,7 @@ export function OverviewScreen({ onPrintWorksheet, onGoTo, onShowMonth, onShowUn
     budget: (data?.budget.exists || data?.budget.previousHasPlan) ?? false,
   }
   const goTo: Record<SetupKey, () => void> = {
-    members: () => onGoTo('settings'),
+    members: onManageParents,
     accounts: () => onGoTo('accounts'),
     categories: onManageCategories,
     budget: () => onOpenBudget(month),

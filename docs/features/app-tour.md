@@ -4,7 +4,7 @@
 
 ## UX
 
-- Starts by itself on the first launch. Replay it from Settings › Help › **Take the app tour**, or `Ctrl+K` → "tour".
+- Starts by itself on the first launch. Replay it from Settings › Help & about › **Take the app tour**, or `Ctrl+K` → "tour".
 - A centred welcome, then a spotlight on each sidebar area in its order (Overview, Transactions, Budget,
   Subscriptions & bills + Calendar, Debts & loans, Accounts & cards, Projections + Reports), then the notifications,
   the parent chip, Settings and finally the title bar search (`Ctrl+K`).

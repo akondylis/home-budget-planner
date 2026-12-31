@@ -23,6 +23,11 @@ export interface BarListRow {
 }
 
 export interface BarListProps {
+  /** Heading over the columns, with the controls that change what is listed */
+  title?: string
+  actions?: ReactNode
+  /** Shown in place of the columns when there are no rows; the heading and its controls stay */
+  empty?: ReactNode
   rows: BarListRow[]
   token: 'chart-income' | 'chart-expense'
   columns: { name: string; amount: string; share: string; change: string | null }
@@ -34,7 +39,7 @@ export interface BarListProps {
  * Ranked horizontal bars as a table: name over its bar, amount at the tip, share and change.
  * Thin bars in one hue (dataviz: identity is the name, never the colour).
  */
-export function BarList({ rows, token, columns, changeWords }: BarListProps) {
+export function BarList({ title, actions, empty, rows, token, columns, changeWords }: BarListProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState<string | null>(null)
   const max = Math.max(1, ...rows.map(r => r.cents))
@@ -43,12 +48,20 @@ export function BarList({ rows, token, columns, changeWords }: BarListProps) {
 
   return (
     <ListCard>
-      <ListHeader cols={cols}>
-        <div>{columns.name}</div>
-        <div className="text-right">{columns.amount}</div>
-        <div className="text-right">{columns.share}</div>
-        {columns.change && <div className="text-right">{columns.change}</div>}
-      </ListHeader>
+      {title && (
+        <div className="flex flex-wrap items-center gap-3 px-3 py-3">
+          <h2 className="section-title">{title}</h2>
+          {actions && <div className="ml-auto flex flex-wrap items-center gap-3">{actions}</div>}
+        </div>
+      )}
+      {rows.length === 0 && empty ? empty : (
+        <ListHeader cols={cols}>
+          <div>{columns.name}</div>
+          <div className="text-right">{columns.amount}</div>
+          <div className="text-right">{columns.share}</div>
+          {columns.change && <div className="text-right">{columns.change}</div>}
+        </ListHeader>
+      )}
       {rows.map(r => (
         <div key={r.key} className="border-b border-gray-100 last:border-b-0">
           <div className={cx(cols, 'min-h-14 py-2 hover:bg-surface-hover')}>

@@ -4,6 +4,7 @@ import { DEFAULT_DATE_FORMAT, getDateFormat, setDateFormat, type DateFormat } fr
 import { ACCOUNT_GROUP_BYS, EMPTY_ACCOUNT_FILTER, type AccountFilter, type AccountGroupBy } from '../lib/account-groups'
 import { DEFAULT_HORIZON, HORIZONS, type Horizon } from '../../../shared/projection'
 import { DEFAULT_WEEK_START, isWeekStart, type WeekStart } from '../../../shared/calendar-grid'
+import { DEFAULT_SETTINGS_SECTION, type SettingsSection } from '../lib/settings-sections'
 
 export type CalendarView = 'month' | 'list' | 'year'
 export const CALENDAR_VIEWS: CalendarView[] = ['month', 'list', 'year']
@@ -33,6 +34,8 @@ type UiStore = {
   calendarYear: number | null
   // CollapsibleCard ids the user folded away (e.g. 'overview.upcoming'); every card starts open
   collapsedSections: string[]
+  // Settings section on screen; per session
+  settingsSection: SettingsSection
   // Command palette (Ctrl+K) is showing; per session
   paletteOpen: boolean
   // Keyboard cheat-sheet (? / F1) is showing; per session
@@ -64,6 +67,7 @@ type UiStore = {
   setCalendarYear: (year: number | null) => void
   toggleSection: (id: string) => void
   expandSection: (id: string) => void
+  setSettingsSection: (section: SettingsSection) => void
   setPaletteOpen: (open: boolean) => void
   setShortcutsOpen: (open: boolean) => void
   setPrintTarget: (target: (() => void) | null) => void
@@ -115,6 +119,7 @@ export const useUiStore = create<UiStore>()(
       calendarMonth: null,
       calendarYear: null,
       collapsedSections: [],
+      settingsSection: DEFAULT_SETTINGS_SECTION,
       paletteOpen: false,
       shortcutsOpen: false,
       printTarget: null,
@@ -147,6 +152,7 @@ export const useUiStore = create<UiStore>()(
       expandSection: id => set(s => (
         s.collapsedSections.includes(id) ? { collapsedSections: s.collapsedSections.filter(c => c !== id) } : s
       )),
+      setSettingsSection: settingsSection => set({ settingsSection }),
       setPaletteOpen: paletteOpen => set({ paletteOpen }),
       setShortcutsOpen: shortcutsOpen => set({ shortcutsOpen }),
       setPrintTarget: printTarget => set({ printTarget }),

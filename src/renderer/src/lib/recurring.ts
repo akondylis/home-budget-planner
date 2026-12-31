@@ -1,10 +1,11 @@
 // Subscriptions & bills page: the form draft, its checks, and how due dates are grouped.
 // Pure, so it is tested without the DOM.
 
-import { addDays, addMonths, addMonthsToDate, dateToDateOnly, monthRange } from '../../../shared/date-only'
+import { addDays, addMonths, addMonthsToDate, dateToDateOnly, daysBetween, monthRange } from '../../../shared/date-only'
 import { parseMoney } from '../../../shared/money'
 import type { RecurringFrequency, RecurringRuleInput, RecurringRuleRow, UpcomingBill } from '../../../shared/recurrence'
 import type { SubscriptionHint } from '../../../shared/statement-import'
+import { formatDate } from './date-format'
 
 /** Overdue dates further back than this are not listed (the rule was likely paid outside the app) */
 export const OVERDUE_LOOKBACK_DAYS = 93
@@ -183,4 +184,12 @@ export function monthlyTotals(rules: RecurringRuleRow[]): { outCents: number; in
     else outCents += r.monthlyCents
   }
   return { outCents, inCents }
+}
+
+/** "Today", "In 3 days", "2 days ago", or the date further out */
+export function relativeDue(dueDate: string, today: string, t: (key: string, opts?: Record<string, unknown>) => string): string {
+  const days = daysBetween(dueDate, today)
+  if (days === 0) return t('recurring.today')
+  if (days > 7) return formatDate(dueDate)
+  return dueDate > today ? t('recurring.in_days', { count: days }) : t('recurring.days_ago', { count: days })
 }

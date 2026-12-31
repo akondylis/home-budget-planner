@@ -6,11 +6,11 @@ and nobody has to type it again. Children are not tracked ("children included?" 
 ## UX
 
 - **Entry points:**
-  - Settings › **Household**, the first section on that page.
-  - Overview setup step 1, **Add the parents** › **Household**.
+  - Settings › **Parents**, the section Settings opens on.
+  - Overview setup step 1, **Add the parents** › Settings › **Parents**.
   - The sidebar chip, which reads **Add parents** when there are none yet.
-  - `Ctrl+K` › "Household".
-- **Household section:** one row per parent, with a colour dot, the name, a **This PC** badge on the parent using
+  - `Ctrl+K` › "Household". Every one of these opens Settings on **Parents**.
+- **Parents section:** one row per parent, with a colour dot, the name, a **This PC** badge on the parent using
   this computer, and the row count as quiet meta.
   - Row actions: **Use on this PC**, edit and archive.
   - **Add parent** is the section's single primary button.

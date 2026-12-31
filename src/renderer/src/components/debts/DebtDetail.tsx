@@ -76,7 +76,7 @@ export function DebtDetail({ id, onClose }: DebtDetailProps) {
     ...(debt.kind === 'LOAN' ? [{ id: 'balance', label: t('debts.balance.menu'), icon: 'file-text' as const, onSelect: () => setBalance(true) }] : []),
     debt.archived
       ? { id: 'restore', label: t('debts.restore'), icon: 'undo', onSelect: () => void run(() => window.api.setDebtArchived(debt.id, false)) }
-      : { id: 'archive', label: t('debts.archive'), icon: 'folder', onSelect: () => void run(() => window.api.setDebtArchived(debt.id, true)) },
+      : { id: 'archive', label: t('debts.archive'), icon: 'archive', onSelect: () => void run(() => window.api.setDebtArchived(debt.id, true)) },
   ]
   const recordLabel = t(incoming ? 'debts.payment.record_in' : debt.termMonths ? 'debts.payment.record_extra' : 'debts.payment.record_out')
 
@@ -98,7 +98,7 @@ export function DebtDetail({ id, onClose }: DebtDetailProps) {
       <div className="space-y-5">
         {error && <Banner tone="warning">{error}</Banner>}
         {paidOff && !debt.archived && (
-          <Banner tone="success" icon="check-circle" action={<Button size="sm" icon="folder" onClick={() => void run(() => window.api.setDebtArchived(debt.id, true))}>{t('debts.archive')}</Button>}>
+          <Banner tone="success" icon="check-circle" action={<Button size="sm" icon="archive" onClick={() => void run(() => window.api.setDebtArchived(debt.id, true))}>{t('debts.archive')}</Button>}>
             {t(incoming ? 'debts.paid_back_banner' : 'debts.paid_off_banner')}
           </Banner>
         )}

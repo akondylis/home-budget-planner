@@ -18,10 +18,12 @@ function isActive(item: NavItem, view: View): boolean {
 export interface SidebarProps {
   view: View
   onNavigate: (target: NavItem['id']) => void
+  /** Settings on its Parents section */
+  onManageParents: () => void
   onNotificationAction: (action: NotificationAction, notification: AppNotification) => void
 }
 
-export function Sidebar({ view, onNavigate, onNotificationAction }: SidebarProps) {
+export function Sidebar({ view, onNavigate, onManageParents, onNotificationAction }: SidebarProps) {
   const { t } = useTranslation()
   const collapsed = useUiStore(s => s.sidebarCollapsed)
   const position = useUiStore(s => s.sidebarPosition)
@@ -90,7 +92,7 @@ export function Sidebar({ view, onNavigate, onNotificationAction }: SidebarProps
 
       <div className="flex shrink-0 flex-col gap-1 border-t border-line pt-2">
         <NotificationCenter collapsed={collapsed} isLeft={isLeft} onAction={onNotificationAction} />
-        <MemberSwitcher collapsed={collapsed} onManage={() => onNavigate('settings')} />
+        <MemberSwitcher collapsed={collapsed} onManage={onManageParents} />
         {FOOTER_NAV_ITEMS.map(renderItem)}
         <button
           onClick={toggleSidebar}

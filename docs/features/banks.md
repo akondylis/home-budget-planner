@@ -13,7 +13,7 @@ order. Starts in the account form's **Bank** picker, or in Settings › **Banks*
   (it does not save the account), `Esc` goes back to the list. The bank added is selected, so the job never leaves
   the form. A taken name shows under the field. For a meal-voucher card the label is **Issued by**, the list holds
   issuers only and the last option is **+ New issuer…**.
-- **Settings › Banks** (after Household; `Ctrl+K` › **Manage banks** scrolls to it): each bank with its icon, its
+- **Settings › Banks** (`Ctrl+K` › **Manage banks** opens it): each bank with its icon, its
   type when it is a meal-card issuer and its account count; ↑ / ↓ to reorder, edit, archive. **Add bank** opens a
   small dialog: name and **Type** (Bank · Meal-card issuer). The type is locked, with the reason as hint, while
   accounts use the bank. Archived banks sit under "Archived banks (n)" with **Restore**.

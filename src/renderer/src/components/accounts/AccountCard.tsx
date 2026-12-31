@@ -99,9 +99,9 @@ export function AccountCard({
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {byHand && <Button size="sm" icon="plus" onClick={onAddTransaction}>{t('log.add')}</Button>}
+        {/* Same order on every card; the main way in for the kind stands out */}
+        <Button size="sm" variant={byHand ? 'secondary' : 'ghost'} icon="plus" onClick={onAddTransaction}>{t('log.add')}</Button>
         <Button size="sm" variant={byHand ? 'ghost' : 'secondary'} icon="download" onClick={onImport}>{t('import.command')}</Button>
-        {!byHand && <Button size="sm" variant="ghost" icon="plus" onClick={onAddTransaction}>{t('log.add')}</Button>}
       </div>
     </ListCard>
   )

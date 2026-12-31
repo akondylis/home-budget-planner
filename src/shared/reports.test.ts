@@ -3,6 +3,7 @@ import {
   compareRangeFor,
   csvMoney,
   groupByQuarter,
+  hasComparison,
   lastYearRange,
   monthsIn,
   presetRange,
@@ -41,6 +42,13 @@ describe('periods', () => {
 })
 
 describe('report maths', () => {
+  it('should compare only with a period that has amounts', () => {
+    const compare = { from: '2025-01-01', to: '2025-12-31' }
+    expect(hasComparison({ compare, compareTotalCents: 100 })).toBe(true)
+    expect(hasComparison({ compare, compareTotalCents: 0 })).toBe(false)
+    expect(hasComparison({ compare: null, compareTotalCents: null })).toBe(false)
+  })
+
   it('should group months into quarters, summing each', () => {
     const month = (key: string, inCents: number): TrendRow => ({ key, range: { from: `${key}-01`, to: `${key}-28` }, inCents, outCents: 10, netCents: inCents - 10, count: 1 })
     const q = groupByQuarter([month('2026-01', 100), month('2026-02', 200), month('2026-04', 50)])

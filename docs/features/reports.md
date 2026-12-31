@@ -7,13 +7,27 @@ question, and any row opens the transactions behind it. Starts from **Reports** 
 
 - **Header:** "Reports" with the context line (`01/01/2026 – 30/10/2026 • transfers left out`). On the right:
   **PDF…** (preview first, as every printout) and **CSV for Excel…** (save dialog, then a banner with **Open**).
-- **Period bar** (remembered while the app is open; decided 2026-10-30):
-  - presets **This month · Last month · This year · Last 12 months · Last year · Custom**;
+- **Toolbar**, one row (two in a narrow window), remembered while the app is open: period and **Compare with** on the
+  left, the four reports on the right.
+  - period picker (decided 2026-10-30): **This month · Last month · This year · Last 12 months · Last year · Custom**;
   - periods that include today end today, so a comparison always covers the same days;
   - **Custom** shows two date fields in the Settings format, with an inline error when the start is after the end;
   - **Compare with** *Nothing / Previous period / Same period last year*, on By category and By member only.
-- **Tabs** (decided 2026-10-30: one report each): **By category · Month by month · By member · Balances**.
-- **By category:** **Spending | Income** and **Categories | Groups**.
+  - reports (decided 2026-10-30: one tab each): **By category · Month by month · By member · Balances**.
+- **Summary card**, the report's answer first:
+
+  | Report | First figure | Then |
+  | --- | --- | --- |
+  | By category | Total spending or income | Change · largest category (or group) and its share |
+  | Month by month | Net | Income · Spending |
+  | By member | Total spending | Change · largest share |
+  | Balances | At the end | At the start · Change |
+
+  There is no "average month": with part of a year of data it would read too low.
+- **Nothing to compare with** (the compared period adds up to 0): no change figure or column, on screen, in PDF and in
+  CSV, and the summary says so.
+- **By category:** **Spending | Income** and **Categories | Groups** in the list's heading; they stay when the list is
+  empty, so there is a way back.
   - Ranked bars in one hue (`chart-expense`, or `chart-income` for income), the amount, the share, and the change
     (signed amount and %, an arrow, and the words for screen readers).
   - *No category* is its own row, with a warning icon.
@@ -50,12 +64,12 @@ question, and any row opens the transactions behind it. Starts from **Reports** 
 
 | Path | Role |
 | --- | --- |
-| `src/shared/reports.ts` | Types, presets and ranges, quarter grouping, ranking, shares, `csvMoney`, `toCsv` |
+| `src/shared/reports.ts` | Types, presets and ranges, `hasComparison`, quarter grouping, ranking, shares, `csvMoney`, `toCsv` |
 | `src/main/services/reports.ts` | `categoryReport`, `trendReport`, `memberReport`, `balanceReport` |
 | `src/main/services/pdf/pdf-export.ts` | `saveCsv`; `openSavedFile` opens a PDF or CSV |
 | `src/main/services/transactions.ts` | Log filter `from`/`to` |
 | `src/renderer/src/pages/ReportsScreen.tsx` | Page: header, exports, tabs, states |
-| `src/renderer/src/components/reports/` | `PeriodBar`, `ReportTabs` (one component per tab) |
+| `src/renderer/src/components/reports/` | `PeriodBar` (the toolbar), `ReportSummary`, `ReportTabs` (one component per tab) |
 | `src/renderer/src/components/charts/` | `LineChart` (also Projections), `ColumnChart`, `BarList` |
 | `src/renderer/src/lib/report-documents.ts` | A tab as tables → `ReportDocument` (PDF) or CSV |
 | `src/renderer/src/lib/chart-scale.ts` | y-axis scale and month labels shared by the charts |
@@ -78,7 +92,8 @@ question, and any row opens the transactions behind it. Starts from **Reports** 
 - `src/main/__tests__/report-services.test.ts`: refunds, transfers, no category, groups, income, comparisons,
   bad range, month buckets cut to the period, quarters, members with Household, balances with vouchers and an
   archived account, and the log's date range.
-- `lib/report-documents.test.ts`: a valid PDF document, CSV decimals per language, member and quarter rows, file
+- `components/reports/reports.test.tsx`: the summary per report, nothing to compare with, the toggles on an empty list.
+- `lib/report-documents.test.ts`: a valid PDF document, no compared column without amounts, CSV decimals per language, member and quarter rows, file
   name.
 - `lib/chart-scale.test.ts`: chart scale and labels.
 

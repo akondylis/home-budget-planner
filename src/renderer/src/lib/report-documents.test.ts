@@ -50,6 +50,19 @@ describe('report documents', () => {
     expect(reportTables({ tab: 'trend', report: trend }, t, 'en').tables[0].rows[0].cells[0]).toBe('Q1 2026')
   })
 
+  it('should leave out the compared column, in PDF and CSV, when that period has nothing', () => {
+    const nothing = { ...category, compareTotalCents: 0, rows: category.rows.map(r => ({ ...r, compareCents: 0 })) }
+    const tables = reportTables({ tab: 'category', report: nothing }, t, 'el')
+    expect(reportDocument(tables, t).sections[0].columns).toHaveLength(3)
+    expect(reportDocument(tables, t).sections[0].rows.every(r => r.cells.length === 3)).toBe(true)
+    expect(reportCsv(tables, 'el')).not.toContain('reports.col_compared')
+    const members: MemberReport = {
+      range, compare: category.compare, totalCents: 1_000, compareTotalCents: 0,
+      rows: [{ id: 'household', name: null, colour: null, cents: 1_000, compareCents: 0, top: [{ id: 'food', name: 'Food', cents: 1_000 }] }],
+    }
+    expect(reportTables({ tab: 'member', report: members }, t, 'el').tables[0].rows.every(r => r.cells.length === 3)).toBe(true)
+  })
+
   it('should name the file after the tab and the days', () => {
     expect(reportFileName('trend', range)).toBe('reports-trend-2026-01-01-2026-12-31')
   })

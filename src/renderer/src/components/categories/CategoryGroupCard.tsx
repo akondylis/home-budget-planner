@@ -50,7 +50,7 @@ export function CategoryGroupCard({ group, canMoveUp, canMoveDown, highlightId, 
           label={t('categories.more', { name: group.name })}
           items={[
             { id: 'type', label: t('categories.change_type'), icon: 'tag', onSelect: () => actions.editGroup(group) },
-            { id: 'archive', label: t('categories.archive_group'), icon: 'lock', onSelect: () => actions.archive(group) },
+            { id: 'archive', label: t('categories.archive_group'), icon: 'archive', onSelect: () => actions.archive(group) },
             {
               id: 'delete',
               label: t('categories.delete'),
@@ -101,7 +101,7 @@ export function CategoryGroupCard({ group, canMoveUp, canMoveDown, highlightId, 
                   },
                   { id: 'move', label: t('categories.move'), icon: 'arrows-up-down', onSelect: () => actions.move(c) },
                   { id: 'merge', label: t('categories.merge'), icon: 'swap', onSelect: () => actions.merge(c) },
-                  { id: 'archive', label: t('categories.archive'), icon: 'lock', onSelect: () => actions.archive(c) },
+                  { id: 'archive', label: t('categories.archive'), icon: 'archive', onSelect: () => actions.archive(c) },
                   {
                     id: 'delete',
                     label: t('categories.delete'),

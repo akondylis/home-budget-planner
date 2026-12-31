@@ -40,7 +40,7 @@ import { useRecurringStore } from './store/recurring'
 import { useDebtsStore } from './store/debts'
 import { useNotificationsStore } from './store/notifications'
 import { changeLanguage, changeTheme, swapSidebar, toggleSidebar } from './lib/ui-actions'
-import { BANKS_SECTION_ID } from './components/banks/BanksSection'
+import type { SettingsSection } from './lib/settings-sections'
 import type { PaletteTarget } from './lib/command-palette'
 import type { View } from './types'
 import type { CategoriesTab } from './lib/categories'
@@ -189,6 +189,11 @@ export default function App() {
     setView('transactions')
   }
 
+  function openSettings(section: SettingsSection) {
+    useUiStore.getState().setSettingsSection(section)
+    setView('settings')
+  }
+
   function openCategories(tab: CategoriesTab = 'categories') {
     setCategoriesTab(tab)
     if (view !== 'categories') setCategoriesFrom(view === 'settings' || view === 'budget' || view === 'overview' ? view : 'transactions')
@@ -292,12 +297,8 @@ export default function App() {
       case 'theme': changeTheme(target.theme); break
       case 'language': void changeLanguage(target.lang); break
       case 'member': useUiStore.getState().setCurrentMember(target.memberId); break
-      case 'household': setView('settings'); break
-      case 'banks':
-        setView('settings')
-        // Once Settings has rendered, bring the Banks section into view
-        requestAnimationFrame(() => document.getElementById(BANKS_SECTION_ID)?.scrollIntoView({ block: 'start' }))
-        break
+      case 'household': openSettings('parents'); break
+      case 'banks': openSettings('banks'); break
       case 'categories': openCategories(target.tab); break
       case 'budgetCopy': copyLastMonthsPlan(); break
       case 'budgetYear':
@@ -334,6 +335,7 @@ export default function App() {
             onShowUncategorised={showUncategorised}
             onOpenBudget={openBudget}
             onManageCategories={() => openCategories()}
+            onManageParents={() => openSettings('parents')}
             onShowCategory={showBudgetTransactions}
             onAddTransaction={addTransaction}
             onImport={() => importStatement()}
@@ -383,7 +385,7 @@ export default function App() {
         nav={nav}
       />
       <div className={`flex min-h-0 flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : 'flex-row'}`}>
-        <Sidebar view={view} onNavigate={setView} onNotificationAction={action => void handleNotificationAction(action)} />
+        <Sidebar view={view} onNavigate={setView} onManageParents={() => openSettings('parents')} onNotificationAction={action => void handleNotificationAction(action)} />
         <div className="flex min-w-0 flex-1 flex-col bg-gray-50">
           <main className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
             {/* Zoom is chosen by the user at runtime */}

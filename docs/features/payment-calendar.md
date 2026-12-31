@@ -39,7 +39,7 @@ amount still due, instead of a grouped list. Starts from **Calendar** in the sid
   to 31 Dec. Due dates more than 31 days before a rule was created stay out (as on the bills page).
 - Totals: "still to pay" counts unpaid bills, "coming in" unpaid income; skipped dates count nowhere. The Year
   tiles count every bill and income due that month, paid or not.
-- **Week starts on** Monday (default) or Sunday: Settings › Language, household-wide (`AppSettings.weekStartsOn`,
+- **Week starts on** Monday (default) or Sunday: Settings › Language & dates, household-wide (`AppSettings.weekStartsOn`,
   decided 2026-11-01).
 - **Export .ics** (decided 2026-11-01): open due dates and expected income of the next 12 months as all-day
   entries, saved where the user picks; nothing is sent anywhere. A bill reminds at 09:00 on its own lead time or
