@@ -2,11 +2,13 @@
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-31
+
 ### New Features
-- Backups on their own every time the app closes, also to a second folder such as an external drive, with **Back up now** in Settings › Data
-- Restore from a backup or a file; the current data is kept first, so you can come back
-- If the data file is damaged, the app offers the newest backup instead of not opening
-- **Money minus debts** in Reports: what is in the accounts minus what you still owe, month by month, with what each debt changed
+- Backups are made every time the app closes, also to a second folder such as an external drive, with **Back up now** in Settings › Data
+- The data can be restored from a backup or a file; the current data is kept first, so you can come back
+- A damaged data file no longer stops the app from opening: it offers the newest backup
+- Reports gained **Money minus debts**: what is in the accounts minus what you still owe, month by month, with what each debt changed
 
 ### Improvements
 - Opening the app a second time brings the open window forward
